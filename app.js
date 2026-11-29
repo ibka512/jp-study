@@ -9313,11 +9313,19 @@ void card.offsetWidth;
       const pitchHTML = safePitch
           ? `<span class="wb-c-pitch">${safePitch}</span>`
           : '';
+      const posBadgeHTML = (!Model.state.batchMode && visuals.wm)
+          ? `<span class="wb-c-pos-badge" aria-hidden="true">${visuals.wm}</span>`
+          : '';
+      const desktopWatermarkHTML = visuals.wm
+          ? `<span class="wb-c-editorial-wm" aria-hidden="true">${visuals.wm}</span>`
+          : '';
       contentHTML = `
         ${hankoHTML}
+        ${posBadgeHTML}
         <div class="watermark-layer"><div class="watermark">${visuals.wm}</div></div>
+        ${desktopWatermarkHTML}
         ${topRightHTML}
-        ${cols !== 4 && !Model.state.batchMode ? `<button type="button" class="wb-c-speaker btn-wb-speak" aria-label="朗读单词"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button>` : ''}
+        ${!Model.state.batchMode ? `<button type="button" class="wb-c-speaker btn-wb-speak" aria-label="朗读单词"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button>` : ''}
         <div class="wb-c-word ${blurW}" lang="${isEnglishWord ? 'en' : 'ja'}"><span class="wb-blur-trigger">${safeWord}</span></div>
         ${isEnglishWord ? `<div class="wb-c-kana ${blurK}" lang="en"><span class="wb-blur-trigger">${escapeHTML(w.phonetic || '')}</span></div>` : `<div class="wb-c-kana ${blurK}" lang="ja"><span class="wb-blur-trigger">${safeKana}</span>${pitchHTML}</div>`}
         <div class="wb-c-mean ${blurM}"><span class="wb-blur-trigger">${safeMean}</span></div>`;
@@ -16678,18 +16686,21 @@ deleteWord(idx) {
                     isEnglish
                 );
 
-                const englishWordThresholds = columns >= 4
-                    ? { long: 5, veryLong: 8 }
-                    : columns === 3
-                        ? { long: 6, veryLong: 9 }
-                        : { long: 10, veryLong: 15 };
+                const isDesktopWide = typeof window !== 'undefined' && window.innerWidth >= 900;
+                const englishWordThresholds = isDesktopWide
+                    ? { long: 11, veryLong: 15 }
+                    : columns >= 4
+                        ? { long: 5, veryLong: 8 }
+                        : columns === 3
+                            ? { long: 6, veryLong: 9 }
+                            : { long: 10, veryLong: 15 };
 
                 card.classList.toggle(
                     'is-word-long',
                     wordLength >
                         (isEnglish
                             ? englishWordThresholds.long
-                            : 4)
+                            : (isDesktopWide ? 6 : 4))
                 );
 
                 card.classList.toggle(
@@ -16697,7 +16708,7 @@ deleteWord(idx) {
                     wordLength >
                         (isEnglish
                             ? englishWordThresholds.veryLong
-                            : 6)
+                            : (isDesktopWide ? 9 : 6))
                 );
 
                 card.classList.toggle(
@@ -16720,11 +16731,7 @@ deleteWord(idx) {
                     meta.className =
                         'wb-meta-row';
 
-                    wordNode
-                        .insertAdjacentElement(
-                            'afterend',
-                            meta
-                        );
+                    card.appendChild(meta);
                 }
 
                 const html =

@@ -8415,4 +8415,149 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
   }
 }
 
+/* ==================== 词库卡片桌面端精装辞书三段式排版优化 ==================== */
+.wb-c-pos-badge {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  font-family: var(--font-en-display, Georgia, serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--on-surface-variant);
+  opacity: 0.56;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 150ms var(--ease-out), transform 170ms var(--ease-out);
+}
+
+.wb-c-editorial-wm {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  font-family: var(--font-en-display, Georgia, serif);
+  font-style: italic;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-surface);
+  opacity: 0.065;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+body[data-theme="dark"] .wb-c-editorial-wm {
+  opacity: 0.08;
+}
+
+.wb-card .wb-c-word,
+.wb-card .wb-c-kana,
+.wb-card .wb-c-mean,
+.wb-card .wb-meta-row {
+  position: relative;
+  z-index: 1;
+}
+
+.wb-card .wb-meta-row {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wb-card:hover .wb-c-pos-badge,
+  .wb-card:focus-within .wb-c-pos-badge,
+  .wb-card.is-inspecting .wb-c-pos-badge,
+  .wb-card:has(.wb-c-star.active) .wb-c-pos-badge {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .wb-c-pos-badge {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .wb-card {
+    padding: 34px 16px 14px;
+  }
+
+  .card-tri-bar {
+    top: 13px;
+    left: 16px;
+    gap: 4px;
+  }
+
+  .tri-bar-segment {
+    width: 14px;
+    height: 4px;
+  }
+
+  .wb-c-pos-badge {
+    top: 9px;
+    right: 16px;
+    font-size: 0.82rem;
+  }
+
+  .wb-c-star {
+    top: 7px;
+    right: 8px;
+  }
+
+  .wb-c-speaker {
+    top: 7px;
+    right: 38px;
+  }
+
+  .wb-c-word {
+    font-size: 1.48rem;
+    line-height: 1.22;
+  }
+
+  .wb-card.is-english-word .wb-c-word {
+    font-size: 1.42rem;
+    letter-spacing: -0.02em;
+  }
+
+  .wb-card.is-english-word.is-word-long .wb-c-word {
+    font-size: 1.22rem;
+  }
+
+  .wb-card.is-english-word.is-word-very-long .wb-c-word {
+    font-size: 1.04rem;
+    line-height: 1.18;
+  }
+
+  .wb-c-kana {
+    margin-top: 4px;
+    font-size: 0.85rem;
+  }
+
+  .wb-c-mean {
+    margin-top: 9px;
+    font-size: 0.92rem;
+    line-height: 1.48;
+  }
+
+  .wb-card .wb-meta-row {
+    gap: 5px;
+    padding-top: 10px;
+  }
+
+  .wb-card .word-meta-chip {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+
+  .wb-c-editorial-wm {
+    display: block;
+  }
+}
+
+
 

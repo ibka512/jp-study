@@ -409,13 +409,35 @@ const DIFFICULTY_LABELS = Object.freeze({
     5: '困难'
 });
 
-// 内置考试词书：同一个词可能同时属于多个考纲（如四级 + 专升本），入库时只保留
-// 一条记录，另一个考纲记在 tags 里，所以词书范围要按「级别或标签」判定。
+// 内置考试词书与级别范围：同一个词可能同时属于多个考纲（如四级 + 专升本），
+// 入库时只保留一条记录，另一个考纲记在 tags 里，所以词书范围要按「级别或标签」判定。
 const EXAM_BOOK_LEVELS = Object.freeze({
     '四级词汇': 'CET-4',
     '六级词汇': 'CET-6',
-    '专升本词汇': '专升本'
+    '专升本词汇': '专升本',
+    'N5 词汇': 'N5',
+    'N4 词汇': 'N4',
+    'N3 词汇': 'N3',
+    'N2 词汇': 'N2',
+    'N1 词汇': 'N1',
+    N5: 'N5',
+    N4: 'N4',
+    N3: 'N3',
+    N2: 'N2',
+    N1: 'N1'
 });
+
+const VIRTUAL_STATUS_FILTERS = Object.freeze(new Set([
+    'virtual_starred',
+    'virtual_cleared',
+    'virtual_uncleared',
+    'virtual_know_kanji',
+    'virtual_know_kana',
+    'virtual_know_meaning',
+    'virtual_miss_kanji',
+    'virtual_miss_kana',
+    'virtual_miss_meaning'
+]));
 
 const normalizeWordLevel = (value, lang = 'ja') => {
     const raw = normalizeEntryText(value)
@@ -5682,15 +5704,16 @@ const Model = {
   },
   
   checkFilter(w, filterName) {
+      if (!filterName || filterName === 'all') return true;
       const st = this.getClearState(w);
 
       if (filterName === 'virtual_starred') return this.isStarred(w);
       // 统一三杠判断：日语和英语均用 kanji + kana + meaning
       if (filterName === 'virtual_cleared') {
-          return st.kanji && st.kana && st.meaning; 
+          return st.kanji && st.kana && st.meaning;
       }
       if (filterName === 'virtual_uncleared') {
-          return !(st.kanji && st.kana && st.meaning); 
+          return !(st.kanji && st.kana && st.meaning);
       }
       if (filterName === 'virtual_know_kanji') return st.kanji;
       if (filterName === 'virtual_know_kana') return st.kana;
@@ -5712,6 +5735,227 @@ const Model = {
       }
 
       return w.folder === (filterName === 'default' ? '默认词库' : filterName);
+  },
+
+  getAvailableSourceScopes(lang = this.state.currentLangMode) {
+      const targetLang = lang === 'en' ? 'en' : 'ja';
+      const langWords = this.db.filter(word => (word.lang || 'ja') === targetLang);
+      const candidates = [];
+      const seen = new Set();
+      const addCandidate = entry => {
+          if (!entry || seen.has(entry.cat)) return;
+          seen.add(entry.cat);
+          candidates.push(entry);
+      };
+
+      addCandidate({
+          cat: 'all',
+          text: '全部词汇',
+          icon: 'library_books',
+          tone: 'library'
+      });
+
+      if (targetLang === 'en') {
+          ['四级词汇', '六级词汇', '专升本词汇'].forEach(book => {
+              addCandidate({
+                  cat: book,
+                  text: book,
+                  icon: 'school',
+                  tone: 'library'
+              });
+          });
+      } else {
+          addCandidate({
+              cat: 'default',
+              text: '默认词库',
+              icon: 'library_books',
+              tone: 'library'
+          });
+          ['N5 词汇', 'N4 词汇', 'N3 词汇', 'N2 词汇', 'N1 词汇'].forEach(book => {
+              addCandidate({
+                  cat: book,
+                  text: book,
+                  icon: 'school',
+                  tone: 'library'
+              });
+          });
+      }
+
+      this.folders.forEach(folder => {
+          if ((this.folderLangs[folder] || 'ja') !== targetLang) return;
+          const cat = folder === '默认词库' ? 'default' : folder;
+          addCandidate({
+              cat,
+              text: folder,
+              icon: folder === '默认词库' ? 'library_books' : 'folder',
+              tone: 'library'
+          });
+      });
+
+      return candidates
+          .map(entry => {
+              const words = entry.cat === 'all'
+                  ? langWords
+                  : langWords.filter(word => this.checkFilter(word, entry.cat));
+              return { ...entry, words };
+          })
+          .filter(entry => entry.words.length > 0);
+  },
+
+  getStatusFilterOptions(lang = this.state.currentLangMode, { includeKnown = false } = {}) {
+      const isEnglish = lang === 'en';
+      const options = [
+          { cat: 'all', text: '全部', shortText: '全部', icon: 'grid_view', tone: 'library' },
+          { cat: 'virtual_starred', text: '收藏词汇', shortText: '收藏', icon: 'star', tone: 'favorite' },
+          { cat: 'virtual_uncleared', text: '未通关', shortText: '未通关', icon: 'hourglass_empty', tone: 'review' },
+          { cat: 'virtual_cleared', text: '完全通关', shortText: '完全通关', icon: 'workspace_premium', tone: 'review' },
+          {
+              cat: 'virtual_miss_kanji',
+              text: isEnglish ? '未掌握拼写' : '未了解汉字',
+              shortText: isEnglish ? '未掌握拼写' : '未了解汉字',
+              icon: 'spellcheck',
+              tone: 'weak'
+          },
+          {
+              cat: 'virtual_miss_kana',
+              text: isEnglish ? '未掌握听力' : '未了解读音',
+              shortText: isEnglish ? '未掌握听力' : '未了解读音',
+              icon: isEnglish ? 'headphones' : 'record_voice_over',
+              tone: 'weak'
+          },
+          { cat: 'virtual_miss_meaning', text: '未了解释义', shortText: '未了解释义', icon: 'translate', tone: 'weak' }
+      ];
+      if (includeKnown) {
+          options.push(
+              {
+                  cat: 'virtual_know_kanji',
+                  text: isEnglish ? '已掌握拼写' : '已了解汉字',
+                  shortText: isEnglish ? '已掌握拼写' : '已了解汉字',
+                  icon: 'check_circle',
+                  tone: 'review'
+              },
+              {
+                  cat: 'virtual_know_kana',
+                  text: isEnglish ? '已掌握听力' : '已了解读音',
+                  shortText: isEnglish ? '已掌握听力' : '已了解读音',
+                  icon: 'check_circle',
+                  tone: 'review'
+              },
+              { cat: 'virtual_know_meaning', text: '已了解释义', shortText: '已了解释义', icon: 'check_circle', tone: 'review' }
+          );
+      }
+      return options;
+  },
+
+  getScopedWords(lang = this.state.currentLangMode, sourceCat = 'all', statusCat = 'all') {
+      const targetLang = lang === 'en' ? 'en' : 'ja';
+      return this.db
+          .map((w, i) => ({ w, i }))
+          .filter(item => {
+              if ((item.w.lang || 'ja') !== targetLang) return false;
+              if (sourceCat && sourceCat !== 'all' && !this.checkFilter(item.w, sourceCat)) {
+                  return false;
+              }
+              if (statusCat && statusCat !== 'all' && !this.checkFilter(item.w, statusCat)) {
+                  return false;
+              }
+              return true;
+          });
+  },
+
+  parseStudyScopeKey(rawKey, { mode = 'group', lang = this.state.currentLangMode } = {}) {
+      const targetLang = lang === 'en' ? 'en' : 'ja';
+      const defaultFolder = this.folders.find(f => (this.folderLangs[f] || 'ja') === targetLang)
+          || (targetLang === 'en' ? '四级词汇' : '默认词库');
+      const defaultSource = defaultFolder === '默认词库' ? 'default' : defaultFolder;
+      const raw = String(rawKey || '').trim();
+
+      if (mode === 'filter') {
+          if (!raw) {
+              return { source: defaultSource, status: 'all' };
+          }
+          if (raw.startsWith('scope|')) {
+              const [, src, st] = raw.split('|');
+              return {
+                  source: src || 'all',
+                  status: st && VIRTUAL_STATUS_FILTERS.has(st) ? st : 'all'
+              };
+          }
+          if (VIRTUAL_STATUS_FILTERS.has(raw)) {
+              return { source: 'all', status: raw };
+          }
+          return {
+              source: raw === '默认词库' ? 'default' : raw,
+              status: 'all'
+          };
+      }
+
+      // mode === 'group'
+      if (raw.startsWith('group|')) {
+          const parts = raw.split('|');
+          if (parts.length === 4) {
+              const [, src, st, idxText] = parts;
+              const idx = Number.parseInt(idxText, 10);
+              if (src && Number.isInteger(idx) && idx >= 0) {
+                  return {
+                      source: src === '默认词库' ? 'default' : src,
+                      status: st && VIRTUAL_STATUS_FILTERS.has(st) ? st : 'all',
+                      groupIndex: idx
+                  };
+              }
+          } else if (parts.length === 3) {
+              const [, cat, idxText] = parts;
+              const idx = Number.parseInt(idxText, 10);
+              if (cat && Number.isInteger(idx) && idx >= 0) {
+                  if (VIRTUAL_STATUS_FILTERS.has(cat)) {
+                      return { source: 'all', status: cat, groupIndex: idx };
+                  }
+                  return {
+                      source: cat === '默认词库' ? 'default' : cat,
+                      status: 'all',
+                      groupIndex: idx
+                  };
+              }
+          }
+      }
+
+      return { source: defaultSource, status: 'all', groupIndex: 0 };
+  },
+
+  buildStudyGroupKey(source = 'all', status = 'all', groupIndex = 0) {
+      const normalizedSource = source === '默认词库' ? 'default' : (source || 'all');
+      const idx = Number.isInteger(groupIndex) && groupIndex >= 0 ? groupIndex : 0;
+      if (!status || status === 'all' || !VIRTUAL_STATUS_FILTERS.has(status)) {
+          return `group|${normalizedSource}|${idx}`;
+      }
+      return `group|${normalizedSource}|${status}|${idx}`;
+  },
+
+  buildFilterScopeValue(source = 'all', status = 'all') {
+      const normalizedSource = source === '默认词库' ? 'default' : (source || 'all');
+      if (!status || status === 'all' || !VIRTUAL_STATUS_FILTERS.has(status)) {
+          return normalizedSource;
+      }
+      if (normalizedSource === 'all') {
+          return status;
+      }
+      return `scope|${normalizedSource}|${status}`;
+  },
+
+  formatScopeLabel(source = 'all', status = 'all', lang = this.state.currentLangMode) {
+      const sourceLabel =
+          source === 'all'
+              ? '全部词汇'
+              : source === 'default'
+                  ? '默认词库'
+                  : source;
+      if (!status || status === 'all') {
+          return sourceLabel;
+      }
+      const statusOption = this.getStatusFilterOptions(lang, { includeKnown: true })
+          .find(opt => opt.cat === status);
+      const statusLabel = statusOption ? statusOption.shortText : status;
+      return `${sourceLabel} · ${statusLabel}`;
   },
 
   saveClears() {
@@ -6962,12 +7206,18 @@ const View = {
 
 
 
-  renderGroupRangePicker() {
+  renderGroupRangePicker({ mode = 'group' } = {}) {
       const container =
           this.getEl('group-list-container');
 
       if (!container) {
           return;
+      }
+
+      const isFilterMode = mode === 'filter';
+      const sheetTitle = document.querySelector('#group-select-overlay .sheet-center-title');
+      if (sheetTitle) {
+          sheetTitle.textContent = isFilterMode ? '选择筛选检验范围' : '学习 / 复习范围';
       }
 
       container.innerHTML = '';
@@ -6976,107 +7226,13 @@ const View = {
       container.classList.remove('is-empty');
 
       try {
-          const currentLang =
-              Model.state.currentLangMode;
-
-          const isEnglish =
-              currentLang === 'en';
-
-          const rawEntries = [];
-
-          Model.folders.forEach(folder => {
-              if (
-                  (
-                      Model.folderLangs[folder] ||
-                      'ja'
-                  ) !== currentLang
-              ) {
-                  return;
-              }
-
-              rawEntries.push({
-                  cat:
-                      folder === '默认词库'
-                          ? 'default'
-                          : folder,
-                  text: folder,
-                  icon:
-                      folder === '默认词库'
-                          ? 'library_books'
-                          : 'folder',
-                  tone: 'library'
-              });
+          const currentLang = Model.state.currentLangMode;
+          const sourceEntries = Model.getAvailableSourceScopes(currentLang);
+          const statusOptions = Model.getStatusFilterOptions(currentLang, {
+              includeKnown: isFilterMode
           });
 
-          rawEntries.push(
-              {
-                  cat: 'virtual_starred',
-                  text: '收藏词汇',
-                  icon: 'star',
-                  tone: 'favorite'
-              },
-              {
-                  cat: 'virtual_cleared',
-                  text: '完全通关',
-                  icon: 'workspace_premium',
-                  tone: 'review'
-              },
-              {
-                  cat: 'virtual_uncleared',
-                  text: '所有未通关',
-                  icon: 'hourglass_empty',
-                  tone: 'review'
-              },
-              {
-                  cat: 'virtual_miss_kanji',
-                  text: isEnglish
-                      ? '未掌握拼写'
-                      : '未了解汉字',
-                  icon: 'spellcheck',
-                  tone: 'weak'
-              },
-              {
-                  cat: 'virtual_miss_kana',
-                  text: isEnglish
-                      ? '未掌握听力'
-                      : '未了解读音',
-                  icon: isEnglish
-                      ? 'headphones'
-                      : 'record_voice_over',
-                  tone: 'weak'
-              },
-              {
-                  cat: 'virtual_miss_meaning',
-                  text: '未了解释义',
-                  icon: 'translate',
-                  tone: 'weak'
-              }
-          );
-
-          const selectedGroup =
-              Model.state.currentGroupKey ||
-              localStorage.getItem(
-                  'lastCustomGroupVal'
-              ) ||
-              '';
-
-          const GROUP_SIZE = ROTE_CORE.GROUP_SIZE;
-          const GROUP_STEP = ROTE_CORE.GROUP_STEP;
-          const CHUNK_GROUPS = 50;
-
-          const populatedEntries = rawEntries
-              .map(entry => {
-                  const words = Model.db.filter(word => {
-                      return (
-                          (word.lang || 'ja') === currentLang &&
-                          Model.checkFilter(word, entry.cat)
-                      );
-                  });
-                  return { ...entry, words };
-              })
-              .filter(entry => entry.words.length > 0);
-
-          if (populatedEntries.length === 0) {
+          if (sourceEntries.length === 0) {
               container.classList.add('is-empty');
               container.innerHTML = `
                   <div class="group-range-empty">
@@ -7094,23 +7250,50 @@ const View = {
               return;
           }
 
-          let activeCat = populatedEntries[0].cat;
-          let activeChunk = 0;
+          const GROUP_SIZE = ROTE_CORE.GROUP_SIZE;
+          const GROUP_STEP = ROTE_CORE.GROUP_STEP;
+          const CHUNK_GROUPS = 50;
 
-          if (selectedGroup.startsWith('group|')) {
-              const parts = selectedGroup.split('|');
-              const selCat = parts[1];
-              const selIdx = Number(parts[2]) || 0;
-              if (populatedEntries.some(e => e.cat === selCat)) {
-                  activeCat = selCat;
-                  activeChunk = Math.floor(selIdx / CHUNK_GROUPS);
-              }
-          }
+          const selectedRaw = isFilterMode
+              ? (this.getEl('test-range-select')?.value || localStorage.getItem('lastTestRange') || '')
+              : (Model.state.currentGroupKey || localStorage.getItem('lastCustomGroupVal') || '');
+
+          const parsed = Model.parseStudyScopeKey(selectedRaw, {
+              mode: isFilterMode ? 'filter' : 'group',
+              lang: currentLang
+          });
+
+          let activeSource = sourceEntries.some(e => e.cat === parsed.source)
+              ? parsed.source
+              : sourceEntries[0].cat;
+          let activeStatus = statusOptions.some(s => s.cat === parsed.status)
+              ? parsed.status
+              : 'all';
+          let activeChunk = !isFilterMode
+              ? Math.floor((parsed.groupIndex || 0) / CHUNK_GROUPS)
+              : 0;
+
+          const selectedGroupKey = !isFilterMode
+              ? Model.buildStudyGroupKey(parsed.source, parsed.status, parsed.groupIndex)
+              : '';
+
+          const sourceLabelEl = document.createElement('div');
+          sourceLabelEl.className = 'group-range-layer-label';
+          sourceLabelEl.textContent = '1. 选择词库范围';
 
           const tabsBar = document.createElement('div');
           tabsBar.className = 'group-range-tabs';
           tabsBar.setAttribute('role', 'tablist');
-          tabsBar.setAttribute('aria-label', '选择范围分类');
+          tabsBar.setAttribute('aria-label', '选择词库范围');
+
+          const statusLabelEl = document.createElement('div');
+          statusLabelEl.className = 'group-range-layer-label';
+          statusLabelEl.textContent = '2. 叠加掌握状态筛选';
+
+          const statusBar = document.createElement('div');
+          statusBar.className = 'group-range-status-bar';
+          statusBar.setAttribute('role', 'group');
+          statusBar.setAttribute('aria-label', '选择掌握状态筛选');
 
           const chunksBar = document.createElement('div');
           chunksBar.className = 'group-range-chunks';
@@ -7122,23 +7305,136 @@ const View = {
           const sectionHost = document.createElement('div');
           sectionHost.className = 'group-range-host';
 
+          const applyFilterSelection = (sourceCat, statusCat) => {
+              const compositeVal = Model.buildFilterScopeValue(sourceCat, statusCat);
+              const displayLabel = Model.formatScopeLabel(sourceCat, statusCat, currentLang);
+              const testSel = this.getEl('test-range-select');
+              if (testSel) {
+                  let opt = Array.from(testSel.options).find(o => o.value === compositeVal);
+                  if (!opt) {
+                      opt = new Option(displayLabel, compositeVal);
+                      testSel.add(opt);
+                  } else {
+                      opt.text = displayLabel;
+                  }
+                  testSel.value = compositeVal;
+                  testSel.dispatchEvent(new Event('facade-update'));
+              }
+              localStorage.setItem('lastTestRange', compositeVal);
+              this.renderStudyScope();
+              window.toggleModal('group-select-overlay', false);
+          };
+
           const renderActiveView = () => {
-              const entry =
-                  populatedEntries.find(e => e.cat === activeCat) ||
-                  populatedEntries[0];
-              const words = entry.words;
+              const sourceEntry =
+                  sourceEntries.find(e => e.cat === activeSource) ||
+                  sourceEntries[0];
+              activeSource = sourceEntry.cat;
+
+              tabsBar.querySelectorAll('.group-range-tab').forEach(btn => {
+                  const isAct = btn.dataset.cat === sourceEntry.cat;
+                  btn.classList.toggle('active', isAct);
+                  btn.setAttribute('aria-selected', String(isAct));
+              });
+
+              // 计算当前词库下各掌握状态的交集词数
+              const statusCounts = new Map();
+              statusOptions.forEach(opt => {
+                  if (opt.cat === 'all') {
+                      statusCounts.set(opt.cat, sourceEntry.words.length);
+                  } else {
+                      let cnt = 0;
+                      for (const w of sourceEntry.words) {
+                          if (Model.checkFilter(w, opt.cat)) cnt += 1;
+                      }
+                      statusCounts.set(opt.cat, cnt);
+                  }
+              });
+
+              if ((statusCounts.get(activeStatus) || 0) === 0) {
+                  activeStatus = 'all';
+              }
+
+              statusBar.innerHTML = '';
+              statusOptions.forEach(opt => {
+                  const count = statusCounts.get(opt.cat) || 0;
+                  const isAct = opt.cat === activeStatus;
+                  const chip = document.createElement('button');
+                  chip.type = 'button';
+                  chip.className = `group-range-status-chip is-${opt.tone}${isAct ? ' active' : ''}`;
+                  chip.dataset.status = opt.cat;
+                  chip.disabled = count === 0;
+                  chip.setAttribute('aria-pressed', String(isAct));
+                  chip.innerHTML = `
+                      <span class="material-symbols-rounded" aria-hidden="true">${opt.icon}</span>
+                      <span>${escapeHTML(opt.text)}</span>
+                      <small>${count}</small>
+                  `;
+                  chip.addEventListener('click', () => {
+                      if (count === 0) return;
+                      Hardware.playSound('click');
+                      Hardware.vibrate(10);
+                      activeStatus = opt.cat;
+                      activeChunk = 0;
+                      renderActiveView();
+                  });
+                  statusBar.appendChild(chip);
+              });
+
+              const activeStatusObj =
+                  statusOptions.find(s => s.cat === activeStatus) || statusOptions[0];
+              const words = activeStatus === 'all'
+                  ? sourceEntry.words
+                  : sourceEntry.words.filter(w => Model.checkFilter(w, activeStatus));
+              const scopeLabel = Model.formatScopeLabel(sourceEntry.cat, activeStatus, currentLang);
+
+              sectionHost.innerHTML = '';
+
+              if (isFilterMode) {
+                  chunksBar.hidden = true;
+                  HorizontalScrollAdapter.refresh(tabsBar);
+
+                  const isSkipEnabled = localStorage.getItem('skipMastered') === 'true';
+                  const displayMode = this.getEl('test-display-select')?.value || 'kana';
+                  let effectiveCount = words.length;
+                  if (isSkipEnabled) {
+                      effectiveCount = words.filter(w => {
+                          const st = Model.getClearState(w);
+                          if (displayMode === 'word' && st.kanji) return false;
+                          if ((displayMode === 'kana' || displayMode === 'audio') && st.kana) return false;
+                          if (displayMode === 'meaning' && st.meaning) return false;
+                          return true;
+                      }).length;
+                  }
+
+                  const preview = document.createElement('div');
+                  preview.className = 'filter-scope-preview';
+                  preview.innerHTML = `
+                      <div class="filter-scope-preview-copy">
+                          <span class="filter-scope-preview-kicker">当前已选筛选范围</span>
+                          <strong>${escapeHTML(scopeLabel)}</strong>
+                          <small>范围内共 ${words.length.toLocaleString('zh-CN')} 词${isSkipEnabled ? `（跳过已掌握后剩余 ${effectiveCount.toLocaleString('zh-CN')} 词）` : ''}</small>
+                      </div>
+                      <button type="button" class="ui-primary-action filter-scope-confirm-btn"${words.length === 0 ? ' disabled' : ''}>
+                          <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                          <span>确认使用此范围</span>
+                      </button>
+                  `;
+                  preview.querySelector('.filter-scope-confirm-btn')?.addEventListener('click', () => {
+                      Hardware.playSound('click');
+                      Hardware.vibrate(15);
+                      applyFilterSelection(sourceEntry.cat, activeStatus);
+                  });
+                  sectionHost.appendChild(preview);
+                  return;
+              }
+
               const totalGroups = Math.min(
                   1001,
                   Math.ceil(words.length / GROUP_STEP)
               );
               const totalChunks = Math.ceil(totalGroups / CHUNK_GROUPS);
               if (activeChunk >= totalChunks) activeChunk = 0;
-
-              tabsBar.querySelectorAll('.group-range-tab').forEach(btn => {
-                  const isAct = btn.dataset.cat === entry.cat;
-                  btn.classList.toggle('active', isAct);
-                  btn.setAttribute('aria-selected', String(isAct));
-              });
 
               chunksBar.innerHTML = '';
               if (totalChunks > 1) {
@@ -7172,10 +7468,8 @@ const View = {
               HorizontalScrollAdapter.refresh(tabsBar);
               HorizontalScrollAdapter.refresh(chunksBar);
 
-              sectionHost.innerHTML = '';
-
               const section = document.createElement('section');
-              section.className = `group-range-section is-${entry.tone}`;
+              section.className = `group-range-section is-${activeStatusObj.tone}`;
 
               const heading = document.createElement('div');
               heading.className = 'group-range-section-head';
@@ -7184,10 +7478,10 @@ const View = {
                       class="group-range-section-icon material-symbols-rounded"
                       aria-hidden="true"
                   >
-                      ${entry.icon}
+                      ${activeStatus === 'all' ? sourceEntry.icon : activeStatusObj.icon}
                   </span>
                   <span class="group-range-section-title">
-                      ${escapeHTML(entry.text)}
+                      ${escapeHTML(scopeLabel)}
                   </span>
                   <span class="group-range-section-count">
                       ${words.length} 词
@@ -7205,8 +7499,8 @@ const View = {
                   const startIndex = range.start;
                   const endIndex = range.end;
 
-                  const groupValue = `group|${entry.cat}|${groupIndex}`;
-                  const selected = selectedGroup === groupValue;
+                  const groupValue = Model.buildStudyGroupKey(sourceEntry.cat, activeStatus, groupIndex);
+                  const selected = selectedGroupKey === groupValue;
                   const clearCount = Model.mtGroupClears[groupValue] || 0;
 
                   const button = document.createElement('div');
@@ -7219,11 +7513,11 @@ const View = {
 
                   let badgeHTML = '';
                   if (
-                      entry.cat !== 'virtual_uncleared' &&
-                      (clearCount > 0 || entry.cat === 'virtual_cleared')
+                      activeStatus !== 'virtual_uncleared' &&
+                      (clearCount > 0 || activeStatus === 'virtual_cleared')
                   ) {
                       let badgeClass = 'hanko-bronze';
-                      if (clearCount >= 10 || entry.cat === 'virtual_cleared') {
+                      if (clearCount >= 10 || activeStatus === 'virtual_cleared') {
                           badgeClass = 'hanko-diamond';
                       } else if (clearCount >= 5) {
                           badgeClass = 'hanko-gold';
@@ -7248,7 +7542,7 @@ const View = {
                       <span class="group-range-check material-symbols-rounded" aria-hidden="true">check</span>
                   `;
 
-                  const displayText = `${entry.text} (第 ${startIndex + 1}-${endIndex} 词)`;
+                  const displayText = `${scopeLabel}（第 ${startIndex + 1}–${endIndex} 词）`;
 
                   const choose = () => {
                       Hardware.playSound('click');
@@ -7286,7 +7580,7 @@ const View = {
               sectionHost.appendChild(section);
           };
 
-          populatedEntries.forEach(entry => {
+          sourceEntries.forEach(entry => {
               const tab = document.createElement('button');
               tab.type = 'button';
               tab.className = 'group-range-tab';
@@ -7300,14 +7594,17 @@ const View = {
               tab.addEventListener('click', () => {
                   Hardware.playSound('click');
                   Hardware.vibrate(10);
-                  activeCat = entry.cat;
+                  activeSource = entry.cat;
                   activeChunk = 0;
                   renderActiveView();
               });
               tabsBar.appendChild(tab);
           });
 
+          container.appendChild(sourceLabelEl);
           container.appendChild(tabsBar);
+          container.appendChild(statusLabelEl);
+          container.appendChild(statusBar);
           container.appendChild(chunksBar);
           container.appendChild(sectionHost);
           renderActiveView();
@@ -7499,8 +7796,13 @@ const View = {
     const filterSummary = this.getEl('filter-study-summary');
     const range = this.getEl('test-range-select');
     if (filterSummary && range?.value) {
+        const parsedFilter = Model.parseStudyScopeKey(range.value, {
+            mode: 'filter',
+            lang: Model.state.currentLangMode
+        });
+        const label = Model.formatScopeLabel(parsedFilter.source, parsedFilter.status, Model.state.currentLangMode);
         const count = Controller.getFilterTestWords().length;
-        filterSummary.textContent = `${range.selectedOptions[0]?.text || '所选范围'} · ${count.toLocaleString('zh-CN')} 词`;
+        filterSummary.textContent = `${label} · ${count.toLocaleString('zh-CN')} 词`;
     }
   },
 
@@ -7746,35 +8048,32 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
   },
 
   updateTestSelects() {
-      let testSel = this.getEl('test-range-select');
-      let defFolder = Model.folders.find(f => (Model.folderLangs[f] || 'ja') === Model.state.currentLangMode) || '默认词库';
-      let currentTest = testSel.value || localStorage.getItem('lastTestRange') || defFolder;
+      const testSel = this.getEl('test-range-select');
+      if (!testSel) return;
+      const currentLang = Model.state.currentLangMode;
+      const sourceScopes = Model.getAvailableSourceScopes(currentLang);
+      const defaultSource = sourceScopes[0]?.cat || (currentLang === 'en' ? '四级词汇' : 'default');
+      const rawCurrent = testSel.value || localStorage.getItem('lastTestRange') || defaultSource;
+      const parsed = Model.parseStudyScopeKey(rawCurrent, { mode: 'filter', lang: currentLang });
+      const validSource = sourceScopes.some(s => s.cat === parsed.source)
+          ? parsed.source
+          : defaultSource;
+      const normalizedVal = Model.buildFilterScopeValue(validSource, parsed.status);
 
       testSel.innerHTML = '';
-      
-      let options = [];
-      Model.folders.forEach(f => {
-          if ((Model.folderLangs[f] || 'ja') === Model.state.currentLangMode) {
-              options.push({ text: f, val: f });
-          }
+      sourceScopes.forEach(scope => {
+          testSel.add(new Option(scope.text, scope.cat));
       });
-      options.push(
-          { text: '收藏词汇', val: 'virtual_starred' },
-          { text: '完全通关词汇', val: 'virtual_cleared' },
-                    { text: '所有未通关', val: 'virtual_uncleared' },
-          { text: Model.state.currentLangMode === 'en' ? '专项攻坚: 未掌握拼写(黄)' : '专项攻坚: 未了解汉字(黄)', val: 'virtual_miss_kanji' },
-          { text: Model.state.currentLangMode === 'en' ? '专项攻坚: 未掌握听力(红)' : '专项攻坚: 未了解读音(红)', val: 'virtual_miss_kana' },
-          { text: '专项攻坚: 未了解释义(白)', val: 'virtual_miss_meaning' },
-          { text: Model.state.currentLangMode === 'en' ? '复习巩固: 已掌握拼写(黄)' : '复习巩固: 已了解汉字(黄)', val: 'virtual_know_kanji' },
-          { text: Model.state.currentLangMode === 'en' ? '复习巩固: 已掌握听力(红)' : '复习巩固: 已了解读音(红)', val: 'virtual_know_kana' },
-          { text: '复习巩固: 已了解释义(白)', val: 'virtual_know_meaning' }
+      Model.getStatusFilterOptions(currentLang, { includeKnown: true })
+          .filter(opt => opt.cat !== 'all')
+          .forEach(opt => {
+              testSel.add(new Option(opt.text, opt.cat));
+          });
 
-      );
-
-      options.forEach(opt => { testSel.add(new Option(opt.text, opt.val)); });
-
-if (Array.from(testSel.options).some(o => o.value === currentTest)) testSel.value = currentTest;
-      else if (testSel.options.length > 0) testSel.value = testSel.options[0].value;
+      if (!Array.from(testSel.options).some(o => o.value === normalizedVal)) {
+          testSel.add(new Option(Model.formatScopeLabel(validSource, parsed.status, currentLang), normalizedVal));
+      }
+      testSel.value = normalizedVal;
       testSel.dispatchEvent(new Event('facade-update'));
       this.renderStudyScope();
   },
@@ -9945,7 +10244,12 @@ setupVirtualScroll() {
     for (const id of ['test-range-select', 'test-display-select']) {
         View.getEl(id)?.addEventListener('change', () => View.renderStudyScope());
     }
-    View.getEl('btn-test-range-trigger').addEventListener('click', () => { Hardware.haptic('sheetOpen'); BottomSheet.open(View.getEl('test-range-select'), document.createElement('span')); });
+    View.getEl('btn-test-range-trigger').addEventListener('click', () => {
+        Hardware.playSound('click');
+        Hardware.haptic('sheetOpen');
+        View.renderGroupRangePicker({ mode: 'filter' });
+        window.toggleModal('group-select-overlay', true);
+    });
     View.getEl('btn-test-display-trigger').addEventListener('click', () => { Hardware.haptic('sheetOpen'); BottomSheet.open(View.getEl('test-display-select'), document.createElement('span')); });
 
     View.getEl('ft-forget').addEventListener('click', () => { Hardware.playSound('error', { haptic: 'error' }); this.processFilterTestResult(false); });
@@ -12446,37 +12750,28 @@ if (testVibrateBtn) {
             ? 'default'
             : defFolder;
 
-    let groupKey =
+    const rawGroupKey =
         Model.state.currentGroupKey ||
         localStorage.getItem('lastCustomGroupVal') ||
         `group|${defCat}|0`;
 
-    let [prefix, catName, indexText] = groupKey.split('|');
-    let groupIndex = Number.parseInt(indexText, 10);
-
-    if (
-        prefix !== 'group' ||
-        !Number.isInteger(groupIndex) ||
-        groupIndex < 0
-    ) {
-        catName = defCat;
-        groupIndex = 0;
-        groupKey = `group|${defCat}|0`;
-    }
-
-    const groupWords = Model.db
-        .map((w, i) => ({ w, i }))
-        .filter(item => {
-            const wordLang = item.w.lang || 'ja';
-
-            return (
-                wordLang === currentLang &&
-                Model.checkFilter(item.w, catName)
-            );
-        });
+    const parsed = Model.parseStudyScopeKey(rawGroupKey, {
+        mode: 'group',
+        lang: currentLang
+    });
+    const groupKey = Model.buildStudyGroupKey(
+        parsed.source,
+        parsed.status,
+        parsed.groupIndex
+    );
+    const groupWords = Model.getScopedWords(
+        currentLang,
+        parsed.source,
+        parsed.status
+    );
 
     const groupRange = ROTE_CORE.getGroupRange(
-        groupIndex,
+        parsed.groupIndex,
         groupWords.length
     );
     const sourceWords = groupWords.slice(
@@ -12484,25 +12779,11 @@ if (testVibrateBtn) {
         groupRange.end
     );
 
-    const virtualLabels = {
-        virtual_cleared: '完全通关',
-        virtual_uncleared: '所有未通关',
-        virtual_miss_kanji:
-            currentLang === 'en'
-                ? '未掌握拼写'
-                : '未了解汉字',
-        virtual_miss_kana:
-            currentLang === 'en'
-                ? '未掌握听力'
-                : '未了解读音',
-        virtual_miss_meaning: '未了解释义',
-        virtual_starred: '收藏'
-    };
-
-    const categoryLabel =
-        catName === 'default'
-            ? '默认词库'
-            : (virtualLabels[catName] || catName);
+    const categoryLabel = Model.formatScopeLabel(
+        parsed.source,
+        parsed.status,
+        currentLang
+    );
 
     const groupLabel = groupRange.hasWords
         ? `${categoryLabel}（第 ${groupRange.labelStart}–${groupRange.labelEnd} 词）`
@@ -12539,30 +12820,20 @@ if (testVibrateBtn) {
     },
 
     getNextGroupInfo(groupKey, launchMode = 'pendulum') {
-        if (!groupKey || typeof groupKey !== 'string') return null;
-        const [prefix, catName, indexText] = groupKey.split('|');
-        const groupIndex = Number.parseInt(indexText, 10);
-        if (prefix !== 'group' || !catName || !Number.isInteger(groupIndex) || groupIndex < 0) return null;
-
+        if (!groupKey || typeof groupKey !== 'string' || !groupKey.startsWith('group|')) return null;
         const currentLang = Model.state.currentLangMode;
-        const groupWords = Model.db
-            .map((w, i) => ({ w, i }))
-            .filter(item => (item.w.lang || 'ja') === currentLang && Model.checkFilter(item.w, catName));
-        const nextIndex = groupIndex + 1;
+        const parsed = Model.parseStudyScopeKey(groupKey, {
+            mode: 'group',
+            lang: currentLang
+        });
+        const groupWords = Model.getScopedWords(currentLang, parsed.source, parsed.status);
+        const nextIndex = parsed.groupIndex + 1;
         const nextRange = ROTE_CORE.getGroupRange(nextIndex, groupWords.length);
         if (!nextRange.hasWords) return null;
 
-        const virtualLabels = {
-            virtual_cleared: '完全通关',
-            virtual_uncleared: '所有未通关',
-            virtual_miss_kanji: currentLang === 'en' ? '未掌握拼写' : '未了解汉字',
-            virtual_miss_kana: currentLang === 'en' ? '未掌握听力' : '未了解读音',
-            virtual_miss_meaning: '未了解释义',
-            virtual_starred: '收藏'
-        };
-        const categoryLabel = catName === 'default' ? '默认词库' : (virtualLabels[catName] || catName);
+        const categoryLabel = Model.formatScopeLabel(parsed.source, parsed.status, currentLang);
         return {
-            groupKey: `group|${catName}|${nextIndex}`,
+            groupKey: Model.buildStudyGroupKey(parsed.source, parsed.status, nextIndex),
             groupLabel: `${categoryLabel}（第 ${nextRange.labelStart}–${nextRange.labelEnd} 词）`,
             launchMode
         };
@@ -12823,27 +13094,17 @@ if (testVibrateBtn) {
   },
 
   getFilterTestWords() {
-      const cat = View.getEl('test-range-select')?.value;
-      if (!cat) return [];
-      let displayMode = View.getEl('test-display-select').value || 'kana';
-      let isSkipEnabled = localStorage.getItem('skipMastered') === 'true';
+      const rawVal = View.getEl('test-range-select')?.value;
+      if (!rawVal) return [];
+      const currentLang = Model.state.currentLangMode;
+      const parsed = Model.parseStudyScopeKey(rawVal, {
+          mode: 'filter',
+          lang: currentLang
+      });
+      const displayMode = View.getEl('test-display-select')?.value || 'kana';
+      const isSkipEnabled = localStorage.getItem('skipMastered') === 'true';
 
-      return Model.db
-          .map((w, i) => ({ w, i }))
-          .filter(item => {
-          let wordLang = item.w.lang || 'ja';
-
-          if (wordLang !== Model.state.currentLangMode) {
-              return false;
-          }
-
-          let inRange =
-              cat === 'all'
-                  ? true
-                  : Model.checkFilter(item.w, cat);
-
-          if (!inRange) return false;
-
+      return Model.getScopedWords(currentLang, parsed.source, parsed.status).filter(item => {
           if (isSkipEnabled) {
               let st = Model.getClearState(item.w);
               if (typeof st === 'number') st = { kanji: false, kana: false, meaning: false };
@@ -12854,7 +13115,6 @@ if (testVibrateBtn) {
           }
           return true;
       });
-      
   },
 
   startFilterTest() {

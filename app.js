@@ -3262,6 +3262,12 @@ const BottomSheet = {
             facade.className = 'bs-facade';
             facade.setAttribute('tabindex', '0');
             facade.setAttribute('role', 'button');
+            facade.setAttribute('aria-haspopup', 'listbox');
+            const explicitLabel = sel.getAttribute('aria-label')
+                || (sel.id ? document.querySelector(`label[for="${sel.id}"]`)?.textContent?.trim() : '');
+            if (explicitLabel) {
+                facade.setAttribute('aria-label', explicitLabel);
+            }
 
             if (sel.style.marginBottom) {
                 facade.style.marginBottom = sel.style.marginBottom;
@@ -3286,6 +3292,7 @@ const BottomSheet = {
 
             let arrowSpan = document.createElement('span');
             arrowSpan.className = 'material-symbols-rounded';
+            arrowSpan.setAttribute('aria-hidden', 'true');
             arrowSpan.innerText = 'keyboard_arrow_down';
             arrowSpan.style.opacity = '0.5';
 
@@ -3295,9 +3302,17 @@ const BottomSheet = {
             sel.style.display = 'none';
             sel.parentNode.insertBefore(facade, sel.nextSibling);
 
-            facade.addEventListener('click', () => {
+            const openSheet = () => {
                 Hardware.haptic('sheetOpen');
                 this.open(sel, textSpan);
+            };
+
+            facade.addEventListener('click', openSheet);
+            facade.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openSheet();
+                }
             });
 
             sel.addEventListener('facade-update', () => {
@@ -8334,7 +8349,7 @@ void card.offsetWidth;
 
         let safeCnPart = escapeHTML(cnPart);
         const wordLang = targetWordObj?.lang === 'en' ? 'en' : 'ja';
-        let jpBoxHTML = `<div class="dt-ex-jp" data-speak="${escapeHTML(pureJpText)}"><span class="material-symbols-rounded ex-speaker" aria-hidden="true">volume_up</span><span class="example-text" lang="${wordLang}">${safeJpPart}</span></div>`;
+        let jpBoxHTML = `<div class="dt-ex-jp" role="button" tabindex="0" aria-label="朗读例句" data-speak="${escapeHTML(pureJpText)}"><span class="material-symbols-rounded ex-speaker" aria-hidden="true">volume_up</span><span class="example-text" lang="${wordLang}">${safeJpPart}</span></div>`;
 
         if (mode === 'choice' && cnPart) { 
             return `<div class="ex-item">${jpBoxHTML}<div class="dt-ex-cn hidden-translation" data-text="${safeCnPart}"><span class="material-symbols-rounded" style="font-size:1.1rem;">lock</span> 答对选项后解密</div></div>`; 
@@ -10751,6 +10766,15 @@ if (testVibrateBtn) {
                 Hardware.haptic('tap');
             }
         }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.key !== 'Enter' && e.key !== ' ') || e.metaKey || e.ctrlKey || e.altKey) return;
+        const exJp = e.target?.closest?.('.dt-ex-jp');
+        if (!exJp || e.target.closest('button, a, input, textarea, select, .example-delete-btn')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exJp.click();
     });
 
 

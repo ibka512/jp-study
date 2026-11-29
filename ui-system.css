@@ -35,7 +35,7 @@
   --hero-fg: #fcfaf5;
   --hero-fg-muted: rgba(252, 250, 245, 0.84);
 
-  --seal: #c84b31;
+  --seal: #c0432a;
   --seal-soft: rgba(200, 75, 49, 0.12);
   --on-seal: #ffffff;
 
@@ -90,17 +90,17 @@
   --pos-noun-bg: #e8f1fa;
   --pos-noun-accent: #25639a;
   --pos-verb-bg: #fcebe5;
-  --pos-verb-accent: #c94c34;
+  --pos-verb-accent: #b53d26;
   --pos-adj-bg: #fcf2d6;
-  --pos-adj-accent: #b57b10;
+  --pos-adj-accent: #8c5c06;
   --pos-adj-na-bg: #fae8ef;
-  --pos-adj-na-accent: #ba466d;
+  --pos-adj-na-accent: #a6345b;
   --pos-adv-bg: #e5f4eb;
   --pos-adv-accent: #277c54;
   --pos-pronoun-bg: #f0e9fa;
   --pos-pronoun-accent: #6f48a8;
   --pos-func-bg: #e3f4f4;
-  --pos-func-accent: #1e7a7d;
+  --pos-func-accent: #197477;
   --pos-other-bg: #f1ede6;
   --pos-other-accent: #73685a;
 
@@ -675,6 +675,35 @@ button:disabled {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.skip-to-content {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--dur-fast) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out);
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--on-primary);
+  outline-offset: -4px;
 }
 
 /* Language Font Assignment (Bilingual Hardcover Dictionary Pairing) */

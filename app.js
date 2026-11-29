@@ -2649,10 +2649,11 @@ const EditorialWorkspace = {
     _railResizeTimer: null,
 
     isDesktopSplitEligible() {
-        return typeof window !== 'undefined'
-            && window.innerWidth >= 1100
-            && window.innerHeight >= 561
-            && Boolean(document.getElementById('tab-wordbank')?.classList.contains('active'));
+        if (typeof window === 'undefined') return false;
+        if (!document.getElementById('tab-wordbank')?.classList.contains('active')) return false;
+        const isDesktop = window.innerWidth >= 1100 && window.innerHeight >= 561;
+        const isLandscape = window.innerWidth > window.innerHeight && window.innerWidth >= 680;
+        return isDesktop || isLandscape;
     },
 
     applyDetailSplitState(idx) {
@@ -3113,11 +3114,20 @@ const EditorialWorkspace = {
             }
         });
 
-        // Responsive fallback: if viewport shrinks below 1100px while split inspector is open
+        // Responsive sync: seamlessly toggle right split inspector on resize or orientation change
         window.addEventListener('resize', () => {
             const detailOverlay = document.getElementById('detail-overlay');
-            if (detailOverlay?.classList.contains('active') && !this.isDesktopSplitEligible() && detailOverlay.classList.contains('is-split-pane')) {
+            if (!detailOverlay?.classList.contains('active')) return;
+            const eligible = this.isDesktopSplitEligible();
+            const isSplit = detailOverlay.classList.contains('is-split-pane');
+            if (!eligible && isSplit) {
                 this.clearDetailSplit();
+                document.body.classList.add('modal-open');
+            } else if (eligible && !isSplit) {
+                this.applyDetailSplitState(Model.state.activeDetailIdx);
+                const hasBlockingModal = Array.from(document.querySelectorAll('.modal-overlay.active'))
+                    .some(node => !node.classList.contains('is-split-pane'));
+                document.body.classList.toggle('modal-open', hasBlockingModal);
             }
         }, { passive: true });
 

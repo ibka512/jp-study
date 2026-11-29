@@ -1,7 +1,7 @@
 importScripts('./wordbanks/assets.js');
 
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v9';
+const CACHE_NAME = 'zhongri-wordbank-tw-v10';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
   './',
@@ -13,7 +13,7 @@ const LOCAL_ASSETS = [
   './vendor/zh-ming.css?v=2',
   './vendor/zh-ming-subset.woff2?v=2',
   './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v33',
+  './style.css?v=modern-v34',
   './data.js',
   './english-data.js',
   './wordbanks/assets.js',
@@ -55,7 +55,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
   './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v33',
+  './style.css?v=modern-v34',
   './wordbanks/assets.js',
   './wordbank-loader.js',
   './release-info.js',

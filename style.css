@@ -7477,6 +7477,60 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
     padding: 6px 4px 12px;
   }
 
+  /* 移动端 / 平板横屏分栏默认将前后切词按钮置于卡片左右两侧，避免与左上角状态区挤占 */
+  #detail-overlay.is-split-pane #detail-prev,
+  #detail-overlay.is-split-pane #detail-next {
+    top: 50% !important;
+    bottom: auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: var(--surface-elevated) !important;
+    border: 1px solid var(--outline-strong) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transform: translateY(-50%) !important;
+  }
+
+  #detail-overlay.is-split-pane #detail-prev {
+    left: 8px !important;
+    right: auto !important;
+  }
+
+  #detail-overlay.is-split-pane #detail-next {
+    right: 8px !important;
+    left: auto !important;
+  }
+
+  #detail-overlay.is-split-pane .detail-card-container {
+    padding: 50px 46px 18px;
+  }
+
+  #detail-overlay.is-split-pane #dt-hanko-badge {
+    left: 16px;
+    top: 16px;
+  }
+
+  #detail-overlay.is-split-pane .detail-card-container .card-tri-bar {
+    left: 16px;
+    top: 24px;
+  }
+}
+
+/* 桌面端宽屏精确指针设备：保持前后切词按钮位于右侧详情卡片左上角 */
+@media (min-width: 1100px) and (min-height: 561px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --split-inspector-width: 436px;
+    --split-inspector-gap: 20px;
+  }
+
+  #detail-overlay.is-split-pane {
+    padding: 16px 16px 16px 0;
+  }
+
+  #detail-overlay.is-split-pane .detail-card-container {
+    padding: 58px 26px 26px;
+  }
+
   #detail-overlay.is-split-pane #detail-prev,
   #detail-overlay.is-split-pane #detail-next {
     top: 14px !important;
@@ -7511,21 +7565,6 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
   }
 }
 
-@media (min-width: 1100px) and (min-height: 561px) {
-  :root {
-    --split-inspector-width: 436px;
-    --split-inspector-gap: 20px;
-  }
-
-  #detail-overlay.is-split-pane {
-    padding: 16px 16px 16px 0;
-  }
-
-  #detail-overlay.is-split-pane .detail-card-container {
-    padding: 58px 26px 26px;
-  }
-}
-
 /* Compact mobile/tablet landscape adaptation when split inspector is open */
 @media (orientation: landscape) and (min-width: 680px) and (max-width: 1099px) {
   body.detail-split-open #wb-grid,
@@ -7546,7 +7585,7 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
 
 @media (orientation: landscape) and (min-width: 680px) and (max-height: 560px) {
   #detail-overlay.is-split-pane .detail-card-container {
-    padding: 48px 16px 14px;
+    padding: 46px 44px 14px;
   }
 
   #detail-overlay.is-split-pane .dt-word {

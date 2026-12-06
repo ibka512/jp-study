@@ -19,6 +19,7 @@ const runtimeEntries = [
   'core-utils.js',
   'settings-store.js',
   'study-card-viewmodel.js',
+  'visible-typing-core.js',
   'haptics.js',
   'rote-learning-core.js',
   'fsrs-scheduler.js',
@@ -29,15 +30,18 @@ const runtimeEntries = [
   'root-review.js',
   'vendor',
   'wordbanks',
-  'reports'
+  'reports/root-generation-latest.json'
 ];
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 for (const entry of runtimeEntries) {
-  await cp(resolve(root, entry), resolve(dist, entry), {
-    recursive: true
+  const targetPath = resolve(dist, entry);
+  await mkdir(resolve(targetPath, '..'), { recursive: true });
+  await cp(resolve(root, entry), targetPath, {
+    recursive: true,
+    filter: src => !src.endsWith('material-symbols-icons.json')
   });
 }
 

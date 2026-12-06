@@ -35,14 +35,24 @@ for (const res of rawResources) {
   }
 }
 
+// Resolve zh-ming woff2 path dynamically from vendor/zh-ming.css
+let zhMingWoff2 = './vendor/zh-ming-subset.woff2?v=2';
+try {
+  const zhMingCss = readFileSync(resolve(root, 'vendor/zh-ming.css'), 'utf8');
+  const fontMatch = zhMingCss.match(/url\(['"]?([^'")\s]+\.woff2(?:\?[^'")\s]*)?)['"]?\)/);
+  if (fontMatch) {
+    zhMingWoff2 = `./vendor/${fontMatch[1].replace(/^\.\//, '')}`;
+  }
+} catch (_error) {}
+
 // Preserve order: core shell files + HTML resources (excluding wordbanks/assets.js which is spread explicitly)
 const localAssets = ['./', './index.html'];
 for (const asset of uniqueLocalResources) {
   if (!localAssets.includes(asset)) {
     localAssets.push(asset);
   }
-  if (asset.startsWith('./vendor/zh-ming.css') && !localAssets.includes('./vendor/zh-ming-subset.woff2?v=2')) {
-    localAssets.push('./vendor/zh-ming-subset.woff2?v=2');
+  if (asset.startsWith('./vendor/zh-ming.css') && !localAssets.includes(zhMingWoff2)) {
+    localAssets.push(zhMingWoff2);
   }
 }
 
@@ -50,7 +60,8 @@ for (const asset of uniqueLocalResources) {
 const STATIC_CACHE_FIRST_SKIP = new Set([
   './',
   './logo.png',
-  './vendor/zh-ming-subset.woff2?v=2',
+  './vendor/material-symbols-rounded.woff2',
+  zhMingWoff2,
   './data.js',
   './english-data.js'
 ]);

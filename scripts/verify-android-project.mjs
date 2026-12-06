@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -32,6 +32,22 @@ requireMatch(uiSystemCss, /:root/, 'Android 包中的 ui-system.css 内容异常
 
 if (/fonts\.googleapis\.com|cdn\.jsdelivr\.net\/npm\/idb-keyval/.test(html)) {
   throw new Error('Android 首页仍包含必须本地化的远程资源');
+}
+
+const publicDir = resolve(root, 'android/app/src/main/assets/public');
+const localAssets = [
+  ...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)
+]
+  .map(match => match[1].split(/[?#]/)[0])
+  .filter(url => url && !/^https?:\/\//i.test(url) && !url.includes('${'));
+
+for (const asset of new Set(localAssets)) {
+  const assetPath = resolve(publicDir, asset.replace(/^\.\//, ''));
+  try {
+    await access(assetPath);
+  } catch {
+    throw new Error(`Android 资源包缺少首页引用的本地文件：${asset}`);
+  }
 }
 
 if (process.env.REQUIRE_ANDROID_SIGNING === 'true') {

@@ -66,13 +66,19 @@ const localizeFonts = async () => {
 };
 
 const localizeIdbKeyval = async () => {
-  const buffer = Buffer.from(await (await fetchChecked(IDB_KEYVAL_REMOTE_URL)).arrayBuffer());
+  const localPath = join(dist, 'vendor', 'idb-keyval.umd.js');
+  let buffer;
+  try {
+    buffer = await readFile(localPath);
+  } catch (_error) {
+    buffer = Buffer.from(await (await fetchChecked(IDB_KEYVAL_REMOTE_URL)).arrayBuffer());
+  }
   const digest = createHash('sha384').update(buffer).digest('base64');
   if (digest !== IDB_KEYVAL_SHA384) {
     throw new Error('idb-keyval 完整性校验失败，已中止 Android 构建');
   }
   await mkdir(join(dist, 'vendor'), { recursive: true });
-  await writeFile(join(dist, 'vendor', 'idb-keyval.umd.js'), buffer);
+  await writeFile(localPath, buffer);
   return buffer.length;
 };
 

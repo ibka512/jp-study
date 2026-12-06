@@ -50,3 +50,21 @@ test('网页已包含安全区域或使用旧视口时，原生构建均只保�
         assert.equal((html.match(/viewport-fit=cover/g) || []).length, 1);
     }
 });
+
+test('build-capacitor-web.mjs 包含 index.html 引用的全部本地脚本与样式资源', () => {
+    const buildScript = fs.readFileSync('scripts/build-capacitor-web.mjs', 'utf8');
+    const html = fs.readFileSync('index.html', 'utf8');
+    const entries = [...buildScript.matchAll(/'([^']+)'/g)].map(m => m[1]);
+    const localRefs = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
+        .map(m => m[1].split(/[?#]/)[0].replace(/^\.\//, ''))
+        .filter(url => url && !/^https?:\/\//i.test(url) && !url.includes('${'));
+
+    for (const ref of new Set(localRefs)) {
+        const topLevel = ref.split('/')[0];
+        assert.ok(
+            entries.includes(ref) || entries.includes(topLevel),
+            `build-capacitor-web.mjs 缺少首页引用的本地资源：${ref}`
+        );
+        assert.ok(fs.existsSync(ref), `首页引用的本地资源不存在：${ref}`);
+    }
+});

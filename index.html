@@ -70,7 +70,6 @@
 <title>钟日</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="vendor/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/material-symbols.css">
@@ -1541,11 +1540,7 @@
   </div>
 </div>
 
-<script
-  src="https://cdn.jsdelivr.net/npm/idb-keyval@6.2.2/dist/umd.js"
-  integrity="sha384-WotV0hDwz0BelkTLz9FqRezk+eN54lVOKmyOw6HIcWwvJIu8unb2UFl4mE2Ssfxw"
-  crossorigin="anonymous"
-></script>
+<script src="vendor/idb-keyval.umd.js"></script>
 <script src="data.js"></script>
 <script src="english-data.js"></script>
 <script src="wordbanks/assets.js"></script>
@@ -1561,21 +1556,28 @@
     window.__zhongriInitialWordbankLanguage = initialLanguage;
     if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function') {
       let remaining = initialAssets.length;
+      let failed = 0;
       const promises = initialAssets.map(asset => new Promise(resolve => {
         const script = document.createElement('script');
         script.src = asset;
         script.async = false;
         script.dataset.zhongriWordbank = asset;
-        const done = () => {
+        const onLoad = () => {
           script.dataset.loaded = 'true';
           remaining -= 1;
-          if (remaining === 0) {
+          if (remaining === 0 && failed === 0) {
             ZhongriWordbankLoader.markLoaded(initialLanguage);
           }
           resolve();
         };
-        script.addEventListener('load', done, { once: true });
-        script.addEventListener('error', done, { once: true });
+        const onError = () => {
+          failed += 1;
+          remaining -= 1;
+          script.remove();
+          resolve();
+        };
+        script.addEventListener('load', onLoad, { once: true });
+        script.addEventListener('error', onError, { once: true });
         document.head.appendChild(script);
       }));
       window.__zhongriInitialWordbankPromise = Promise.all(promises);
@@ -1584,9 +1586,9 @@
 </script>
 <script src="release-info.js"></script>
 <script src="core-utils.js?v=sse-buffer-v1"></script>
-<script src="settings-store.js?v=tw-v2"></script>
+<script src="settings-store.js?v=tw-v3"></script>
 <script src="study-card-viewmodel.js?v=tw-v1"></script>
-<script src="visible-typing-core.js?v=tw-v3"></script>
+<script src="visible-typing-core.js?v=tw-v4"></script>
 <script src="haptics.js?v=native-haptics-v4"></script>
 <script src="rote-learning-core.js"></script>
 <script src="vendor/ts-fsrs.umd.js"></script>
@@ -1693,7 +1695,7 @@
   <div class="cmd-palette-card" id="cmd-palette-card">
     <div class="cmd-palette-header">
       <span class="material-symbols-rounded cmd-palette-search-icon" aria-hidden="true">search</span>
-      <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="搜索 9,828 词条、学习模式或快捷命令…" autocomplete="off" spellcheck="false" aria-label="搜索词条或命令">
+      <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="搜索 12,030 词条、学习模式或快捷命令…" autocomplete="off" spellcheck="false" aria-label="搜索词条或命令">
       <kbd class="cmd-palette-esc">ESC</kbd>
     </div>
     <div id="cmd-palette-list" class="cmd-palette-list" role="listbox" aria-label="搜索与命令结果"></div>
@@ -1705,7 +1707,7 @@
   </div>
 </div>
 
-<script src="app.js?v=modern-v32"></script>
+<script src="app.js?v=modern-v33"></script>
 <script src="native-app.js?v=smart-reminder-v1"></script>
 <script src="root-review.js"></script>
 </body>

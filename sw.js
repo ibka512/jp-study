@@ -1,7 +1,7 @@
 importScripts('./wordbanks/assets.js');
 
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v10';
+const CACHE_NAME = 'zhongri-wordbank-tw-v11';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
   './',
@@ -14,6 +14,7 @@ const LOCAL_ASSETS = [
   './vendor/zh-ming-subset.woff2?v=2',
   './ui-system.css?v=modern-v20',
   './style.css?v=modern-v34',
+  './vendor/idb-keyval.umd.js',
   './data.js',
   './english-data.js',
   './wordbanks/assets.js',
@@ -23,23 +24,22 @@ const LOCAL_ASSETS = [
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v2',
+  './settings-store.js?v=tw-v3',
   './study-card-viewmodel.js?v=tw-v1',
-  './visible-typing-core.js?v=tw-v3',
+  './visible-typing-core.js?v=tw-v4',
   './haptics.js?v=native-haptics-v4',
   './rote-learning-core.js',
   './vendor/ts-fsrs.umd.js',
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
   './confusables-data.js?v=zsb-v2',
-  './app.js?v=modern-v32',
+  './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
   // @sync-shell-assets:local:end
 ];
 
 const OPTIONAL_EXTERNAL_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/idb-keyval@6.2.2/dist/umd.js',
   'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Noto+Serif+JP:wght@600;700&display=swap'
 ];
 
@@ -51,25 +51,25 @@ const NETWORK_FIRST_ASSETS = new Set([
   // @sync-shell-assets:network-first:start
   './index.html',
   './manifest.json',
-  './vendor/material-symbols-rounded.woff2',
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
   './ui-system.css?v=modern-v20',
   './style.css?v=modern-v34',
+  './vendor/idb-keyval.umd.js',
   './wordbanks/assets.js',
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v2',
+  './settings-store.js?v=tw-v3',
   './study-card-viewmodel.js?v=tw-v1',
-  './visible-typing-core.js?v=tw-v3',
+  './visible-typing-core.js?v=tw-v4',
   './haptics.js?v=native-haptics-v4',
   './rote-learning-core.js',
   './vendor/ts-fsrs.umd.js',
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
   './confusables-data.js?v=zsb-v2',
-  './app.js?v=modern-v32',
+  './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
   // @sync-shell-assets:network-first:end

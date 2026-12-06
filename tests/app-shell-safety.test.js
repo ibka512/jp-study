@@ -163,11 +163,17 @@ assert.match(index, /id="setting-study-reminder-mode"/);
 assert.match(index, /id="setting-study-reminder-exact"/);
 assert.match(index, /name="study-reminder-weekday"/);
 assert.match(serviceWorker, /ZhongriWordbankAssets\.WORD_BANK_ASSETS/);
-assert.match(
-    index,
-    /idb-keyval@6\.2\.2\/dist\/umd\.js[\s\S]*?integrity="sha384-[A-Za-z0-9+/=]+"/
-);
+assert.match(index, /<script src="vendor\/idb-keyval\.umd\.js"><\/script>/);
 assert.doesNotMatch(index, /idb-keyval@6\/dist\/umd\.js/);
+{
+    const { createHash } = require('node:crypto');
+    const localIdb = fs.readFileSync('vendor/idb-keyval.umd.js');
+    assert.equal(
+        createHash('sha384').update(localIdb).digest('base64'),
+        'WotV0hDwz0BelkTLz9FqRezk+eN54lVOKmyOw6HIcWwvJIu8unb2UFl4mE2Ssfxw',
+        '本地 vendor/idb-keyval.umd.js 应通过 SHA-384 校验'
+    );
+}
 assert.match(
     fs.readFileSync('scripts/adapt-android-dist.mjs', 'utf8'),
     /createHash\('sha384'\)[\s\S]*?digest\('base64'\)[\s\S]*?IDB_KEYVAL_SHA384/

@@ -78,7 +78,7 @@ test('#15: getDueFsrsCards 与 checkFilter 避免 O(N*M) 线性退化并截断�
     assert.equal(wrongLookups, 0);
 });
 
-test('#16: 备份保留易混词与词根笔记、校验 userWords 与保留文件夹名、二次导入易混词不覆盖旧组', async () => {
+test('#16: 备份保留词根笔记、校验 userWords 与保留文件夹名并确认易混词入口已移除', async () => {
     const storage = createStorage();
     const { Model, Controller, context } = loadApp(storage);
     await Model.init();
@@ -96,20 +96,11 @@ test('#16: 备份保留易混词与词根笔记、校验 userWords 与保留文�
         data: { db: [], folders: ['默认词库'], userWords: [{ word: 123 }], wordOverrides: {} }
     }), /自定义词汇/);
 
-    // 3. 易混词二次 Markdown 导入不覆盖此前导入的不同词组
-    Controller.confusables.importPayload('### 1. affect / effect\n- affect：影响\n- effect：效果');
-    Controller.confusables.importPayload('### 1. adapt / adopt\n- adapt：适应\n- adopt：收养');
-    const groups = Controller.confusables.getGroups();
-    assert.ok(groups.some(g => g.words.includes('affect') && g.words.includes('effect')), '第一批导入的 affect/effect 必须保留');
-    assert.ok(groups.some(g => g.words.includes('adapt') && g.words.includes('adopt')), '第二批导入的 adapt/adopt 必须保留');
-
-    // 4. 备份导出与导入保留 rootFamilyNotes / confusablesUserGroups / confusablesMistakes
+    // 3. 备份导出与导入保留 rootFamilyNotes，且易混词辨析入口已移除
+    assert.equal(Controller.confusables, undefined);
     Controller.rootFamily.saveUserFamilyNotes({ testroot: { note: '测试母词注释' } });
-    Controller.confusables.recordMistake('conf-user-001');
     const backup = Controller.buildBackupPayload('manual');
     assert.equal(backup.data.rootFamilyNotes.testroot.note, '测试母词注释');
-    assert.ok(backup.data.confusablesUserGroups.length >= 2);
-    assert.ok(backup.data.confusablesMistakes.includes('conf-user-001'));
 
     const freshStorage = createStorage();
     const fresh = loadApp(freshStorage);
@@ -118,13 +109,14 @@ test('#16: 备份保留易混词与词根笔记、校验 userWords 与保留文�
     fresh.Controller.validateBackupPayload(normalized);
     await fresh.Controller.applyBackupPayload(normalized);
     assert.equal(fresh.Controller.rootFamily.getFamilyNote('testroot')?.note, '测试母词注释');
-    assert.ok(fresh.Controller.confusables.getMistakeIds().includes('conf-user-001'));
 });
 
-test('#16/#19: native-app.js 支持返回键关闭易混词浮层且 sync-shell-assets 将图标字体移出 NETWORK_FIRST', () => {
+test('#16/#19: 易混词浮层已彻底移除且 sync-shell-assets 将图标字体移出 NETWORK_FIRST', () => {
+    const htmlSrc = fs.readFileSync('index.html', 'utf8');
+    assert.doesNotMatch(htmlSrc, /confusables-overlay|home-confusables-card|confusables-data\.js/);
+
     const nativeSrc = fs.readFileSync('native-app.js', 'utf8');
-    assert.match(nativeSrc, /#confusables-overlay\.active/);
-    assert.match(nativeSrc, /confusables-close'\)\?\.click\(\)/);
+    assert.doesNotMatch(nativeSrc, /confusables-overlay/);
 
     const swSrc = fs.readFileSync('sw.js', 'utf8');
     const netBlock = swSrc.match(/\/\/ @sync-shell-assets:network-first:start[\s\S]*?\/\/ @sync-shell-assets:network-first:end/)[0];

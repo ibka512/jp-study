@@ -321,26 +321,6 @@
               </div>
             </details>
           </section>
-
-          <section class="card-panel home-confusables-card en-only" id="home-confusables-card" style="display:none;" aria-label="易混词辨析">
-            <div class="home-confusables-head">
-              <div class="home-confusables-icon"><span class="material-symbols-rounded" aria-hidden="true">sync_alt</span></div>
-              <div class="home-confusables-copy">
-                <h3>易混词辨析</h3>
-                <small id="home-confusables-meta">12 组辨析 · 0 组待复刷</small>
-              </div>
-            </div>
-            <div class="home-confusables-actions">
-              <button type="button" id="btn-open-confusables-compare" class="btn-outline icon-text-gap">
-                <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
-                <span>对比浏览</span>
-              </button>
-              <button type="button" id="btn-open-confusables-quiz" class="ui-primary-action icon-text-gap">
-                <span class="material-symbols-rounded" aria-hidden="true">fact_check</span>
-                <span>选词测验</span>
-              </button>
-            </div>
-          </section>
         </div>
       </aside>
     </div>
@@ -1594,101 +1574,7 @@
 <script src="vendor/ts-fsrs.umd.js"></script>
 <script src="fsrs-scheduler.js?v=tw-v1"></script>
 <script src="notification-planner.js?v=smart-reminder-v1"></script>
-<script src="confusables-data.js?v=zsb-v2"></script>
-<!-- ==================== 易混词辨析对比卡与选词微测验 ==================== -->
-<div id="confusables-overlay" class="confusables-overlay" aria-hidden="true" inert>
-  <div class="confusables-shell" role="dialog" aria-modal="true" aria-labelledby="confusables-title">
-    <header class="confusables-header">
-      <button id="confusables-close" class="glass-icon-btn" type="button" aria-label="关闭易混词辨析">
-        <span class="material-symbols-rounded" aria-hidden="true">close</span>
-      </button>
-      <div class="confusables-header-copy">
-        <h2 id="confusables-title">易混词辨析</h2>
-        <small id="confusables-header-sub">对比差异要点 · 语境选词测验</small>
-      </div>
-      <button id="btn-confusables-import" class="btn-outline confusables-import-btn" type="button" title="导入易混词 JSON 或 Markdown">
-        <span class="material-symbols-rounded" aria-hidden="true">upload</span>
-        <span>导入</span>
-      </button>
-      <input type="file" id="confusables-file-input" accept=".json,.md,.markdown,.txt" hidden>
-    </header>
-
-    <div class="confusables-toolbar">
-      <div class="confusables-mode-tabs" role="tablist" aria-label="易混词模式">
-        <button type="button" id="conf-tab-compare" class="conf-tab-btn active" role="tab" aria-selected="true">对比浏览卡</button>
-        <button type="button" id="conf-tab-quiz" class="conf-tab-btn" role="tab" aria-selected="false">语境选词测验</button>
-      </div>
-      <button type="button" id="conf-mistakes-toggle" class="conf-mistakes-chip" aria-pressed="false">
-        <span class="material-symbols-rounded" aria-hidden="true">error_med</span>
-        <span id="conf-mistakes-label">错题组 (0)</span>
-      </button>
-    </div>
-
-    <main class="confusables-main">
-      <!-- 对比浏览卡视图 -->
-      <section id="conf-compare-view" class="conf-view">
-        <div class="conf-search-row">
-          <div class="search-input-shell conf-search-shell">
-            <span class="material-symbols-rounded search-bar-icon" aria-hidden="true">search</span>
-            <input type="search" id="conf-search-input" placeholder="筛选易混词或中文要点…" autocomplete="off">
-          </div>
-          <span id="conf-compare-counter" class="conf-counter">1 / 12</span>
-        </div>
-
-        <article id="conf-compare-card" class="card-panel conf-card">
-          <div class="conf-card-head">
-            <div id="conf-word-chips" class="conf-word-chips"></div>
-            <span id="conf-card-badge" class="conf-mistake-tag" hidden>待复刷</span>
-          </div>
-          <div id="conf-diff-notes" class="conf-diff-notes"></div>
-          <div id="conf-compare-examples" class="conf-compare-examples"></div>
-        </article>
-
-        <div class="conf-nav-bar">
-          <button type="button" id="conf-prev-btn" class="btn-outline icon-text-gap">
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
-            <span>上一组</span>
-          </button>
-          <button type="button" id="conf-go-quiz-btn" class="ui-primary-action icon-text-gap">
-            <span class="material-symbols-rounded" aria-hidden="true">fact_check</span>
-            <span>测这一组</span>
-          </button>
-          <button type="button" id="conf-next-btn" class="btn-outline icon-text-gap">
-            <span>下一组</span>
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 语境选词测验视图 -->
-      <section id="conf-quiz-view" class="conf-view" hidden>
-        <div class="conf-quiz-status">
-          <span id="conf-quiz-progress" class="conf-counter">1 / 12</span>
-          <span id="conf-quiz-score" class="conf-quiz-score">连对 0</span>
-        </div>
-
-        <article id="conf-quiz-card" class="card-panel conf-card conf-quiz-card">
-          <div class="conf-quiz-group-label" id="conf-quiz-group-label"></div>
-          <div class="conf-quiz-stem" id="conf-quiz-stem"></div>
-          <div class="conf-quiz-translation" id="conf-quiz-translation"></div>
-          <div id="conf-quiz-options" class="conf-quiz-options"></div>
-          <div id="conf-quiz-feedback" class="conf-quiz-feedback" hidden></div>
-        </article>
-
-        <div class="conf-nav-bar">
-          <button type="button" id="conf-quiz-speak" class="btn-outline icon-text-gap">
-            <span class="material-symbols-rounded" aria-hidden="true">volume_up</span>
-            <span>朗读整句</span>
-          </button>
-          <button type="button" id="conf-quiz-next" class="ui-primary-action icon-text-gap">
-            <span>下一题</span>
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
-          </button>
-        </div>
-      </section>
-    </main>
-  </div>
-</div>
+<script src="root-family-notes-data.js?v=rf-v1"></script>
 
 <!-- ==================== 全局快捷命令面板（Cmd/Ctrl + K） ==================== -->
 <div id="cmd-palette-overlay" class="modal-overlay cmd-palette-overlay" role="dialog" aria-modal="true" aria-label="快捷搜索与命令面板" aria-hidden="true" inert>

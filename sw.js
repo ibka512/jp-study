@@ -32,7 +32,7 @@ const LOCAL_ASSETS = [
   './vendor/ts-fsrs.umd.js',
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
-  './confusables-data.js?v=zsb-v2',
+  './root-family-notes-data.js?v=rf-v1',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
@@ -68,7 +68,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './vendor/ts-fsrs.umd.js',
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
-  './confusables-data.js?v=zsb-v2',
+  './root-family-notes-data.js?v=rf-v1',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'

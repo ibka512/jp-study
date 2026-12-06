@@ -33,59 +33,10 @@ test('P1-4: View.renderRoots 支持可点击胶囊，且同根词族能按词根
     const portNote = Controller.rootFamily.getFamilyNote('port');
     assert.ok(portNote && portNote.note.includes('transport'));
 
-    // 支持导入自定义母词族注释（如 58 组母词 JSON）
-    const imported = Controller.confusables.importPayload(JSON.stringify({
+    // 支持保存自定义母词族注释（如 58 组母词 JSON）
+    const savedCount = Controller.rootFamily.saveUserFamilyNotes({
         duc: { group: 10, title: 'duc / duct 引导', rootKeys: ['duc', 'duct'], coreMeaning: '引导', note: 'intro+duce 引导进入' }
-    }));
-    assert.equal(imported.type, 'root-families');
-    assert.equal(imported.count, 1);
+    });
+    assert.equal(savedCount, 1);
     assert.equal(Controller.rootFamily.getFamilyNote('duc').coreMeaning, '引导');
-});
-
-test('P1-5: 易混词辨析支持内置对比组、Markdown/JSON 导入与错题记录复刷', () => {
-    const { Controller } = loadApp();
-
-    const builtInGroups = Controller.confusables.getGroups();
-    assert.ok(builtInGroups.length >= 10, '应预置至少 10 组高频易混词辨析');
-    assert.ok(builtInGroups.some(g => g.words.includes('spend') && g.words.includes('cost')));
-    assert.ok(builtInGroups.some(g => g.words.includes('a number of') && g.words.includes('the number of')));
-
-    // 客户端直接导入 Markdown 易混词组辨析
-    const mdSample = [
-        '### 2. incident, accident',
-        '- incident 指小事件；',
-        '- accident 指不幸的事故，例：He was killed in the accident.',
-        '',
-        '### 3. amount, number',
-        '- amount 后接不可数名词；',
-        '- number 后接可数名词，例：a number of students'
-    ].join('\n');
-
-    const res = Controller.confusables.importPayload(mdSample);
-    assert.equal(res.type, 'confusables');
-    assert.equal(res.count, 2);
-
-    const afterGroups = Controller.confusables.getGroups();
-    const importedGroup = afterGroups.find(g => g.id === 'conf-user-002');
-    assert.ok(importedGroup, '应保存导入的 Markdown 易混词组');
-    assert.equal(importedGroup.examples.length, 1);
-    assert.equal(importedGroup.examples[0].blank, 'He was killed in the ____.');
-    assert.equal(importedGroup.examples[0].answer, 'accident');
-
-    // 错题记录与答对清除
-    Controller.confusables.recordMistake('conf-builtin-001');
-    assert.ok(Controller.confusables.getMistakeIds().includes('conf-builtin-001'));
-    Controller.confusables.clearMistake('conf-builtin-001');
-    assert.ok(!Controller.confusables.getMistakeIds().includes('conf-builtin-001'));
-
-    // 语境选词测验判定逻辑
-    Controller.confusables.buildQuizQueue('conf-builtin-001');
-    const wrongResult = Controller.confusables.submitQuizAnswer('cost');
-    assert.equal(wrongResult.isCorrect, false);
-    assert.ok(Controller.confusables.getMistakeIds().includes('conf-builtin-001'));
-
-    Controller.confusables.buildQuizQueue('conf-builtin-001');
-    const rightResult = Controller.confusables.submitQuizAnswer('spend');
-    assert.equal(rightResult.isCorrect, true);
-    assert.ok(!Controller.confusables.getMistakeIds().includes('conf-builtin-001'));
 });

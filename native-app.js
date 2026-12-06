@@ -209,10 +209,6 @@
     if (rootReview?.classList.contains('active')) {
       document.getElementById('root-review-close')?.click();
     }
-    const confusables = document.getElementById('confusables-overlay');
-    if (confusables?.classList.contains('active')) {
-      document.getElementById('confusables-close')?.click();
-    }
     document.querySelectorAll('.modal-overlay.active').forEach(modal => {
       if (modal.id && typeof window.toggleModal === 'function') {
         window.toggleModal(modal.id, false);
@@ -278,7 +274,7 @@
 
   const closeTopLayer = () => {
     const activeOverlays = Array.from(
-      document.querySelectorAll('.modal-overlay.active, #root-review-overlay.active, #confusables-overlay.active')
+      document.querySelectorAll('.modal-overlay.active, #root-review-overlay.active')
     );
     const activeModal = activeOverlays.reduce((top, overlay) => {
       const z = Number.parseInt(window.getComputedStyle(overlay).zIndex, 10) || 0;
@@ -289,10 +285,6 @@
     if (activeModal) {
       if (activeModal.id === 'root-review-overlay') {
         document.getElementById('root-review-close')?.click();
-        return true;
-      }
-      if (activeModal.id === 'confusables-overlay') {
-        document.getElementById('confusables-close')?.click();
         return true;
       }
 

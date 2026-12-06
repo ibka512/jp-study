@@ -209,6 +209,10 @@
     if (rootReview?.classList.contains('active')) {
       document.getElementById('root-review-close')?.click();
     }
+    const confusables = document.getElementById('confusables-overlay');
+    if (confusables?.classList.contains('active')) {
+      document.getElementById('confusables-close')?.click();
+    }
     document.querySelectorAll('.modal-overlay.active').forEach(modal => {
       if (modal.id && typeof window.toggleModal === 'function') {
         window.toggleModal(modal.id, false);
@@ -274,7 +278,7 @@
 
   const closeTopLayer = () => {
     const activeOverlays = Array.from(
-      document.querySelectorAll('.modal-overlay.active, #root-review-overlay.active')
+      document.querySelectorAll('.modal-overlay.active, #root-review-overlay.active, #confusables-overlay.active')
     );
     const activeModal = activeOverlays.reduce((top, overlay) => {
       const z = Number.parseInt(window.getComputedStyle(overlay).zIndex, 10) || 0;
@@ -285,6 +289,10 @@
     if (activeModal) {
       if (activeModal.id === 'root-review-overlay') {
         document.getElementById('root-review-close')?.click();
+        return true;
+      }
+      if (activeModal.id === 'confusables-overlay') {
+        document.getElementById('confusables-close')?.click();
         return true;
       }
 
@@ -639,7 +647,11 @@
     ];
     standardControls.forEach(control => {
       control.addEventListener('change', async () => {
-        await saveFormAndSync('提醒计划已更新');
+        try {
+          await saveFormAndSync('提醒计划已更新');
+        } catch (error) {
+          console.warn('更新提醒计划失败', error);
+        }
       });
     });
 
@@ -655,7 +667,11 @@
             showMessage('至少保留一个提醒日');
             return;
           }
-          await saveFormAndSync('提醒日期已更新');
+          try {
+            await saveFormAndSync('提醒日期已更新');
+          } catch (error) {
+            console.warn('更新提醒日期失败', error);
+          }
         });
       });
 

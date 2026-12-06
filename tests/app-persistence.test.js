@@ -130,3 +130,55 @@ test('完整备份导入往返保留双语覆盖、收藏、错题及 FSRS', asy
     assert.equal(restarted.wrongBook[word._id].totalWrong, 1);
     assert.equal(restarted.fsrsCards[`en:${word._id}:meaning`].reps, 1);
 });
+
+test('单次 IndexedDB 不可用启动不会把空数据写入 pending 并覆盖主存储', async () => {
+    const storage = createStorage();
+    let { Model } = loadApp(storage);
+    await Model.init();
+    const target = Model.db[0];
+    target.meaning = '主存储宝贵编辑';
+    Model.db.push({
+        _id: 'user-keep-me',
+        word: '大切',
+        kana: 'たいせつ',
+        meaning: '珍贵',
+        folder: '默认词库',
+        lang: 'ja',
+        builtIn: false
+    });
+    Model.recordStudyResult({ word: target, correct: false });
+    Model.addRecycleItem('word', { word: { _id: 'trash-1', word: '消去' } }, '消去');
+    await Model.saveAllUserData();
+
+    // 模拟一次 idb-keyval 不可用（例如探针失败或脚本未加载）的启动
+    storage.failReads = true;
+    storage.failWrites = true;
+    ({ Model } = loadApp(storage));
+    await Model.init();
+    assert.equal(Model.idbAvailable, false);
+    assert.equal(storage.local.get('zhongriPendingStorage_v1:userWords_v1'), undefined);
+    assert.equal(storage.local.get('zhongriPendingStorage_v1:wordOverrides_v1'), undefined);
+    assert.equal(storage.local.get('zhongriPendingStorage_v1:wrongBook_v1'), undefined);
+    assert.equal(storage.local.get('zhongriPendingStorage_v1:recycleBin_v1'), undefined);
+
+    // 下次正常启动：主存储里的全部数据必须完好保留
+    storage.failReads = false;
+    storage.failWrites = false;
+    ({ Model } = loadApp(storage));
+    await Model.init();
+    assert.equal(Model.getWordById(target._id).meaning, '主存储宝贵编辑');
+    assert.equal(Model.getWordById('user-keep-me')?.meaning, '珍贵');
+    assert.equal(Model.wrongBook[target._id]?.totalWrong, 1);
+    assert.equal(Model.recycleBin.length, 1);
+});
+
+test('损坏的 pending localStorage 条目不会阻断启动并回退到主存储', async () => {
+    const storage = createStorage();
+    let { Model } = loadApp(storage);
+    await Model.writeStorageValue('studyRecords', [{ ok: true }]);
+    storage.local.set('zhongriPendingStorage_v1:studyRecords', '{broken-json');
+    ({ Model } = loadApp(storage));
+    const value = await Model.readStorageValue('studyRecords');
+    assert.equal(value[0].ok, true);
+    assert.equal(storage.local.get('zhongriPendingStorage_v1:studyRecords'), undefined);
+});

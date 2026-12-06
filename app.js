@@ -64,17 +64,31 @@ const normalizeFolderName = value => {
     return normalizeEntryText(value);
 };
 
+const RESERVED_FOLDER_NAMES = new Set([
+    '__proto__',
+    'constructor',
+    'prototype',
+    'tostring',
+    'valueof',
+    'hasownproperty',
+    'all',
+    'default'
+]);
+
 const isValidFolderName = value => {
     if (typeof value !== 'string') {
         return false;
     }
 
     const normalized = normalizeFolderName(value);
+    const lower = normalized.toLowerCase();
 
     return Boolean(
         normalized &&
         normalized.length <= 80 &&
-        !/[<>|\u0000-\u001F\u007F]/.test(normalized)
+        !/[<>|\u0000-\u001F\u007F]/.test(normalized) &&
+        !RESERVED_FOLDER_NAMES.has(lower) &&
+        !lower.startsWith('virtual_')
     );
 };
 
@@ -529,12 +543,6 @@ const normalizeWordTags = value => {
         )
     ].slice(0, 12);
 };
-
-const WORD_FREQUENCY_VALUES = Object.freeze([
-    '高频',
-    '中频',
-    '低频'
-]);
 
 const WORD_SPECIAL_TAG_PRIORITY = Object.freeze([
     '片假名词',
@@ -996,7 +1004,11 @@ const validateVocabularyData = (entries = []) => {
                     'kana'
                 );
             }
-        } else if (!normalized.phonetic) {
+        } else if (
+            !normalized.phonetic &&
+            normalized.type !== '短语' &&
+            !String(normalized.word || '').includes(' ')
+        ) {
             addIssue(
                 raw.builtIn === true ? 'error' : 'warning',
                 index,
@@ -1266,151 +1278,6 @@ const normalizeWordEntry = (
     }
 
     return normalized;
-};
-
-const getWordEntryQuality = (entry = {}) => {
-    const normalized = normalizeWordEntry(entry);
-    const items = [];
-
-    const add = (level, text, field = '') => {
-        items.push({ level, text, field });
-    };
-
-    const missingBaseFields = [];
-
-    if (!normalized.word) {
-        missingBaseFields.push('单词');
-        add('error', '缺少单词', 'word');
-    }
-
-    if (!normalized.type) {
-        missingBaseFields.push('词性');
-        add('error', '缺少词性', 'type');
-    }
-
-    if (!normalized.meaning) {
-        missingBaseFields.push('释义');
-        add('error', '缺少中文释义', 'meaning');
-    }
-
-    if (missingBaseFields.length === 0) {
-        add('ok', '单词、词性和释义完整');
-    }
-
-    const typeParts = normalized.type
-        .split('・')
-        .filter(Boolean);
-
-    const knownTypePattern =
-        /^(?:名词|动词|形容词|形容动词|副词|代词|介词|连词|助词|助动词|感叹词|冠词|自动词|他动词|短语|固定搭配|惯用语|熟语|数词|量词|接头词|接尾词|サ变动词する[自他]?)$/;
-
-    if (
-        normalized.type &&
-        typeParts.some(type => {
-            return !knownTypePattern.test(type);
-        })
-    ) {
-        add(
-            'warn',
-            '有无法识别的词性，请确认写法',
-            'type'
-        );
-    } else if (normalized.type) {
-        add('ok', '词性格式可以识别');
-    }
-
-    if (normalized.lang === 'en') {
-        if (!normalized.phonetic) {
-            add('warn', '缺少音标，仍可保存', 'phonetic');
-        } else if (!/^\/[^/]+\/$/.test(normalized.phonetic)) {
-            add('warn', '音标格式建议核对', 'phonetic');
-        } else {
-            add('ok', '音标格式正常');
-        }
-
-        if (normalized.roots) {
-            add(
-                'warn',
-                '词根仅供辅助，建议人工核对',
-                'roots'
-            );
-        } else {
-            add('info', '词根不确定时留空是正常的');
-        }
-    } else {
-        const containsKanji =
-            /[\u3400-\u4DBF\u4E00-\u9FFF々〆ヶ]/
-                .test(normalized.word);
-
-        if (containsKanji && !normalized.kana) {
-            add('warn', '汉字词缺少假名', 'kana');
-        } else if (
-            normalized.kana &&
-            !/^[ぁ-ゖァ-ヺー・]+$/u.test(normalized.kana)
-        ) {
-            add('warn', '假名中含有异常字符', 'kana');
-        } else if (normalized.kana) {
-            add('ok', '假名格式正常');
-        }
-    }
-
-    if (!normalized.example) {
-        add('warn', '缺少例句，仍可保存', 'example');
-    } else {
-        const exampleBlocks = normalized.example
-            .split('||')
-            .map(block => block.trim())
-            .filter(Boolean);
-
-        const allHaveTranslation = exampleBlocks.every(block => {
-            const index = findExampleDividerIndex(block);
-
-            return (
-                index > 0 &&
-                index < block.length - 1
-            );
-        });
-
-        if (allHaveTranslation) {
-            add('ok', '例句包含对应翻译');
-        } else {
-            add(
-                'warn',
-                '部分例句缺少中文翻译',
-                'example'
-            );
-        }
-    }
-
-    if (normalized.level) {
-        add('ok', `级别：${normalized.level}`);
-    } else if (normalized.builtIn) {
-        add('warn', '内置词缺少级别', 'level');
-    } else {
-        add('info', '个人词汇可以不填写考试级别');
-    }
-
-    if (normalized.difficulty > 0) {
-        add(
-            'ok',
-            `难度：${getDifficultyLabel(normalized.difficulty)}`
-        );
-    } else if (normalized.builtIn) {
-        add('warn', '内置词缺少难度', 'difficulty');
-    } else {
-        add('info', '尚未设置难度');
-    }
-
-    return {
-        normalized,
-        items,
-        errorCount: items.filter(item => {
-            return item.level === 'error';
-        }).length,
-        warningCount: items.filter(item => {
-            return item.level === 'warn';
-        }).length
-    };
 };
 
 window.createStarParticles = (el) => {
@@ -3162,6 +3029,8 @@ const EditorialWorkspace = {
 /* Horizontal Scrollbar Ergonomics: Dynamic Edge Fades, Wheel-to-Horizontal & Mouse Drag-to-Pan */
 const HorizontalScrollAdapter = {
     _ro: null,
+    _globalBound: false,
+    _activeDrag: null,
     _ensureObserver() {
         if (!this._ro && typeof ResizeObserver === 'function') {
             this._ro = new ResizeObserver(entries => {
@@ -3169,6 +3038,49 @@ const HorizontalScrollAdapter = {
             });
         }
         return this._ro;
+    },
+    _ensureGlobalListeners() {
+        if (this._globalBound || typeof window === 'undefined') return;
+        this._globalBound = true;
+        const endDrag = (e) => {
+            const drag = this._activeDrag;
+            if (!drag || (e && drag.pointerId !== null && e.pointerId !== drag.pointerId)) return;
+            this._activeDrag = null;
+            const { el, wasDragging, pointerId } = { el: drag.el, wasDragging: drag.dragging, pointerId: drag.pointerId };
+            el.classList.remove('is-grabbing');
+            try {
+                if (pointerId !== null && el.hasPointerCapture?.(pointerId)) {
+                    el.releasePointerCapture(pointerId);
+                }
+            } catch (_) {}
+            if (wasDragging) {
+                el._hScrollSuppressClickUntil = performance.now() + 240;
+            }
+        };
+        window.addEventListener('pointermove', (e) => {
+            const drag = this._activeDrag;
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            const dx = e.clientX - drag.startX;
+            if (!drag.dragging) {
+                if (Math.abs(dx) <= 6) return;
+                drag.dragging = true;
+                drag.el.classList.add('is-grabbing');
+                try { drag.el.setPointerCapture?.(e.pointerId); } catch (_) {}
+            }
+            drag.el.scrollLeft = drag.startScroll - dx;
+            this.updateFade(drag.el);
+        }, { passive: true });
+        window.addEventListener('pointerup', endDrag, { passive: true });
+        window.addEventListener('pointercancel', endDrag, { passive: true });
+    },
+    unobserveIn(root) {
+        if (!this._ro || !root || typeof root.querySelectorAll !== 'function') return;
+        root.querySelectorAll('[data-h-scroll-bound="1"]').forEach(el => {
+            this._ro.unobserve(el);
+            if (this._activeDrag?.el === el) {
+                this._activeDrag = null;
+            }
+        });
     },
     updateFade(el) {
         if (!el || !el.classList) return;
@@ -3204,6 +3116,7 @@ const HorizontalScrollAdapter = {
 
         const ro = this._ensureObserver();
         if (ro) ro.observe(el);
+        this._ensureGlobalListeners();
 
         el.addEventListener('scroll', () => this.updateFade(el), { passive: true });
 
@@ -3220,11 +3133,8 @@ const HorizontalScrollAdapter = {
         }, { passive: false });
 
         // 桌面鼠标拖拽平移（超过 6px 触发抓手拖动，短按点击不受影响）
-        let suppressClickUntil = 0;
-        const drag = { active: false, dragging: false, pointerId: null, startX: 0, startScroll: 0 };
-
         el.addEventListener('click', (e) => {
-            if (performance.now() < suppressClickUntil) {
+            if (performance.now() < (el._hScrollSuppressClickUntil || 0)) {
                 e.preventDefault();
                 e.stopPropagation();
             }
@@ -3233,45 +3143,14 @@ const HorizontalScrollAdapter = {
         el.addEventListener('pointerdown', (e) => {
             if (e.pointerType !== 'mouse' || e.button !== 0) return;
             if (el.scrollWidth <= el.clientWidth + 2) return;
-            drag.active = true;
-            drag.dragging = false;
-            drag.pointerId = e.pointerId;
-            drag.startX = e.clientX;
-            drag.startScroll = el.scrollLeft;
+            this._activeDrag = {
+                el,
+                dragging: false,
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startScroll: el.scrollLeft
+            };
         });
-
-        const endDrag = (e) => {
-            if (!drag.active || (e && drag.pointerId !== null && e.pointerId !== drag.pointerId)) return;
-            drag.active = false;
-            const wasDragging = drag.dragging;
-            drag.dragging = false;
-            el.classList.remove('is-grabbing');
-            try {
-                if (drag.pointerId !== null && el.hasPointerCapture?.(drag.pointerId)) {
-                    el.releasePointerCapture(drag.pointerId);
-                }
-            } catch (_) {}
-            drag.pointerId = null;
-            if (wasDragging) {
-                suppressClickUntil = performance.now() + 240;
-            }
-        };
-
-        window.addEventListener('pointermove', (e) => {
-            if (!drag.active || e.pointerId !== drag.pointerId) return;
-            const dx = e.clientX - drag.startX;
-            if (!drag.dragging) {
-                if (Math.abs(dx) <= 6) return;
-                drag.dragging = true;
-                el.classList.add('is-grabbing');
-                try { el.setPointerCapture?.(e.pointerId); } catch (_) {}
-            }
-            el.scrollLeft = drag.startScroll - dx;
-            this.updateFade(el);
-        }, { passive: true });
-
-        window.addEventListener('pointerup', endDrag, { passive: true });
-        window.addEventListener('pointercancel', endDrag, { passive: true });
 
         this.refresh(el);
     }
@@ -4936,7 +4815,12 @@ const Model = {
       // Keep it authoritative across restarts; reads do not mutate either copy.
       const pending = localStorage.getItem(PENDING_STORAGE_PREFIX + key);
       if (pending !== null) {
-          return JSON.parse(pending);
+          try {
+              return JSON.parse(pending);
+          } catch (error) {
+              console.warn(`[Storage] 备用数据 ${key} 已损坏，已忽略`, error);
+              localStorage.removeItem(PENDING_STORAGE_PREFIX + key);
+          }
       }
 
       if (
@@ -5001,6 +4885,8 @@ const Model = {
           toVersion: DATA_SCHEMA_VERSION,
 
           db: structuredClone(this.db),
+          userWords: structuredClone(this.userWords),
+          wordOverrides: structuredClone(this.wordOverrides),
           folders: structuredClone(this.folders),
           folderLangs: structuredClone(this.folderLangs),
           stars: structuredClone(this.stars),
@@ -5010,7 +4896,9 @@ const Model = {
           ),
           mtWordClears: structuredClone(
               this.mtWordClears
-          )
+          ),
+          fsrsCards: structuredClone(this.fsrsCards),
+          fsrsReviewLogs: structuredClone(this.fsrsReviewLogs)
       };
 
       try {
@@ -5061,6 +4949,18 @@ const Model = {
           ? structuredClone(snapshot.db)
           : [];
 
+      if (Array.isArray(snapshot.userWords)) {
+          this.userWords = structuredClone(snapshot.userWords);
+      }
+
+      if (
+          snapshot.wordOverrides &&
+          typeof snapshot.wordOverrides === 'object' &&
+          !Array.isArray(snapshot.wordOverrides)
+      ) {
+          this.wordOverrides = structuredClone(snapshot.wordOverrides);
+      }
+
       this.folders = Array.isArray(snapshot.folders)
           ? structuredClone(snapshot.folders)
           : ['默认词库'];
@@ -5091,7 +4991,30 @@ const Model = {
               ? structuredClone(snapshot.mtWordClears)
               : {};
 
-      await this.saveAllUserData();
+      if (
+          snapshot.fsrsCards &&
+          typeof snapshot.fsrsCards === 'object' &&
+          !Array.isArray(snapshot.fsrsCards)
+      ) {
+          this.fsrsCards = structuredClone(snapshot.fsrsCards);
+      }
+
+      if (Array.isArray(snapshot.fsrsReviewLogs)) {
+          this.fsrsReviewLogs = structuredClone(snapshot.fsrsReviewLogs);
+      }
+
+      // 仅恢复本次迁移涉及的核心数据，避免在 Model.init 尚未读取 wrongBook/recycleBin 前用空值覆写存储
+      await Promise.all([
+          Array.isArray(snapshot.userWords) && snapshot.wordOverrides
+              ? this.persistSeparatedWordData()
+              : this.saveDB(),
+          this.saveFolders(),
+          this.saveFolderLangs(),
+          this.saveStars(),
+          this.saveRecords(),
+          this.saveClears(),
+          this.saveFsrs()
+      ]);
 
       console.warn(
           '[Migration] 已恢复更新前的数据快照'
@@ -5449,6 +5372,8 @@ const Model = {
               10
           ) >= WORD_STORAGE_VERSION;
 
+      let migratedFromLegacy = false;
+
       if (hasSeparatedStorage) {
           this.userWords = Array.isArray(storedUserWords)
               ? cloneDataValue(storedUserWords)
@@ -5467,6 +5392,7 @@ const Model = {
           this.migrateLegacyWordStorage(legacyDB, {
               markMissingBuiltInsAsDeleted: true
           });
+          migratedFromLegacy = true;
       } else {
           this.userWords = [];
           this.wordOverrides = {};
@@ -5532,10 +5458,14 @@ const Model = {
       }
 
       try {
-          await this.runDataMigrations();
-          await this.persistSeparatedWordData();
+          if (this.idbAvailable || migratedFromLegacy || storedUserWords !== null || storedOverrides !== null) {
+              await this.runDataMigrations();
+          }
+          if (migratedFromLegacy || (this.idbAvailable && !hasSeparatedStorage)) {
+              await this.persistSeparatedWordData();
+          }
 
-          if (needsMigration) {
+          if (needsMigration && this.idbAvailable) {
               localStorage.setItem(
                   'dataSchemaVersion',
                   String(DATA_SCHEMA_VERSION)
@@ -5687,6 +5617,9 @@ const Model = {
           review: result.log.review,
           due: result.card.due
       });
+      if (this.fsrsReviewLogs.length > 600) {
+          this.fsrsReviewLogs = this.fsrsReviewLogs.slice(-500);
+      }
       this.saveFsrs().catch(error => console.warn('[FSRS] 保存失败', error));
       return result;
   },
@@ -5694,9 +5627,14 @@ const Model = {
       const dueKeys = globalThis.ZhongriFsrsScheduler
           ? globalThis.ZhongriFsrsScheduler.getDueCards(this.fsrsCards, now)
           : [];
+      if (!dueKeys.length) return [];
+      const wordById = new Map();
+      for (const word of this.db) {
+          wordById.set(this.getWordId(word), word);
+      }
       return dueKeys.map(key => {
           const parts = key.split(':');
-          const word = this.getWordById(parts[1]);
+          const word = wordById.get(parts[1]) || null;
           return word && (word.lang || 'ja') === language
               ? { key, word, dimension: parts.slice(2).join(':') }
               : null;
@@ -5931,6 +5869,38 @@ const Model = {
       return `group|${normalizedSource}|${status}|${idx}`;
   },
 
+  getGroupClearStorageKey(groupKey, lang = this.state.currentLangMode) {
+      const key = String(groupKey || '').trim();
+      if (!key) return '';
+      const normalizedLang = lang === 'en' ? 'en' : 'ja';
+      if (key.startsWith('group|all|')) {
+          return `${normalizedLang}:${key}`;
+      }
+      return key;
+  },
+
+  getGroupClearCount(groupKey, lang = this.state.currentLangMode) {
+      const key = String(groupKey || '').trim();
+      if (!key) return 0;
+      const scopedKey = this.getGroupClearStorageKey(key, lang);
+      if (Object.prototype.hasOwnProperty.call(this.mtGroupClears, scopedKey)) {
+          return Number(this.mtGroupClears[scopedKey]) || 0;
+      }
+      // 兼容旧版无语种前缀的 group|all|* 仅回退给默认日语，避免串线到英语
+      if (scopedKey !== key && (lang !== 'en')) {
+          return Number(this.mtGroupClears[key]) || 0;
+      }
+      return 0;
+  },
+
+  incrementGroupClear(groupKey, lang = this.state.currentLangMode) {
+      const scopedKey = this.getGroupClearStorageKey(groupKey, lang);
+      if (!scopedKey) return 0;
+      const next = this.getGroupClearCount(groupKey, lang) + 1;
+      this.mtGroupClears[scopedKey] = next;
+      return next;
+  },
+
   buildFilterScopeValue(source = 'all', status = 'all') {
       const normalizedSource = source === '默认词库' ? 'default' : (source || 'all');
       if (!status || status === 'all' || !VIRTUAL_STATUS_FILTERS.has(status)) {
@@ -5980,17 +5950,12 @@ const Model = {
   },
 
 
-  splitKanaByMora(kanaStr) {
-      let tokens = kanaStr.replace(/[【】\[\]()]/g, '').match(/([ぁ-んァ-ン][ゃゅょャュョぁぃぅぇぉァィゥェォ]?|[っッんンー])/g);
-      return tokens || kanaStr.split('');
-  },
-  
   parseLocalDate(value) {
       if (value instanceof Date) {
           return Number.isNaN(value.getTime()) ? null : new Date(value.getFullYear(), value.getMonth(), value.getDate());
       }
       const text = String(value || '').trim();
-      const match = text.match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);
+      const match = text.match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})(?:日)?$/);
       if (match) {
           return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
       }
@@ -6093,6 +6058,7 @@ const Hardware = {
   },
   playChargeSound() {
       try {
+          if (this.chargeOsc) this.stopChargeSound();
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!this.audioCtx) this.audioCtx = new AudioContext();
           if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
@@ -6144,6 +6110,32 @@ const Hardware = {
   },
 _audioEpoch: 0,
 _chainTimer: null,
+_localTtsTimer: null,
+_currentAudioUrl: null,
+_ttsAbortController: null,
+clearCurrentAudio() {
+        if (this._ttsAbortController) {
+            try { this._ttsAbortController.abort(); } catch (_e) {}
+            this._ttsAbortController = null;
+        }
+        if (this._localTtsTimer) {
+            clearTimeout(this._localTtsTimer);
+            this._localTtsTimer = null;
+        }
+        if (this._currentAudio) {
+            const audio = this._currentAudio;
+            this._currentAudio = null;
+            audio.oncanplaythrough = null;
+            audio.onended = null;
+            audio.onerror = null;
+            try { audio.pause(); } catch (_e) {}
+            try { audio.removeAttribute?.('src'); } catch (_e) {}
+        }
+        if (this._currentAudioUrl) {
+            try { URL.revokeObjectURL(this._currentAudioUrl); } catch (_e) {}
+            this._currentAudioUrl = null;
+        }
+    },
 stopAllAudio() {
         this._audioEpoch = (this._audioEpoch || 0) + 1;
         if (this._chainTimer) {
@@ -6151,11 +6143,7 @@ stopAllAudio() {
             this._chainTimer = null;
         }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
-        if (this._currentAudio) {
-            this._currentAudio.pause();
-            this._currentAudio.src = '';
-            this._currentAudio = null;
-        }
+        this.clearCurrentAudio();
     },
 isSpeechUnlocked: false,
       unlockSpeech() {
@@ -6182,13 +6170,20 @@ getSpeechRate(isSentence = false, engine = 'azure') {
     return Math.min(1.5, Math.max(0.55, Number((base * multiplier).toFixed(2))));
 },
 
-fallbackLocalTTS(text, isSentence = false, onComplete = null, lang = 'ja-JP') {
+fallbackLocalTTS(text, isSentence = false, onComplete = null, lang = 'ja-JP', expectedEpoch = null) {
     if (!window.speechSynthesis) {
         if (onComplete) onComplete();
         return;
     }
-    
-    setTimeout(() => {
+    if (this._localTtsTimer) {
+        clearTimeout(this._localTtsTimer);
+        this._localTtsTimer = null;
+    }
+    const targetEpoch = expectedEpoch ?? this._audioEpoch;
+
+    this._localTtsTimer = setTimeout(() => {
+        this._localTtsTimer = null;
+        if (this._audioEpoch !== targetEpoch) return;
         let msg = new SpeechSynthesisUtterance(text);
         msg.lang = lang;
         msg.rate = this.getSpeechRate(isSentence, 'local');
@@ -6206,8 +6201,8 @@ fallbackLocalTTS(text, isSentence = false, onComplete = null, lang = 'ja-JP') {
         }
         
         if (onComplete) {
-            msg.onend = onComplete;
-            msg.onerror = onComplete;
+            msg.onend = () => { if (this._audioEpoch === targetEpoch) onComplete(); };
+            msg.onerror = () => { if (this._audioEpoch === targetEpoch) onComplete(); };
         }
         
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -6260,6 +6255,10 @@ speakWordWithChain(w, btnEl = null, { mode = '', isWordVisible = true } = {}) {
 
 async speakText(text, btnEl = null, lang = 'ja', opts = {}) {
   let isSentence = false;
+  let myEpoch = this._audioEpoch || 0;
+  let ttsLang = lang === 'en' ? 'en-US' : (lang === 'zh' ? 'zh-CN' : 'ja-JP');
+  let revertBtn = () => {};
+  let finishAll = () => {};
   try {
       if (typeof text !== 'string' || text.trim() === '') return;
       if (!opts.preserveEpoch) {
@@ -6269,91 +6268,125 @@ async speakText(text, btnEl = null, lang = 'ja', opts = {}) {
               this._chainTimer = null;
           }
       }
-      const myEpoch = this._audioEpoch;
+      myEpoch = this._audioEpoch;
       const onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
       if (window.speechSynthesis) window.speechSynthesis.cancel();
-      if (this._currentAudio) {
-          this._currentAudio.pause();
-          this._currentAudio = null;
-      }
+      this.clearCurrentAudio();
             
-            let iconEl = null; let originalIcon = '';
-            if (btnEl) {
-                btnEl.classList.add('speaker-loading');
-                iconEl = btnEl.classList.contains('material-symbols-rounded') ? btnEl : btnEl.querySelector('.material-symbols-rounded');
-                if (iconEl) { originalIcon = iconEl.innerText; iconEl.innerText = 'spa'; }
-            }
-
-            const revertBtn = () => { if (btnEl) { btnEl.classList.remove('speaker-loading'); if (iconEl) iconEl.innerText = originalIcon || 'volume_up'; } };
-            const finishAll = () => { revertBtn(); if (onEnd && this._audioEpoch === myEpoch) onEnd(); };
-
-            isSentence = text.length > 12 || /[。？！，、]/.test(text);
-            let engine = localStorage.getItem('ttsEngine') || 'azure';
-            const ttsLang = lang === 'en' ? 'en-US' : (lang === 'zh' ? 'zh-CN' : 'ja-JP');
-
-
- if (
-    engine === 'local' ||
-    (engine === 'youdao' && isSentence) ||
-    (typeof navigator !== 'undefined' && navigator.onLine === false)
- ) {
-    this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang);
-    return;
-}
-
-if (engine === 'youdao') {
-    const langParam = lang === 'en' ? 'eng' : (lang === 'zh' ? 'zh' : 'jap');
-    const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=${langParam}`;
-    if (this._currentAudio) {
-        this._currentAudio.pause();
-        this._currentAudio.src = '';
-        this._currentAudio.load();
-        this._currentAudio = null;
-    }
-    const audio = new Audio(url);
-    audio.playbackRate = this.getSpeechRate(isSentence, 'youdao');
-    audio.oncanplaythrough = revertBtn;
-    if (onEnd) audio.onended = () => { if (this._audioEpoch === myEpoch) onEnd(); };
-    audio.onerror = () => { this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang); };
-    this._currentAudio = audio;
-    audio.play().catch(() => { this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang); });
-    return;
-}
-if (engine === 'azure') {
-    const workerUrl = "https://ibka.moyu54433.workers.dev/v1/audio/speech";
-    let voice = 'ja-JP-NanamiNeural';
-    if (lang === 'en') voice = 'en-US-AriaNeural';
-    if (lang === 'zh') voice = 'zh-CN-XiaoxiaoNeural';
-    
-    const response = await fetch(workerUrl, {        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "tts-1", input: text, voice: voice })
-    });
-
-    if (!response.ok) throw new Error("Azure API 请求失败");
-    const blob = await response.blob();
-    if (this._audioEpoch !== myEpoch) return;
-    
-    if (this._currentAudio) {
-        this._currentAudio.pause();
-        if (this._currentAudio.src) URL.revokeObjectURL(this._currentAudio.src);
-        this._currentAudio = null;
-    }
-
-    const audio = new Audio(URL.createObjectURL(blob));
-    audio.playbackRate = this.getSpeechRate(isSentence, 'azure');
-    audio.oncanplaythrough = revertBtn;
-    if (onEnd) audio.onended = () => { if (this._audioEpoch === myEpoch) onEnd(); };
-    audio.onerror = () => { this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang); };
-    this._currentAudio = audio;
-    audio.play().catch(() => { this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang); });
-}
-        } catch(e) {
-            console.warn("[TTS] 在线引擎失效，降级为本地发音", e);
-            if (btnEl) { btnEl.classList.remove('speaker-loading'); let i = btnEl.querySelector('.material-symbols-rounded'); if(i) i.innerText = 'volume_up'; }
-            this.fallbackLocalTTS(text, isSentence, typeof opts?.onEnd === 'function' ? opts.onEnd : null);
-        }
+      let iconEl = null; let originalIcon = '';
+      if (btnEl) {
+          btnEl.classList.add('speaker-loading');
+          iconEl = btnEl.classList.contains('material-symbols-rounded') ? btnEl : btnEl.querySelector('.material-symbols-rounded');
+          if (iconEl) { originalIcon = iconEl.innerText; iconEl.innerText = 'spa'; }
       }
+
+      revertBtn = () => { if (btnEl) { btnEl.classList.remove('speaker-loading'); if (iconEl) iconEl.innerText = originalIcon || 'volume_up'; } };
+      finishAll = () => { revertBtn(); if (onEnd && this._audioEpoch === myEpoch) onEnd(); };
+
+      isSentence = text.length > 12 || /[。？！，、]/.test(text);
+      let engine = localStorage.getItem('ttsEngine') || 'azure';
+      if (engine === 'microsoft') engine = 'azure';
+      ttsLang = lang === 'en' ? 'en-US' : (lang === 'zh' ? 'zh-CN' : 'ja-JP');
+
+      let fallbackTriggered = false;
+      const triggerFallbackOnce = () => {
+          if (fallbackTriggered) return;
+          fallbackTriggered = true;
+          revertBtn();
+          if (this._audioEpoch !== myEpoch) return;
+          this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang, myEpoch);
+      };
+
+      if (
+          engine === 'local' ||
+          (engine === 'youdao' && isSentence) ||
+          (typeof navigator !== 'undefined' && navigator.onLine === false)
+      ) {
+          this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang, myEpoch);
+          return;
+      }
+
+      if (engine === 'youdao') {
+          const langParam = lang === 'en' ? 'eng' : (lang === 'zh' ? 'zh' : 'jap');
+          const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=${langParam}`;
+          const audio = new Audio(url);
+          audio.playbackRate = this.getSpeechRate(isSentence, 'youdao');
+          audio.oncanplaythrough = revertBtn;
+          audio.onended = () => { if (this._audioEpoch === myEpoch) finishAll(); };
+          audio.onerror = triggerFallbackOnce;
+          this._currentAudio = audio;
+          audio.play().catch(triggerFallbackOnce);
+          return;
+      }
+
+      if (engine === 'azure') {
+          const workerUrl = "https://ibka.moyu54433.workers.dev/v1/audio/speech";
+          let voice = 'ja-JP-NanamiNeural';
+          if (lang === 'en') voice = 'en-US-AriaNeural';
+          if (lang === 'zh') voice = 'zh-CN-XiaoxiaoNeural';
+
+          const controller = typeof AbortController === 'function' ? new AbortController() : null;
+          this._ttsAbortController = controller;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+          let response;
+          try {
+              response = await fetch(workerUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ model: "tts-1", input: text, voice: voice }),
+                  ...(controller ? { signal: controller.signal } : {})
+              });
+          } finally {
+              if (timeoutId) clearTimeout(timeoutId);
+              if (this._ttsAbortController === controller) this._ttsAbortController = null;
+          }
+
+          if (!response.ok) throw new Error("Azure API 请求失败");
+          const blob = await response.blob();
+          if (this._audioEpoch !== myEpoch) {
+              revertBtn();
+              return;
+          }
+
+          this.clearCurrentAudio();
+          const objectUrl = URL.createObjectURL(blob);
+          const audio = new Audio(objectUrl);
+          audio.playbackRate = this.getSpeechRate(isSentence, 'azure');
+          audio.oncanplaythrough = revertBtn;
+          audio.onended = () => {
+              if (this._currentAudioUrl === objectUrl) {
+                  URL.revokeObjectURL(objectUrl);
+                  this._currentAudioUrl = null;
+              }
+              if (this._audioEpoch === myEpoch) finishAll();
+          };
+          audio.onerror = () => {
+              if (this._currentAudioUrl === objectUrl) {
+                  URL.revokeObjectURL(objectUrl);
+                  this._currentAudioUrl = null;
+              }
+              triggerFallbackOnce();
+          };
+          this._currentAudio = audio;
+          this._currentAudioUrl = objectUrl;
+          audio.play().catch(() => {
+              if (this._currentAudioUrl === objectUrl) {
+                  URL.revokeObjectURL(objectUrl);
+                  this._currentAudioUrl = null;
+              }
+              triggerFallbackOnce();
+          });
+          return;
+      }
+
+      this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang, myEpoch);
+  } catch(e) {
+      revertBtn();
+      if (this._audioEpoch !== myEpoch) return;
+      console.warn("[TTS] 在线引擎失效，降级为本地发音", e);
+      this.fallbackLocalTTS(text, isSentence, finishAll, ttsLang, myEpoch);
+  }
+}
 };
 
 /* TypeWords-Inspired Visible-Word Keyboard Typing & Single-Card Display Policy Controller */
@@ -7220,6 +7253,7 @@ const View = {
           sheetTitle.textContent = isFilterMode ? '选择筛选检验范围' : '学习 / 复习范围';
       }
 
+      HorizontalScrollAdapter.unobserveIn(container);
       container.innerHTML = '';
       container.className =
           'bs-scrollable-content group-range-sections';
@@ -7501,7 +7535,7 @@ const View = {
 
                   const groupValue = Model.buildStudyGroupKey(sourceEntry.cat, activeStatus, groupIndex);
                   const selected = selectedGroupKey === groupValue;
-                  const clearCount = Model.mtGroupClears[groupValue] || 0;
+                  const clearCount = Model.getGroupClearCount(groupValue, currentLang);
 
                   const button = document.createElement('div');
                   button.className =
@@ -9495,10 +9529,10 @@ void card.offsetWidth;
     const requestedCols =
         Number.parseInt(colsStr, 10) || 3;
 
-    grid.setAttribute(
-        'data-cols',
-        String(requestedCols)
-    );
+    const requestedColsAttr = String(requestedCols);
+    if (grid.getAttribute('data-cols') !== requestedColsAttr) {
+        grid.setAttribute('data-cols', requestedColsAttr);
+    }
 
     const gridStyle = window.getComputedStyle(grid);
     const computedColumns = gridStyle.gridTemplateColumns;
@@ -9517,9 +9551,12 @@ void card.offsetWidth;
 
     const columnsStatus = this.getEl('wb-actual-columns');
     if (columnsStatus) {
-        columnsStatus.textContent = cols === requestedCols
+        const nextColText = cols === requestedCols
             ? `当前显示 ${cols} 列`
             : `当前屏幕显示 ${cols} 列 · 偏好 ${requestedCols} 列`;
+        if (columnsStatus.textContent !== nextColText) {
+            columnsStatus.textContent = nextColText;
+        }
     }
 
     const blurMode =
@@ -9572,12 +9609,8 @@ void card.offsetWidth;
     const paddingBottom = Math.max(0, (totalRows - endRow) * rowHeight);
     grid.style.paddingTop = `${paddingTop}px`;
     grid.style.paddingBottom = `${paddingBottom}px`;
-    grid.setAttribute(
-        'data-cols',
-        String(requestedCols)
-    );
 
-            let slice = filteredData.slice(startIndex, endIndex);
+    let slice = filteredData.slice(startIndex, endIndex);
     
     Array.from(grid.children).forEach(child => {
         if (!child.classList.contains('wb-card')) {
@@ -9585,7 +9618,18 @@ void card.offsetWidth;
         }
     });
 
-    let existingCards = Array.from(grid.children);
+    const starSet = new Set(Model.stars);
+    const neededIdxSet = new Set(slice.map(item => String(item.idx)));
+    const reusableByIdx = new Map();
+    const freePool = [];
+    Array.from(grid.children).forEach(child => {
+        const key = String(child.dataset?.idx ?? '');
+        if (key && neededIdxSet.has(key) && !reusableByIdx.has(key)) {
+            reusableByIdx.set(key, child);
+        } else {
+            freePool.push(child);
+        }
+    });
     let neededCount = slice.length;
 
 
@@ -9618,7 +9662,8 @@ void card.offsetWidth;
           <div class="tri-bar-segment bar-w ${st.meaning ? 'active' : ''}"></div>
         </div>`;
 
-      let starFilled = Model.isStarred(w) ? 1 : 0;
+      const wordId = Model.getWordId(w);
+      let starFilled = (wordId && starSet.has(wordId)) ? 1 : 0;
       let starClass = starFilled ? 'active' : '';
 
       let topRightHTML = '';
@@ -9629,7 +9674,7 @@ void card.offsetWidth;
       }
 
       let safeWord = escapeHTML(w.word);
-      let safeKana = isEnglishWord ? (w.phonetic || '') : escapeHTML(w.kana || '');
+      let safeKana = isEnglishWord ? '' : escapeHTML(w.kana || '');
       let safeMean = escapeHTML(w.meaning);
       const safePitch = !isEnglishWord
           ? escapeHTML(formatWordPitchDisplay(w.pitch))
@@ -9677,10 +9722,9 @@ void card.offsetWidth;
       ].join('|');
 
 
-      let card;
+      let card = reusableByIdx.get(String(idx)) || freePool.pop() || null;
 
-      if (index < existingCards.length) {
-          card = existingCards[index];
+      if (card) {
           card.classList.toggle(
               'is-selected',
               isChecked
@@ -9703,7 +9747,15 @@ void card.offsetWidth;
           card.dataset.fingerprint = renderFingerprint;
           card.style.opacity = '1';
           card.innerHTML = contentHTML;
-          grid.appendChild(card);
+      }
+
+      const currentAtPos = grid.children[index] || null;
+      if (currentAtPos !== card) {
+          if (typeof grid.insertBefore === 'function' && currentAtPos) {
+              grid.insertBefore(card, currentAtPos);
+          } else {
+              grid.appendChild(card);
+          }
       }
 
       card.removeAttribute('aria-pressed');
@@ -10139,7 +10191,11 @@ setupVirtualScroll() {
         Model.state.studySessionId = (Model.state.studySessionId || 0) + 1;
         Model.state.isAnimating = false;
         Model.state.isWrongBookPractice = false;
+        Model.state.lastTypingSuggestedRating = null;
         Model.state.mode = 'none';
+        if (typeof VisibleTypingUI?.detach === 'function') {
+            VisibleTypingUI.detach();
+        }
         View.showPage('tab-home');
         View.renderDashboard();
         if (document.getElementById('tab-wordbank')?.classList.contains('active')) {
@@ -10171,6 +10227,22 @@ setupVirtualScroll() {
         cards.forEach(item => { item.disabled = true; });
 
         try {
+            const studyArea = View.getEl('study-area');
+            if (studyArea && !studyArea.classList.contains('hidden')) {
+                View.getEl('btn-exit-study')?.click();
+            }
+            if (typeof VisibleTypingUI?.detach === 'function') {
+                VisibleTypingUI.detach();
+            }
+            if (document.getElementById('detail-overlay')?.classList.contains('active')) {
+                window.toggleModal('detail-overlay', false);
+            }
+            if (Model.state.batchMode) {
+                this.toggleBatchMode(false);
+            } else {
+                Model.state.selectedSet.clear();
+            }
+
             await Model.ensureBuiltInLanguage(targetLang);
             Model.state.currentLangMode = targetLang;
             localStorage.setItem('langMode', targetLang);
@@ -11242,7 +11314,11 @@ if (testVibrateBtn) {
     View.getEl('btn-cancel-move').addEventListener('click', () => { Hardware.vibrate(10); window.toggleModal('move-overlay', false); });
     View.getEl('btn-import').addEventListener('click', () => this.importWords());
     View.getEl('import-folder-select')?.addEventListener('change', () => this.updateImportTargetSummary());
-    View.getEl('import-lang-select').addEventListener('change', () => {
+    View.getEl('import-lang-select').addEventListener('change', async (e) => {
+        const targetLang = e.target?.value === 'en' ? 'en' : 'ja';
+        try {
+            await Model.ensureBuiltInLanguage(targetLang);
+        } catch (_err) {}
         this.updateImportFormatUI();
         this.updateImportFolderOptions();
         this.updateImportMetadataOptions();
@@ -11817,9 +11893,11 @@ if (testVibrateBtn) {
                     e.preventDefault(); ftCorrect.click(); return;
                 }
 
-                if (btnNext && window.getComputedStyle(btnNext).display !== 'none' && !btnNext.disabled) {
+                const pendulumCapsule = View.getEl('capsule-pendulum');
+                const isPendulumVisible = Boolean(pendulumCapsule && !pendulumCapsule.classList.contains('hidden'));
+                if (isPendulumVisible && btnNext && window.getComputedStyle(btnNext).display !== 'none' && !btnNext.disabled) {
                     e.preventDefault(); btnNext.click();
-                } else if (btnFinish && window.getComputedStyle(btnFinish).display !== 'none') {
+                } else if (isPendulumVisible && btnFinish && window.getComputedStyle(btnFinish).display !== 'none') {
                     e.preventDefault(); btnFinish.click();
                 }
             } else if (key === 'ArrowLeft') {
@@ -11834,7 +11912,9 @@ if (testVibrateBtn) {
                     e.preventDefault(); ftWrong.click(); return;
                 }
 
-                if (btnPrev && window.getComputedStyle(btnPrev).display !== 'none' && !btnPrev.disabled) {
+                const pendulumCapsule = View.getEl('capsule-pendulum');
+                const isPendulumVisible = Boolean(pendulumCapsule && !pendulumCapsule.classList.contains('hidden'));
+                if (isPendulumVisible && btnPrev && window.getComputedStyle(btnPrev).display !== 'none' && !btnPrev.disabled) {
                     e.preventDefault(); btnPrev.click();
                 }
             } else if (key === 'ArrowDown') {
@@ -11948,7 +12028,16 @@ if (testVibrateBtn) {
                   Model.mtWordClears
               ),
               fsrsCards: cloneValue(Model.fsrsCards),
-              fsrsReviewLogs: cloneValue(Model.fsrsReviewLogs)
+              fsrsReviewLogs: cloneValue(Model.fsrsReviewLogs),
+              rootFamilyNotes: (() => {
+                  try { return JSON.parse(localStorage.getItem('rootFamilyNotes_v1') || '{}'); } catch (_) { return {}; }
+              })(),
+              confusablesUserGroups: (() => {
+                  try { return JSON.parse(localStorage.getItem('confusablesUserGroups_v1') || '[]'); } catch (_) { return []; }
+              })(),
+              confusablesMistakes: (() => {
+                  try { return JSON.parse(localStorage.getItem('confusablesMistakes_v1') || '[]'); } catch (_) { return []; }
+              })()
           },
 
           preferences:
@@ -12004,6 +12093,20 @@ if (testVibrateBtn) {
                   fsrsReviewLogs:
                       Array.isArray(rawData.data.fsrsReviewLogs)
                           ? rawData.data.fsrsReviewLogs
+                          : null,
+                  rootFamilyNotes:
+                      rawData.data.rootFamilyNotes &&
+                      typeof rawData.data.rootFamilyNotes === 'object' &&
+                      !Array.isArray(rawData.data.rootFamilyNotes)
+                          ? rawData.data.rootFamilyNotes
+                          : null,
+                  confusablesUserGroups:
+                      Array.isArray(rawData.data.confusablesUserGroups)
+                          ? rawData.data.confusablesUserGroups
+                          : null,
+                  confusablesMistakes:
+                      Array.isArray(rawData.data.confusablesMistakes)
+                          ? rawData.data.confusablesMistakes
                           : null
               },
 
@@ -12099,6 +12202,31 @@ if (testVibrateBtn) {
 
       if (invalidWord) {
           throw new Error('备份中的词汇数据不完整');
+      }
+
+      if (payload.data.userWords !== null && payload.data.userWords !== undefined) {
+          if (!Array.isArray(payload.data.userWords)) {
+              throw new Error('备份中的自定义词汇格式不正确');
+          }
+          const invalidUserWord = payload.data.userWords.find(word => {
+              return (
+                  !word ||
+                  typeof word !== 'object' ||
+                  typeof word.word !== 'string' ||
+                  (word.folder && !isValidFolderName(word.folder))
+              );
+          });
+          if (invalidUserWord) {
+              throw new Error('备份中的自定义词汇数据不完整或包含非法词库名');
+          }
+      }
+
+      if (
+          payload.data.wordOverrides !== null &&
+          payload.data.wordOverrides !== undefined &&
+          (typeof payload.data.wordOverrides !== 'object' || Array.isArray(payload.data.wordOverrides))
+      ) {
+          throw new Error('备份中的词条覆盖记录格式不正确');
       }
 
       return true;
@@ -12380,6 +12508,16 @@ if (testVibrateBtn) {
       Model.fsrsReviewLogs = Array.isArray(data.fsrsReviewLogs)
           ? JSON.parse(JSON.stringify(data.fsrsReviewLogs)).slice(-500)
           : [];
+
+      if (data.rootFamilyNotes && typeof data.rootFamilyNotes === 'object' && !Array.isArray(data.rootFamilyNotes)) {
+          localStorage.setItem('rootFamilyNotes_v1', JSON.stringify(data.rootFamilyNotes));
+      }
+      if (Array.isArray(data.confusablesUserGroups)) {
+          localStorage.setItem('confusablesUserGroups_v1', JSON.stringify(data.confusablesUserGroups));
+      }
+      if (Array.isArray(data.confusablesMistakes)) {
+          localStorage.setItem('confusablesMistakes_v1', JSON.stringify(data.confusablesMistakes));
+      }
 
       this.applyBackupPreferences(
           payload.preferences
@@ -13203,6 +13341,7 @@ if (testVibrateBtn) {
                 : '先在心里作答，再揭晓答案。';
         }
         const suggestedRating = Model.state.lastTypingSuggestedRating || '';
+      Model.state.lastTypingSuggestedRating = null;
         container.innerHTML = options.map(([rating, title, optionTip], index) => `<button type="button" class="fsrs-rating-btn${rating === suggestedRating ? ' is-suggested' : ''}" data-rating="${rating}"><strong>${title}</strong><small>${optionTip}</small><em>${preview[rating].label} · ${index + 1}</em></button>`).join('');
         container.onclick = event => {
             const button = event.target.closest('.fsrs-rating-btn');
@@ -13719,7 +13858,9 @@ if (testVibrateBtn) {
     }
 
     let t = new Date().toLocaleDateString('zh-CN');
-    Model.mtGroupClears[groupKey] = (Model.mtGroupClears[groupKey] || 0) + 1;
+    if (groupKey) {
+        Model.incrementGroupClear(groupKey);
+    }
 
     let uniqueIndices = finishedMode === 'memory-test' ? Model.state.mtBaseQueue : [...new Set(Model.state.studyQueue)];
     uniqueIndices.forEach(idx => {
@@ -13733,19 +13874,20 @@ if (testVibrateBtn) {
         clearState.kanji = true;
         clearState.kana = true;
         clearState.meaning = true;
+        clearState.needsReview = false;
     });
     Model.saveClears();
 
     let exist = Model.records.findIndex(x => x.date === t && x.group === groupLabel && x.type === 'pendulum');
     if(exist === -1) { Model.records.unshift({date: t, group: groupLabel, type: 'pendulum'}); Model.saveRecords(); }
-    View.getEl('btn-exit-study').click();
+    View.getEl('btn-exit-study')?.click();
     this.showStudySummary({
         mode: finishedMode,
         title: '本组词汇已通关',
         subtitle: groupLabel || '已记录今日通关印章',
         totalWords: uniqueIndices.length,
         groupKey,
-        allowNextGroup: true
+        allowNextGroup: Boolean(groupKey)
     });
   },
 
@@ -14024,32 +14166,6 @@ if (testVibrateBtn) {
       showToast(`已移至 ${destFolder}`);
   },
 
-batchDelete() { 
-    Hardware.playSound('click'); Hardware.vibrate(30); 
-    if(Model.state.selectedSet.size === 0) return showToast("请先选择单词"); 
-showConfirm('批量删除', '确定要删除选中的所有单词吗？', () => { 
-    this.closeDetailIfOpen();
-        
-        Model.state.selectedSet.forEach(idx => {
-            const word = Model.db[idx];
-            const wordId = Model.getWordId(word);
-
-            Model.stars = Model.stars.filter(id => id !== wordId);
-            delete Model.mtWordClears[wordId];
-        });
-        Model.saveStars();
-        Model.saveClears();
-        
-        Model.db = Model.db.filter((_, i) => !Model.state.selectedSet.has(i)); 
-        Model.saveDB(); 
-        this.toggleBatchMode();
-        if (document.getElementById('tab-wordbank').classList.contains('active')) {
-            Model.state.renderedStartIndex = -1;
-            View.renderVirtualGrid();
-        }
-        showToast("已批量删除"); 
-    }); 
-},
   openNewWordModal() {
     window.ZhongriPopovers?.closeAll();
     const lang = Model.state.currentLangMode === 'en' ? 'en' : 'ja';
@@ -14210,25 +14326,6 @@ showConfirm('批量删除', '确定要删除选中的所有单词吗？', () => 
         true
     );
   },
-deleteWord(idx) { 
-    showConfirm('删除单词', '彻底删除该词？', () => { 
-        this.closeDetailIfOpen();
-        const word = Model.db[idx];
-        const wordId = Model.getWordId(word);
-
-        Model.db.splice(idx, 1);
-        Model.saveDB();
-        Model.stars = Model.stars.filter(id => id !== wordId);
-        delete Model.mtWordClears[wordId];
-        Model.saveStars();
-        Model.saveClears();
-        if (document.getElementById('tab-wordbank').classList.contains('active')) {
-            Model.state.renderedStartIndex = -1;
-        }
-        View.resetWordbankRenderer(); 
-        showToast("已删除"); 
-    }); 
-},
     initializeImportPanel() {
       const langSelect = View.getEl('import-lang-select');
       if (!langSelect) return;
@@ -14484,7 +14581,7 @@ deleteWord(idx) {
       return { parsed, errors, scannedLines, isMarkdownDoc };
   },
 
-  importWords() {
+  async importWords() {
       Hardware.playSound('click');
       Hardware.vibrate(15);
 
@@ -14504,6 +14601,9 @@ deleteWord(idx) {
       );
 
       if (!text) return showToast('请先粘贴词汇');
+      try {
+          await Model.ensureBuiltInLanguage(lang === 'en' ? 'en' : 'ja');
+      } catch (_err) {}
       if (!folder) return showToast('当前语言没有可用词库');
 
       const { parsed, errors, scannedLines } = this.parseBatchImportText(text, { lang });
@@ -14795,6 +14895,7 @@ deleteWord(idx) {
           Model.fsrsCards = {};
           Model.fsrsReviewLogs = [];
           Model.wrongBook = {};
+          localStorage.removeItem('confusablesMistakes_v1');
           await Promise.all([
               Model.saveRecords(),
               Model.saveClears(),
@@ -14872,7 +14973,11 @@ deleteWord(idx) {
               'wordbank_difficulty_en',
               'nativeStudyReminderSettingsV2',
               'nativeStudyReminderEnabled',
-              'nativeStudyReminderTime'
+              'nativeStudyReminderTime',
+              'rootFamilyNotes_v1',
+              'confusablesUserGroups_v1',
+              'confusablesMistakes_v1',
+              'railCollapsed'
           ]).forEach(key => {
               localStorage.removeItem(key);
           });
@@ -15286,18 +15391,6 @@ deleteWord(idx) {
         });
     };
 
-    const normalizeAnswer = value => {
-        return String(value ?? '')
-            .normalize('NFKC')
-            .trim()
-            .toLowerCase()
-            .replace(/[\s\u3000]+/g, ' ')
-            .replace(
-                /[。．.!！?？,，;；:'"“”‘’()（）\[\]【】]/g,
-                ''
-            );
-    };
-
     const formatRelativeDate = value => {
         const date = new Date(value);
 
@@ -15505,11 +15598,15 @@ deleteWord(idx) {
             return;
         }
 
+        const normalizedDimension =
+            dimension === 'spelling' || dimension === 'kanji'
+                ? 'spell'
+                : dimension;
         const safeDimension = Object.prototype.hasOwnProperty.call(
             WRONG_DIMENSION_LABELS,
-            dimension
+            normalizedDimension
         )
-            ? dimension
+            ? normalizedDimension
             : 'meaning';
 
         const existing = this.getWrongRecord(word, false);
@@ -15610,6 +15707,8 @@ deleteWord(idx) {
             this.db.map(word => ensureWordId(word))
         );
 
+        let wrongBookChanged = false;
+
         Object.entries(this.wrongBook).forEach(([wordId, record]) => {
             if (validWordIds.has(wordId)) {
                 return;
@@ -15645,6 +15744,7 @@ deleteWord(idx) {
             // record unless it was actually remapped to a known word.
             if (matchedWord) {
                 delete this.wrongBook[wordId];
+                wrongBookChanged = true;
             }
         });
 
@@ -15654,10 +15754,9 @@ deleteWord(idx) {
             await this.saveDB();
         }
 
-        await Promise.all([
-            this.saveWrongBook(),
-            this.saveRecycleBin()
-        ]);
+        if (wrongBookChanged) {
+            await this.saveWrongBook();
+        }
     };
 
     const originalSaveDB = Model.saveDB.bind(Model);
@@ -15678,6 +15777,9 @@ deleteWord(idx) {
 
     const originalCheckFilter = Model.checkFilter.bind(Model);
     Model.checkFilter = function(word, filterName) {
+        if (!String(filterName || '').startsWith('virtual_wrong_')) {
+            return originalCheckFilter(word, filterName);
+        }
         const record = this.getWrongRecord(word, false);
         const hasActiveWrong = Boolean(
             record &&
@@ -15961,6 +16063,9 @@ deleteWord(idx) {
     const originalFilterResult =
         Controller.processFilterTestResult.bind(Controller);
     Controller.processFilterTestResult = function(isCorrect) {
+        if (Model.state.isAnimating) {
+            return;
+        }
         const word = Model.db[
             Model.state.studyQueue[Model.state.currentIndex]
         ];
@@ -16059,6 +16164,9 @@ deleteWord(idx) {
     const originalDtChoice =
         Controller.handleDtChoiceClick.bind(Controller);
     Controller.handleDtChoiceClick = function(button, isCorrect) {
+        if (Model.state.isAnimating) {
+            return;
+        }
         const word = Model.db[
             Model.state.studyQueue[Model.state.currentIndex]
         ];
@@ -16089,6 +16197,9 @@ deleteWord(idx) {
         word,
         displayMode
     ) {
+        if (Model.state.isAnimating) {
+            return;
+        }
         const dimension = resolveStudyDimension(
             word,
             'choice',
@@ -16240,8 +16351,18 @@ deleteWord(idx) {
 
         const item = Model.recycleBin[index];
         let restoredExampleWord = null;
+        const targetLang = item.kind === 'word'
+            ? item.payload?.word?.lang
+            : item.payload?.lang;
 
         if (item.kind === 'word') {
+            if (
+                item.payload?.word?.builtIn === true &&
+                (targetLang === 'en' || targetLang === 'ja') &&
+                !Model.builtInLoadOrder.includes(targetLang)
+            ) {
+                await Model.ensureBuiltInLanguage(targetLang);
+            }
             const snapshot = item.payload;
             const word = deepClone(snapshot.word);
 
@@ -16305,14 +16426,24 @@ deleteWord(idx) {
             }
         } else if (item.kind === 'example') {
             const payload = item.payload;
-            const word =
+            const findTargetWord = () => (
                 Model.db.find(entry => entry._id === payload.wordId) ||
                 Model.db.find(entry => {
                     return (
                         entry.word === payload.word &&
                         (entry.lang || 'ja') === (payload.lang || 'ja')
                     );
-                });
+                })
+            );
+            let word = findTargetWord();
+            if (
+                !word &&
+                (targetLang === 'en' || targetLang === 'ja') &&
+                !Model.builtInLoadOrder.includes(targetLang)
+            ) {
+                await Model.ensureBuiltInLanguage(targetLang);
+                word = findTargetWord();
+            }
 
             if (word) {
                 const examples = splitNormalizedExamples(word.example);
@@ -16323,6 +16454,11 @@ deleteWord(idx) {
                 examples.splice(targetIndex, 0, payload.example);
                 word.example = examples.join(' || ');
                 restoredExampleWord = word;
+            } else {
+                if (!silent) {
+                    showToast('原词条已不存在，无法恢复该例句');
+                }
+                return false;
             }
         }
 
@@ -17041,7 +17177,10 @@ deleteWord(idx) {
                         }
                     );
 
-                meta.innerHTML = html;
+                if (meta.dataset.metaFp !== html) {
+                    meta.dataset.metaFp = html;
+                    meta.innerHTML = html;
+                }
                 meta.hidden = !html;
 
                 const pitchNode =
@@ -17251,10 +17390,14 @@ deleteWord(idx) {
     window.ZhongriReminderData = Object.freeze({
         getSnapshot() {
             const language = Model.getCurrentLang();
+            const wordById = new Map();
+            for (const word of (Model.db || [])) {
+                wordById.set(Model.getWordId(word), word);
+            }
             const cards = Object.entries(Model.fsrsCards || {})
                 .map(([key, card]) => {
                     const parts = key.split(':');
-                    const word = Model.getWordById(parts[1]);
+                    const word = wordById.get(parts[1]) || null;
                     if (
                         !word ||
                         (word.lang || 'ja') !== language ||
@@ -17415,7 +17558,10 @@ deleteWord(idx) {
 
             const matches = this.findFamilyWords(rootKey);
             const familyMeta = this.getFamilyNote(rootKey);
-            const currentWordObj = Model.state.filteredDb[Model.state.activeDetailIdx]?.w || null;
+            const activeRealIdx = Model.state.detailArray[Model.state.activeDetailIdx];
+            const currentWordObj = Number.isInteger(activeRealIdx)
+                ? (Model.db[activeRealIdx] || null)
+                : (Model.state.filteredDb[Model.state.activeDetailIdx]?.w || null);
             const currentId = currentWordObj ? Model.getWordId(currentWordObj) : '';
 
             activeRootFamilyIndices = matches.map(m => m.dbIdx);
@@ -17461,12 +17607,7 @@ deleteWord(idx) {
         jumpToWord(dbIdx) {
             const word = Model.db[dbIdx];
             if (!word) return;
-            let filteredIdx = Model.state.filteredDb.findIndex(item => item.idx === dbIdx);
-            if (filteredIdx < 0) {
-                Model.state.filteredDb = [{ w: word, idx: dbIdx }, ...Model.state.filteredDb];
-                filteredIdx = 0;
-            }
-            Controller.openDetailModal(filteredIdx);
+            Controller.openDetailModal(dbIdx);
         },
         startFamilyStudy(indices = activeRootFamilyIndices, label = activeRootFamilyLabel) {
             const valid = [...new Set(indices)].filter(i => Model.db[i]).slice(0, 20);
@@ -17474,8 +17615,12 @@ deleteWord(idx) {
             if (typeof toggleModal === 'function') {
                 toggleModal('detail-overlay', false);
             }
+            Model.state.studySessionId = (Model.state.studySessionId || 0) + 1;
+            Model.state.isAnimating = false;
             Model.state.mode = 'dual-track';
             Model.state.isWrongBookPractice = false;
+            Model.state.currentGroupKey = '';
+            Model.state.currentGroupLabel = `同根词族：${label || '英语词根'}`;
             Model.state.currentIndex = 0;
             Model.state.dtWordAppearanceMap = {};
             Model.state.currentWordFailed = false;
@@ -17671,8 +17816,25 @@ deleteWord(idx) {
             if (!mdGroups.length) return { type: 'invalid', count: 0 };
             const prev = safeJsonParse(localStorage.getItem(CONFUSABLES_USER_KEY), []);
             const merged = new Map();
+            const normWordSig = words => (Array.isArray(words) ? words : [])
+                .map(w => String(w || '').trim().toLowerCase())
+                .filter(Boolean)
+                .sort()
+                .join('|');
             (Array.isArray(prev) ? prev : []).forEach(g => merged.set(g.id, g));
-            mdGroups.forEach(g => merged.set(g.id, g));
+            mdGroups.forEach(g => {
+                let targetId = g.id;
+                const existing = merged.get(targetId);
+                if (existing && normWordSig(existing.words) !== normWordSig(g.words)) {
+                    const baseHash = hashStableText(normWordSig(g.words) || g.title || String(Date.now()));
+                    targetId = `conf-user-${baseHash}`;
+                    let suffix = 2;
+                    while (merged.has(targetId) && normWordSig(merged.get(targetId).words) !== normWordSig(g.words)) {
+                        targetId = `conf-user-${baseHash}-${suffix++}`;
+                    }
+                }
+                merged.set(targetId, { ...g, id: targetId });
+            });
             localStorage.setItem(CONFUSABLES_USER_KEY, JSON.stringify([...merged.values()]));
             this.updateHomeSummary();
             return { type: 'confusables', count: mdGroups.length };

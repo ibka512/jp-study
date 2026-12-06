@@ -35,7 +35,7 @@
         spaceCooldownTime: Object.freeze({ defaultValue: '300', backup: true, type: 'string' }),
         typingKeySound: Object.freeze({ defaultValue: 'true', backup: true, type: 'boolean' }),
         autoPlayFirstSentence: Object.freeze({ defaultValue: 'false', backup: true, type: 'boolean' }),
-        ttsEngine: Object.freeze({ defaultValue: 'microsoft', backup: true, type: 'string' }),
+        ttsEngine: Object.freeze({ defaultValue: 'azure', backup: true, type: 'string' }),
         ttsRate: Object.freeze({ defaultValue: '1', backup: true, type: 'string' }),
         displayMode: Object.freeze({ defaultValue: 'all', backup: true, type: 'string' }),
         lastCustomGroupTxt: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),

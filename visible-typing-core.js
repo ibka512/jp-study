@@ -89,6 +89,11 @@
         if (code === 'Space') return ' ';
         if (code === 'Minus') return '-';
         if (code === 'Quote') return "'";
+        if (code === 'Period') return '.';
+        if (code === 'Slash') return '/';
+        if (code === 'Equal') return shiftKey ? '+' : '=';
+        if (code === 'Digit9') return shiftKey ? '(' : '9';
+        if (code === 'Digit0') return shiftKey ? ')' : '0';
         return '';
     }
 
@@ -113,6 +118,9 @@
         return String(word || '')
             .replace(/[’‘`]/g, "'")
             .replace(/[‐‑‒–—]/g, '-')
+            .replace(/…/g, '...')
+            .replace(/\s*\/\s*-[a-zA-Z]+/g, '')
+            .replace(/\(-[a-zA-Z]+\)/g, '')
             .replace(/\s+/g, ' ')
             .trim();
     }
@@ -435,7 +443,7 @@
                     }
                     state.wrongChar = '';
                     state.inputText += ' ';
-                } else if (normalizedKey.length === 1 && /^[a-zA-Z0-9\-',.!?]$/.test(normalizedKey)) {
+                } else if (normalizedKey.length === 1 && /^[a-zA-Z0-9\-',.!?/()+]$/.test(normalizedKey)) {
                     if (!isCharMatch(normalizedKey, targetChar, { lang: 'en', ignoreCase })) {
                         state.typoCount += 1;
                         state.wrongChar = normalizedKey;

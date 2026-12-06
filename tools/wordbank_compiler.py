@@ -8,10 +8,12 @@ import csv
 import hashlib
 import html
 import io
+import ipaddress
 import json
 import os
 import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -337,6 +339,35 @@ def github_source_metadata(url: str) -> dict[str, str]:
     }
 
 
+def _validate_public_http_url(url: str) -> None:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise CompilerError(f"不支持的下载地址：{url}")
+    host = parsed.hostname.strip().lower()
+    if host in {"localhost", "localhost.localdomain"} or host.endswith(".local"):
+        raise CompilerError(f"禁止访问本地或内网地址：{host}")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
+        except OSError:
+            return
+        for info in infos:
+            resolved_ip = ipaddress.ip_address(info[4][0])
+            if (
+                resolved_ip.is_private
+                or resolved_ip.is_loopback
+                or resolved_ip.is_link_local
+                or resolved_ip.is_reserved
+                or resolved_ip.is_multicast
+            ):
+                raise CompilerError(f"禁止访问私有或内网 IP：{resolved_ip}")
+        return
+    if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        raise CompilerError(f"禁止访问私有或内网 IP：{ip}")
+
+
 def materialize_source(source: str, temp_dir: Path) -> Path:
     parsed = urllib.parse.urlparse(source)
     if parsed.scheme not in {"http", "https"}:
@@ -346,19 +377,23 @@ def materialize_source(source: str, temp_dir: Path) -> Path:
         return path
     converted = github_archive_url(source)
     url, filename = converted or (source, Path(urllib.parse.unquote(parsed.path)).name or "source.download")
+    _validate_public_http_url(url)
     headers = {"User-Agent": "zhongri-wordbank-compiler/1.0", "Accept": "application/octet-stream"}
-    if os.environ.get("GITHUB_TOKEN") and urllib.parse.urlparse(url).netloc in {"api.github.com", "raw.githubusercontent.com"}:
+    if os.environ.get("GITHUB_TOKEN") and urllib.parse.urlparse(url).hostname in {"api.github.com", "raw.githubusercontent.com"}:
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
+            final_url = response.geturl()
+            if final_url and final_url != url:
+                _validate_public_http_url(final_url)
             data = read_limited(response, MAX_DOWNLOAD_BYTES)
             disposition = response.headers.get("Content-Disposition", "")
             match = re.search(r"filename=[\"']?([^\"';]+)", disposition)
             if match:
                 filename = Path(match.group(1)).name
     except urllib.error.HTTPError as exc:
-        raise CompilerError(f"下载失败（HTTP {exc.code}）：{url}") from exc
+        raise CompilerError(f"下载失败（HTTP {exc.code}）：{safe_source_label(url)}") from exc
     target = temp_dir / (Path(filename).name or "source.download")
     target.write_bytes(data)
     return target
@@ -372,8 +407,7 @@ def safe_extract_zip(path: Path, target: Path) -> list[Path]:
         if len(infos) > MAX_ARCHIVE_FILES:
             raise CompilerError(f"压缩包文件数超过限制：{len(infos)}")
         for info in infos:
-            total += info.file_size
-            if total > MAX_ARCHIVE_BYTES:
+            if total + info.file_size > MAX_ARCHIVE_BYTES:
                 raise CompilerError("压缩包解压后体积超过 500MB")
             if info.is_dir():
                 continue
@@ -383,17 +417,45 @@ def safe_extract_zip(path: Path, target: Path) -> list[Path]:
             output = target / relative
             output.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(info) as source, output.open("wb") as destination:
-                shutil.copyfileobj(source, destination)
+                while True:
+                    chunk = source.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > MAX_ARCHIVE_BYTES:
+                        raise CompilerError("压缩包解压后体积超过 500MB")
+                    destination.write(chunk)
             outputs.append(output)
     return outputs
 
 
 def decode_text(data: bytes) -> str:
-    for encoding in ("utf-8-sig", "utf-8", "utf-16", "gb18030", "shift_jis"):
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return data.decode("utf-16")
+        except UnicodeDecodeError:
+            pass
+    for encoding in ("utf-8-sig", "utf-8"):
         try:
             return data.decode(encoding)
         except UnicodeDecodeError:
             continue
+    candidates: dict[str, str] = {}
+    for encoding in ("gb18030", "shift_jis"):
+        try:
+            candidates[encoding] = data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    if "shift_jis" in candidates and "gb18030" in candidates:
+        sjis_kana = len(re.findall(r"[\u3040-\u30ff]", candidates["shift_jis"]))
+        gb_kana = len(re.findall(r"[\u3040-\u30ff]", candidates["gb18030"]))
+        if sjis_kana > gb_kana:
+            return candidates["shift_jis"]
+        return candidates["gb18030"]
+    if "gb18030" in candidates:
+        return candidates["gb18030"]
+    if "shift_jis" in candidates:
+        return candidates["shift_jis"]
     return data.decode("utf-8", errors="replace")
 
 
@@ -1159,7 +1221,9 @@ def safe_source_label(source: str) -> str:
     """报告只保留公开路径，避免把临时签名或访问令牌提交进仓库。"""
     parsed = urllib.parse.urlparse(source)
     if parsed.scheme in {"http", "https"}:
-        return urllib.parse.urlunparse((parsed.scheme, parsed.netloc, parsed.path, "", "", ""))
+        host = parsed.hostname or ""
+        netloc = f"{host}:{parsed.port}" if parsed.port else host
+        return urllib.parse.urlunparse((parsed.scheme, netloc, parsed.path, "", "", ""))
     return Path(source).name
 
 
@@ -1210,8 +1274,6 @@ def run(args: argparse.Namespace) -> Report:
     en_existing = load_js_words(repo / "english-data.js", "DefaultEnglishWords")
     ja_words = merge_entries(ja_existing, by_language["ja"], "ja", report)
     en_words = merge_entries(en_existing, by_language["en"], "en", report)
-    ja_content = render_js(ja_words, "ja")
-    en_content = render_js(en_words, "en")
     report.output_counts = {"ja": len(ja_words), "en": len(en_words)}
     if not args.dry_run:
         write_wordbank_assets(repo, ja_words, en_words)

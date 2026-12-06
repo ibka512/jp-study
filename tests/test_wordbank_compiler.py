@@ -134,6 +134,27 @@ class WordbankCompilerTests(unittest.TestCase):
         self.assertEqual(report_json["added"], 2)
         self.assertIn("zhongri-wordbank-", service_worker)
 
+    def test_decode_text_preserves_gb18030_and_shift_jis_without_utf16_mojibake(self):
+        gb_src = "单词,意思\n苹果,水果\n"
+        sjis_src = "単語,読み,意味\n学校,がっこう,学校\n"
+        utf16_src = "单词,意思\n测试,ok\n"
+        self.assertEqual(compiler.decode_text(gb_src.encode("gb18030")), gb_src)
+        self.assertEqual(compiler.decode_text(sjis_src.encode("shift_jis")), sjis_src)
+        self.assertEqual(compiler.decode_text(utf16_src.encode("utf-16")), utf16_src)
+
+    def test_safe_source_label_strips_basic_auth_credentials(self):
+        labeled = compiler.safe_source_label("https://user:secret_token@example.com:8443/path/words.csv?sig=abc")
+        self.assertEqual(labeled, "https://example.com:8443/path/words.csv")
+        self.assertNotIn("secret_token", labeled)
+
+    def test_rejects_loopback_and_private_urls(self):
+        with self.assertRaises(compiler.CompilerError):
+            compiler._validate_public_http_url("http://127.0.0.1/secret")
+        with self.assertRaises(compiler.CompilerError):
+            compiler._validate_public_http_url("http://169.254.169.254/latest/meta-data/")
+        with self.assertRaises(compiler.CompilerError):
+            compiler._validate_public_http_url("http://localhost:8080/test")
+
     @staticmethod
     def _create_anki(path: Path, word: str, meaning: str):
         connection = sqlite3.connect(path)

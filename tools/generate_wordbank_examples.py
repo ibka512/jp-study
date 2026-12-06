@@ -137,7 +137,7 @@ def split_mixed_furigana(reading: str, surface: str) -> str | None:
             else ""
         )
         if next_kana:
-            end = reading_match.find(kana_key(next_kana), cursor)
+            end = reading_match.find(kana_key(next_kana), cursor + 1)
             if end <= cursor:
                 return None
         else:

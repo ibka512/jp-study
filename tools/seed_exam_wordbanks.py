@@ -63,14 +63,19 @@ def parse_japanese_definition(values: Any) -> tuple[str, str, str]:
     raw_type, meaning = match.groups()
     pitch_match = re.match(rf"^[{PITCH_CHARS}]", source)
     pitch = pitch_match.group(0) if pitch_match else ""
-    type_name = (
-        raw_type.replace("名", "名词")
-        .replace("自动", "自动词")
-        .replace("他动", "他动词")
-        .replace("自他动", "自他动词")
-        .replace("副", "副词")
-        .replace("接续", "接续词")
-        .replace("连体", "连体词")
+    ja_pos_map = {
+        "自他动": "自他动词",
+        "自动": "自动词",
+        "他动": "他动词",
+        "名": "名词",
+        "副": "副词",
+        "接续": "接续词",
+        "连体": "连体词",
+    }
+    type_name = re.sub(
+        r"自他动|自动|他动|名|副|接续|连体",
+        lambda m: ja_pos_map[m.group(0)],
+        raw_type,
     )
     return type_name, meaning.strip(), pitch
 

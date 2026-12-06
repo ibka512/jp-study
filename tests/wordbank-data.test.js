@@ -46,6 +46,7 @@ for (const [language, words] of [['ja', japanese], ['en', english]]) {
 
         if (language === 'ja') {
             assert.ok(String(word.kana || '').trim(), `${word.word} 缺少假名`);
+            assert.doesNotMatch(String(word.type || ''), /动词词/, `${word.word} 词性包含重复“词”：${word.type}`);
         } else {
             const isPhrase = word.type === '短语' || String(word.word || '').includes(' ');
             if (!isPhrase) {

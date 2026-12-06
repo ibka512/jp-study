@@ -30,6 +30,25 @@ class ApplyRootReviewTests(unittest.TestCase):
                 {"decisions": [{"word": "rebuild", "decision": "accept", "roots": "re(再次)-built(建造)"}]},
             )
 
+    def test_legacy_format_does_not_wipe_unlisted_verified_words(self):
+        words = [
+            {"word": "rebuild", "roots": "re(再次)-build(建造)", "rootsStatus": "verified"},
+            {"word": "remote", "roots": "re(再次)-mote(移动)", "rootsStatus": "verified"},
+            {"word": "preview", "roots": "pre(预先)-view(看)", "rootsStatus": "verified"},
+        ]
+        kept, hidden = reviewer.apply_decisions(
+            words,
+            {"accepted": ["rebuild"], "rejected": {"remote": "牵强"}},
+        )
+        self.assertEqual((kept, hidden), (1, 1))
+        self.assertEqual(words[0]["rootsReview"], "human")
+        self.assertEqual(words[1]["roots"], "")
+        self.assertEqual(words[1]["rootsReview"], "human-rejected")
+        # 未出现在 accepted/rejected 中的其他已验证词条必须保留原状
+        self.assertEqual(words[2]["roots"], "pre(预先)-view(看)")
+        self.assertEqual(words[2]["rootsStatus"], "verified")
+        self.assertNotIn("rootsReview", words[2])
+
 
 if __name__ == "__main__":
     unittest.main()

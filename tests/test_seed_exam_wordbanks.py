@@ -25,6 +25,9 @@ class SeedExamWordbankTests(unittest.TestCase):
         self.assertEqual(type_name, "名词·ナ形")
         self.assertEqual(meaning, "意外；意想不到的")
         self.assertEqual(pitch, "⓪")
+        zita_type, zita_meaning, _ = parse_japanese_definition(["自他动1 吹"])
+        self.assertEqual(zita_type, "自他动词1")
+        self.assertEqual(zita_meaning, "吹")
 
     def test_extracts_english_part_of_speech(self):
         row = {"translation": "n. 计划\nvt. 计划\nvi. 打算", "definition": "", "pos": ""}

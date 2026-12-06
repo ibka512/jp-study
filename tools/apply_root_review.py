@@ -64,7 +64,7 @@ def apply_decisions(en_words, review):
         if spelling in accepted:
             word["rootsReview"] = "human"
             kept += 1
-        else:
+        elif spelling in rejected:
             word["roots"] = ""
             word["rootsStatus"] = "not-applicable"
             word["rootsReview"] = "human-rejected"
@@ -79,6 +79,8 @@ def main() -> int:
     args = parser.parse_args()
     repo = Path(args.repo).resolve()
     review_path = (repo / args.review).resolve()
+    if not review_path.is_relative_to(repo):
+        raise SystemExit(f"审核文件路径必须位于仓库目录内：{args.review}")
     review = json.loads(review_path.read_text(encoding="utf-8"))
     ja_words = load_js_words(repo / "data.js", "DefaultWords")
     en_words = load_js_words(repo / "english-data.js", "DefaultEnglishWords")

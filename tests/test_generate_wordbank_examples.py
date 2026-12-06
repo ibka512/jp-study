@@ -126,6 +126,20 @@ class GenerateWordbankExamplesTests(unittest.TestCase):
         self.assertFalse(reason)
         self.assertIn(r"$\overset{の}{乗}$り$\overset{か}{換}$える", formatted)
 
+        # 汉字读音首假名与送假名相同时（言い出す/歌う/疑う）不应误判失败
+        self.assertEqual(
+            generator.split_mixed_furigana("いいだす", "言い出す"),
+            r"$\overset{い}{言}$い$\overset{だ}{出}$す",
+        )
+        self.assertEqual(
+            generator.split_mixed_furigana("うたう", "歌う"),
+            r"$\overset{うた}{歌}$う",
+        )
+        self.assertEqual(
+            generator.split_mixed_furigana("うたがう", "疑う"),
+            r"$\overset{うたが}{疑}$う",
+        )
+
     def test_repairs_single_missing_furigana_bracket(self):
         candidate = self.candidate("ja", "学校", kana="がっこう")
         formatted, reason = generator.validate_result(candidate, {

@@ -1,0 +1,7 @@
+{
+  "name": "Python 词库编译编码与审核安全回归",
+  "why": "wordbank_compiler.decode_text 曾把 Shift-JIS 误解为 UTF-16/GB18030 乱码，seed_exam_wordbanks 曾产生 198 条自他动词词，apply_root_review 旧分支曾误清全库词根",
+  "cmd": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "expect_exit": 0,
+  "timeout": 60
+}

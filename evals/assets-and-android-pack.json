@@ -1,0 +1,7 @@
+{
+  "name": "资产同步与 Android 构建完整性",
+  "why": "scripts/build-capacitor-web.mjs 曾遗漏 visible-typing-core.js 导致 APK 内脚本 404，且 index.html/sw.js 需零漂移",
+  "cmd": "npm run check:assets && node --test tests/android-html.test.js tests/app-shell-safety.test.js tests/service-worker-precache.test.js",
+  "expect_exit": 0,
+  "timeout": 60
+}

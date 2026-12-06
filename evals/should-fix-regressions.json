@@ -1,0 +1,7 @@
+{
+  "name": "Should-fix 与 Nice-to-have 回归防护 (#13-#20)",
+  "why": "防护语种隔离/首屏失败重试(#13)、横向滚动全局监听防泄漏(#14)、热路径 O(N+M) 与虚拟列表复用(#15)、备份/易混词/保留文件夹名校验(#16)、离线资产与 SW 策略(#19)",
+  "cmd": "node --test --test-concurrency=1 tests/audit-should-fix.test.js tests/study-scope-picker.test.js tests/zsb-p1.test.js tests/native-reminders.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

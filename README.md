@@ -13,9 +13,9 @@
       <img src="https://img.shields.io/badge/在线体验-PWA_Web_App-1b3b5a?style=flat-square" alt="在线体验 PWA" />
     </a>
     <img src="https://img.shields.io/badge/版本-V9.1-a63e26?style=flat-square" alt="版本 V9.1" />
-    <img src="https://img.shields.io/badge/词库规模-9,828_词_(日_5,906_·_英_3,922)-1b4d3e?style=flat-square" alt="词库规模 9828 词" />
+    <img src="https://img.shields.io/badge/词库规模-12,030_词_(日_5,906_·_英_6,124)-1b4d3e?style=flat-square" alt="词库规模 12030 词" />
     <img src="https://img.shields.io/badge/Android-Capacitor_8-2e6699?style=flat-square" alt="Android Capacitor 8" />
-    <img src="https://img.shields.io/badge/自动化测试-48_Node_+_35_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
+    <img src="https://img.shields.io/badge/自动化测试-92_Node_+_44_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
   </p>
 
   <p>
@@ -36,8 +36,8 @@
 
 **钟日（`jp-study` / `com.ibka.zhongri`）** 是一款面向长期高频背词场景的离线优先双语词汇应用，同时支持浏览器 **PWA 离线安装** 与 **Capacitor 8 Android 原生封装**。
 
-- **极致轻快与离线可用**：不引入任何重型前端框架、打包器或云端 AI 依赖，9,828 个内置词条、离线中文字体子集、图标字体与 FSRS 复习算法全部本地预缓存，断网亦可完整学习与复习。
-- **双语完全隔离**：日语（JLPT N5–N1，5,906 词）与英语（CET-4 / CET-6，3,922 词）独立按需加载；学习进度、收藏、错题本、FSRS 记忆曲线与自定义词夹按语言严格隔离，互不串扰。
+- **极致轻快与离线可用**：不引入任何重型前端框架、打包器或云端 AI 依赖，12,030 个内置词条、离线中文字体子集、图标字体与 FSRS 复习算法全部本地预缓存，断网亦可完整学习与复习。
+- **双语完全隔离**：日语（JLPT N5–N1，5,906 词）与英语（CET-4 / CET-6 / 专升本，6,124 词）独立按需加载；学习进度、收藏、错题本、FSRS 记忆曲线与自定义词夹按语言严格隔离，互不串扰。
 - **精装辞书美学 × 真实物理手感**：结合和纸矿物色系、多词性斜切拼色卡片、240Hz 弹簧物理导航与全站滑块、以及面向 X 轴线性马达调校的场景化触感反馈，让日常背词兼具纸质词典的克制耐看与原生级交互质感。
 
 ---
@@ -94,7 +94,7 @@
     </td>
     <td align="center" width="50%">
       <img src="./docs/screenshots/desktop-dark-cmd.png" alt="桌面端深色模式与 Cmd+K 全局快捷命令面板" /><br />
-      <sub><strong>全局命令面板（⌘K / Ctrl+K）</strong> · 跨日英 9,828 词即时检索与模式直达</sub>
+      <sub><strong>全局命令面板（⌘K / Ctrl+K）</strong> · 跨日英 12,030 词即时检索与模式直达</sub>
     </td>
   </tr>
 </table>
@@ -116,7 +116,7 @@
 | **筛选检验** | 查漏补缺 | 支持「薄弱优先 / 新词优先 / 词库原序」与智能跳过已亮维度，错词自动归入智能错题本（连对 3 次自动归档） | `E` |
 | **FSRS 到期复习** | 长期防遗忘 | 依据遗忘曲线自动排期，四级评分（重来 / 困难 / 良好 / 简单）动态计算下次复习间隔 | 首页卡片直达 |
 
-**高频桌面快捷键**：全局支持 `⌘K / Ctrl+K` 唤起快捷搜索与命令面板（跨 9,828 日英词条与功能直达）；首页支持 `A–G` 直达学习模式与范围选择；学习工作区支持 `← / ↓ / → / Space / Esc` 零延迟全键盘流转（高频键盘操作遵循「零冗余动画」原则，不拖慢节拍）。
+**高频桌面快捷键**：全局支持 `⌘K / Ctrl+K` 唤起快捷搜索与命令面板（跨 12,030 日英词条与功能直达）；首页支持 `A–G` 直达学习模式与范围选择；学习工作区支持 `← / ↓ / → / Space / Esc` 零延迟全键盘流转（高频键盘操作遵循「零冗余动画」原则，不拖慢节拍）。
 
 ---
 
@@ -213,11 +213,11 @@ jp-study/
 ├── core-utils.js               # 公共工具与安全 HTML 转义
 ├── release-info.js             # 版本号与构建时间元数据
 ├── sw.js                       # PWA Service Worker（预缓存清单由脚本自动同步）
-├── wordbanks/                  # 按语言切分的正式词库分片（ja-001~007 / en-001~005）
-├── vendor/                     # 离线字体子集（明体 / Material Symbols）、ts-fsrs UMD 构建
+├── wordbanks/                  # 按语言切分的正式词库分片（ja-001~007 / en-001~008）
+├── vendor/                     # 离线字体子集（明体 / Material Symbols）、idb-keyval 与 ts-fsrs UMD 构建
 ├── scripts/                    # 资产同步、字体/图标子集、Chromium 冒烟测试、Android 打包脚本
 ├── tools/                      # Python 词库编译器、例句补全、词根生成与审校工具
-├── tests/                      # 48 项 Node.js 单元测试 + 35 项 Python 单元测试
+├── tests/                      # 92 项 Node.js 单元测试 + 44 项 Python 单元测试
 └── docs/                       # 工程文档与实机界面截图（screenshots/）
 ```
 
@@ -247,10 +247,10 @@ python3 -m http.server 8080
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `npm test` | 运行全部 **48 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷等） |
-| `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **35 项** Python 词库编译与数据工具单元测试 |
-| `npm run test:smoke` | 启动本地服务并运行真机 Chromium 端到端冒烟测试（首页、9,828 词审计、语速、结算小票、桌面端布局） |
-| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 26 项） |
+| `npm test` | 运行全部 **92 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归等） |
+| `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **44 项** Python 词库编译与数据工具单元测试 |
+| `npm run test:smoke` | 启动本地服务并运行真机 Chromium 端到端冒烟测试（首页、12,030 词审计、语速、结算小票、桌面端布局） |
+| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 29 项） |
 | `npm run check:assets` | 校验 `sw.js` 资产清单与 `index.html` 零漂移（CI 必检） |
 | `npm run fonts:zh:build` | 扫描源码汉字并通过 `pyftsubset` 重建离线明体子集 `vendor/zh-ming-subset.woff2` |
 | `npm run icons:build` | 按源码引用的 Material Symbols 图标重建精简图标字体 `vendor/material-symbols-rounded.woff2` |
@@ -263,7 +263,7 @@ python3 -m http.server 8080
 
 1. **缓存版本同步**：修改 `index.html` 中任何本地 CSS / JS 查询版本号后，务必递增 `sw.js` 中的 `CACHE_NAME` 并运行 `npm run sync:assets && npm run check:assets`。
 2. **离线字体同步**：在界面中新增此前未出现过的汉字时，运行 `npm run fonts:zh:build` 并更新 `vendor/zh-ming.css` 版本号；新增 Material Symbols 图标时运行 `npm run icons:build`。
-3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（48/48）、Python 单测（35/35）与 `npm run test:smoke` 全绿。
+3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（92/92）、Python 单测（44/44）与 `npm run test:smoke` 全绿。
 
 ---
 

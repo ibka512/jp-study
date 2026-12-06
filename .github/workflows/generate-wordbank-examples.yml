@@ -31,6 +31,8 @@ on:
           - "20"
           - "30"
   push:
+    branches:
+      - main
     paths:
       - ".github/example-generation-request.json"
 

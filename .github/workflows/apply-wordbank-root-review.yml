@@ -2,6 +2,8 @@ name: 发布人工审核后的英语词根
 
 on:
   push:
+    branches:
+      - main
     paths:
       - ".github/root-review-request.json"
 

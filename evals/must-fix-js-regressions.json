@@ -1,0 +1,7 @@
+{
+  "name": "Must-fix 核心回归与例句撤销保护",
+  "why": "曾出现 IDB 不可用启动覆盖主存储、restoreTrashItem 重建 DB 导致 example-delete-undo 失败、以及 #3-#11 回归",
+  "cmd": "node --test --test-concurrency=1 tests/app-persistence.test.js tests/example-delete-undo.test.js tests/audit-must-fix.test.js tests/wordbank-data.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

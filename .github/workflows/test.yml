@@ -37,30 +37,15 @@ jobs:
 
       - name: 运行 Python 测试
         run: |
-          python -m unittest -v \
-            tests.test_wordbank_compiler \
-            tests.test_seed_exam_wordbanks \
-            tests.test_generate_wordbank_examples \
-            tests.test_generate_wordbank_roots \
-            tests.test_apply_root_review
-          python -m unittest -v tests.test_normalize_japanese_pos
+          python -m unittest discover -s tests -p "test_*.py" -v
           python tools/normalize_japanese_pos.py
 
-      - name: 检查 JavaScript 语法
+      - name: 检查 JavaScript 语法与资产同步
         run: |
-          node --check data.js
-          node --check english-data.js
-          node --check wordbank-loader.js
-          node --check release-info.js
-          node --check core-utils.js
-          node --check haptics.js
-          node --check rote-learning-core.js
+          for file in *.js wordbanks/*.js; do node --check "$file"; done
           node --check vendor/ts-fsrs.umd.js
-          node --check fsrs-scheduler.js
-          node --check app.js
-          node --check root-review.js
-          node --check sw.js
-          for file in wordbanks/*.js; do node --check "$file"; done
+          node --check vendor/idb-keyval.umd.js
+          npm run check:assets
 
       - name: 运行前端与词库测试
         run: npm test

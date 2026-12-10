@@ -92,6 +92,61 @@ const isValidFolderName = value => {
     );
 };
 
+const sanitizeFolderName = (value, fallback = '默认词库') => {
+    return isValidFolderName(value) ? normalizeFolderName(value) : fallback;
+};
+
+const VALID_RECYCLE_KINDS = new Set(['word', 'example']);
+
+const sanitizeRecycleBinList = rawList => {
+    if (!Array.isArray(rawList)) {
+        return { items: [], dropped: rawList == null ? 0 : 1 };
+    }
+    const items = [];
+    let dropped = 0;
+    for (const item of rawList) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            dropped++;
+            continue;
+        }
+        const kind = Object.hasOwn(item, 'kind') ? item.kind : '';
+        if (typeof kind !== 'string' || !VALID_RECYCLE_KINDS.has(kind)) {
+            dropped++;
+            continue;
+        }
+        if (!item.payload || typeof item.payload !== 'object' || Array.isArray(item.payload)) {
+            dropped++;
+            continue;
+        }
+        if (item.folder !== undefined && item.folder !== null && String(item.folder).trim() !== '' && !isValidFolderName(item.folder)) {
+            dropped++;
+            continue;
+        }
+        if (kind === 'word') {
+            const word = item.payload.word;
+            if (!word || typeof word !== 'object' || Array.isArray(word) || typeof word.word !== 'string') {
+                dropped++;
+                continue;
+            }
+            if (word.folder !== undefined && word.folder !== null && String(word.folder).trim() !== '' && !isValidFolderName(word.folder)) {
+                dropped++;
+                continue;
+            }
+        } else if (kind === 'example') {
+            if (typeof item.payload.example !== 'string') {
+                dropped++;
+                continue;
+            }
+            if (item.payload.folder !== undefined && item.payload.folder !== null && String(item.payload.folder).trim() !== '' && !isValidFolderName(item.payload.folder)) {
+                dropped++;
+                continue;
+            }
+        }
+        items.push(item);
+    }
+    return { items, dropped };
+};
+
 const createRandomWordId = () => {
     if (
         typeof crypto !== 'undefined' &&
@@ -2033,6 +2088,7 @@ const Nav = {
         if (targetId === 'tab-home') {
             View.renderDashboard();
         } else if (targetId === 'tab-wordbank') {
+            View.invalidateWordbankLayout?.();
             if(Model.state.renderedStartIndex === -1) {
                 View.resetWordbankRenderer();
             } else {
@@ -2786,21 +2842,24 @@ const EditorialWorkspace = {
         const exact = [];
         const prefix = [];
         const partial = [];
+        let curLangExactCount = 0;
         for (let idx = 0; idx < Model.db.length; idx++) {
             const w = Model.db[idx];
             if (!w || w.isDeleted) continue;
             const wLang = w.lang || 'ja';
+            const priority = wLang === curLang ? 0 : 1;
             const word = String(w.word || '').toLowerCase();
             const kana = String(w.kana || w.phonetic || '').toLowerCase();
             const mean = String(w.meaning || '').toLowerCase();
             if (word === q || kana === q) {
-                exact.push({ w, idx, priority: wLang === curLang ? 0 : 1 });
+                exact.push({ w, idx, priority });
+                if (priority === 0) curLangExactCount++;
+                if (curLangExactCount >= 8) break;
             } else if (word.startsWith(q) || kana.startsWith(q)) {
-                prefix.push({ w, idx, priority: wLang === curLang ? 0 : 1 });
+                prefix.push({ w, idx, priority });
             } else if (word.includes(q) || kana.includes(q) || mean.includes(q)) {
-                partial.push({ w, idx, priority: wLang === curLang ? 0 : 1 });
+                partial.push({ w, idx, priority });
             }
-            if (exact.length + prefix.length >= 16) break;
         }
         const merged = [
             ...exact.sort((a, b) => a.priority - b.priority),
@@ -2812,6 +2871,7 @@ const EditorialWorkspace = {
             const visuals = View.getCardVisuals(w.type, w.lang || 'ja');
             const reading = (w.lang === 'en' ? w.phonetic : w.kana) || '';
             const meaning = String(w.meaning || '').replace(/\s+/g, ' ').trim();
+            const wordId = Model.getWordId(w);
             return {
                 id: `word-${idx}`,
                 group: '词条直达',
@@ -2819,14 +2879,21 @@ const EditorialWorkspace = {
                 title: `${w.word}${reading ? `  ${reading}` : ''}`,
                 sub: `${w.type ? `[${w.type}] ` : ''}${meaning}`,
                 kbd: (w.lang || 'ja') === 'en' ? 'EN' : '日',
-                run: () => {
+                run: async () => {
                     const targetLang = w.lang || 'ja';
                     if (targetLang !== Model.state.currentLangMode) {
                         const trigger = document.querySelector(`.lang-pill-btn[data-lang="${targetLang}"]`);
-                        trigger?.click();
+                        if (typeof Controller.switchLanguage === 'function') {
+                            await Controller.switchLanguage(targetLang, trigger);
+                        } else {
+                            trigger?.click();
+                        }
                     }
                     document.querySelector('.nav-item[data-target="tab-wordbank"]')?.click();
-                    setTimeout(() => Controller.openDetailModal(idx), 60);
+                    const resolvedIdx = Model.db.findIndex(entry => Model.getWordId(entry) === wordId);
+                    if (resolvedIdx >= 0) {
+                        Controller.openDetailModal(resolvedIdx);
+                    }
                 }
             };
         });
@@ -2868,7 +2935,7 @@ const EditorialWorkspace = {
             }
             const iconHTML = item.posStrip
                 ? `<span class="cmd-palette-item-icon"><span class="cmd-palette-pos-dot" style="background: ${item.posStrip};"></span></span>`
-                : `<span class="cmd-palette-item-icon"><span class="material-symbols-rounded" aria-hidden="true">${item.icon}</span></span>`;
+                : `<span class="cmd-palette-item-icon"><span class="material-symbols-rounded" aria-hidden="true">${escapeHTML(item.icon)}</span></span>`;
             const kbdHTML = item.kbd ? `<kbd class="cmd-palette-item-kbd">${escapeHTML(item.kbd)}</kbd>` : '';
             html += `
                 <button type="button" class="cmd-palette-item${idx === 0 ? ' is-active' : ''}" role="option" aria-selected="${idx === 0}" data-cmd-idx="${idx}">
@@ -3715,7 +3782,7 @@ const BottomSheet = {
         };
 
         document.getElementById('bs-title').innerText =
-            titleMap[selectEl.id] || '请选择';
+            (Object.hasOwn(titleMap, selectEl.id) ? titleMap[selectEl.id] : '') || '请选择';
 
         const visibleOptions =
             Array.from(selectEl.options).filter(option => {
@@ -3839,16 +3906,17 @@ const BottomSheet = {
                 option.selected ? 'true' : 'false'
             );
 
-            const icon =
-                meta.icon ||
-                (isDisplayModePicker
-                    ? displayIconMap[option.value]
-                    : genericIconMap[option.value]) ||
-                'tune';
+            const iconMap = isDisplayModePicker
+                ? displayIconMap
+                : genericIconMap;
+            const mappedIcon = Object.hasOwn(iconMap, option.value)
+                ? iconMap[option.value]
+                : '';
+            const icon = meta.icon || mappedIcon || 'tune';
 
             button.innerHTML = `
                 <span class="bs-option-icon material-symbols-rounded">
-                    ${icon}
+                    ${escapeHTML(icon)}
                 </span>
 
                 <span class="bs-option-label">
@@ -4022,7 +4090,9 @@ const BottomSheet = {
                     ['folders', '我的词库']
                 ],
                 option => {
-                    const fixed = metaMap[option.value];
+                    const fixed = Object.hasOwn(metaMap, option.value)
+                        ? metaMap[option.value]
+                        : null;
 
                     if (fixed) {
                         return {
@@ -4447,20 +4517,43 @@ const Model = {
 
   async ensureBuiltInLanguage(language, { rebuild = true } = {}) {
       const normalizedLanguage = language === 'en' ? 'en' : 'ja';
+      const loader = globalThis.ZhongriWordbankLoader || WORD_BANK_LOADER;
 
-      if (!WORD_BANK_LOADER) {
+      if (!loader) {
           throw new Error('词库加载器初始化失败');
       }
 
-      await WORD_BANK_LOADER.loadLanguage(normalizedLanguage);
-
-      if (!this.builtInLoadOrder.includes(normalizedLanguage)) {
-          this.builtInLoadOrder.push(normalizedLanguage);
+      if (!this._ensureLangInflight) {
+          this._ensureLangInflight = new Map();
       }
 
-      this.refreshBuiltInWords();
-      if (rebuild) {
-          this.rebuildCombinedDB();
+      const inflight = this._ensureLangInflight.get(normalizedLanguage);
+      if (inflight) {
+          return inflight;
+      }
+
+      const prevQueue = this._ensureLangQueue || Promise.resolve();
+      const task = prevQueue.catch(() => {}).then(async () => {
+          await loader.loadLanguage(normalizedLanguage);
+
+          if (!this.builtInLoadOrder.includes(normalizedLanguage)) {
+              this.builtInLoadOrder.push(normalizedLanguage);
+          }
+
+          this.refreshBuiltInWords();
+          if (rebuild) {
+              this.rebuildCombinedDB();
+          }
+      });
+
+      this._ensureLangQueue = task;
+      this._ensureLangInflight.set(normalizedLanguage, task);
+      try {
+          return await task;
+      } finally {
+          if (this._ensureLangInflight.get(normalizedLanguage) === task) {
+              this._ensureLangInflight.delete(normalizedLanguage);
+          }
       }
   },
 
@@ -4557,6 +4650,10 @@ const Model = {
               builtIn: true
           });
 
+          if (combined.folder && !isValidFolderName(combined.folder)) {
+              combined.folder = '默认词库';
+          }
+
           ensureStableWordId(combined, {
               builtInHint: true
           });
@@ -4575,6 +4672,10 @@ const Model = {
               ...cloneDataValue(rawWord),
               builtIn: false
           });
+
+          if (word.folder && !isValidFolderName(word.folder)) {
+              word.folder = '默认词库';
+          }
 
           ensureStableWordId(word, {
               builtInHint: false
@@ -4598,14 +4699,17 @@ const Model = {
       // 确保按需载入另一语种词库后，其内置文件夹立即注册到 folders / folderLangs
       if (Array.isArray(this.folders) && this.folderLangs && typeof this.folderLangs === 'object') {
           this.db.forEach(word => {
-              const folder = normalizeEntryText(
+              let folder = normalizeEntryText(
                   word.folder || (word.lang === 'en' ? '四级词汇' : '默认词库')
               );
-              if (!folder) return;
+              if (!isValidFolderName(folder)) {
+                  folder = '默认词库';
+                  word.folder = folder;
+              }
               if (!this.folders.includes(folder)) {
                   this.folders.push(folder);
               }
-              if (!this.folderLangs[folder]) {
+              if (!Object.hasOwn(this.folderLangs, folder)) {
                   this.folderLangs[folder] = word.lang === 'en' ? 'en' : 'ja';
               }
           });
@@ -5044,6 +5148,36 @@ const Model = {
       let starsChanged = false;
       let clearsChanged = false;
 
+      if (Array.isArray(this.folders)) {
+          const cleanFolders = [];
+          this.folders.forEach(folder => {
+              if (isValidFolderName(folder)) {
+                  const clean = normalizeFolderName(folder);
+                  if (!cleanFolders.includes(clean)) {
+                      cleanFolders.push(clean);
+                  }
+              } else {
+                  foldersChanged = true;
+              }
+          });
+          if (cleanFolders.length !== this.folders.length || foldersChanged) {
+              this.folders = cleanFolders;
+              foldersChanged = true;
+          }
+      }
+      if (this.folderLangs && typeof this.folderLangs === 'object') {
+          const cleanFolderLangs = {};
+          Object.keys(this.folderLangs).forEach(key => {
+              if (isValidFolderName(key)) {
+                  cleanFolderLangs[normalizeFolderName(key)] =
+                      this.folderLangs[key] === 'en' ? 'en' : 'ja';
+              } else {
+                  foldersChanged = true;
+              }
+          });
+          this.folderLangs = cleanFolderLangs;
+      }
+
       for (const word of this.db) {
           if (!word.lang) {
               word.lang = 'ja';
@@ -5121,11 +5255,17 @@ const Model = {
               dbChanged = true;
           }
 
-          const folder = word.folder || (
+          let folder = word.folder || (
               word.lang === 'en'
                   ? '四级词汇'
                   : '默认词库'
           );
+
+          if (!isValidFolderName(folder)) {
+              folder = '默认词库';
+              word.folder = folder;
+              dbChanged = true;
+          }
 
           if (!word.folder) {
               word.folder = folder;
@@ -5139,7 +5279,7 @@ const Model = {
 
           const folderLang = word.lang === 'en' ? 'en' : 'ja';
 
-          if (this.folderLangs[folder] !== folderLang) {
+          if (!Object.hasOwn(this.folderLangs, folder) || this.folderLangs[folder] !== folderLang) {
               this.folderLangs[folder] = folderLang;
               foldersChanged = true;
           }
@@ -5998,17 +6138,31 @@ const Model = {
       return Number.isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
   },
 
+  formatLocalDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  },
+
+  getStudiedDateSet() {
+      const dates = new Set();
+      (this.records || []).forEach(r => {
+          if (!r || (r.type !== 'daily_punch' && r.type !== 'pendulum') || !r.date) return;
+          const parsed = this.parseLocalDate(r.date);
+          if (parsed) dates.add(this.formatLocalDateKey(parsed));
+      });
+      (this.fsrsReviewLogs || []).forEach(log => {
+          if (!log?.review) return;
+          const parsed = this.parseLocalDate(log.review);
+          if (parsed) dates.add(this.formatLocalDateKey(parsed));
+      });
+      return dates;
+  },
+
   calculateStats() {
-      const dateMap = new Map();
-      this.records
-          .filter(r => r && r.type === 'daily_punch' && r.date)
-          .forEach(r => {
-              const d = this.parseLocalDate(r.date);
-              if (!d) return;
-              const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-              if (!dateMap.has(key)) dateMap.set(key, d);
-          });
-      const uniqueDates = [...dateMap.values()].sort((a, b) => b.getTime() - a.getTime());
+      const studiedKeys = this.getStudiedDateSet();
+      const uniqueDates = [...studiedKeys]
+          .map(key => this.parseLocalDate(key))
+          .filter(Boolean)
+          .sort((a, b) => b.getTime() - a.getTime());
       const totalDays = uniqueDates.length;
       let streak = 0;
       const now = new Date();
@@ -6642,7 +6796,10 @@ const VisibleTypingUI = {
                     usedHint: false,
                     conservative: true
                 });
-                Model.state.lastTypingSuggestedRating = suggested;
+                Model.state.lastTypingSuggestedRating = {
+                    wordId: Model.getWordId(this.word),
+                    rating: suggested
+                };
                 try {
                     Model.recordFsrsReview({
                         word: this.word,
@@ -8041,19 +8198,8 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
     const summaryEl = this.getEl('checkin-ledger-summary');
     if (!grid) return;
 
-    const toKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const stampedDates = new Set();
-
-    (Model.records || []).forEach(r => {
-        if (!r || (r.type !== 'daily_punch' && r.type !== 'pendulum') || !r.date) return;
-        const parsed = Model.parseLocalDate(r.date);
-        if (parsed) stampedDates.add(toKey(parsed));
-    });
-    (Model.fsrsReviewLogs || []).forEach(log => {
-        if (!log?.review) return;
-        const parsed = Model.parseLocalDate(log.review);
-        if (parsed) stampedDates.add(toKey(parsed));
-    });
+    const toKey = d => Model.formatLocalDateKey(d);
+    const stampedDates = Model.getStudiedDateSet();
 
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -9531,7 +9677,12 @@ void card.offsetWidth;
       });
   },
 
-  resetWordbankRenderer() { 
+  invalidateWordbankLayout() {
+      this._wordbankLayoutDirty = true;
+  },
+
+  resetWordbankRenderer() {
+      this.invalidateWordbankLayout();
       let searchInputEl = this.getEl('wb-search-input');
       let searchQuery = searchInputEl ? searchInputEl.value.trim().toLowerCase() : '';
       let currentFilter = this.getEl('wb-folder-filter').value;
@@ -9571,22 +9722,50 @@ void card.offsetWidth;
     const requestedColsAttr = String(requestedCols);
     if (grid.getAttribute('data-cols') !== requestedColsAttr) {
         grid.setAttribute('data-cols', requestedColsAttr);
+        this._wordbankLayoutDirty = true;
     }
 
-    const gridStyle = window.getComputedStyle(grid);
-    const computedColumns = gridStyle.gridTemplateColumns;
+    const needsLayoutRead =
+        !this.wordbankLayout ||
+        this._wordbankLayoutDirty ||
+        this.wordbankLayout.requestedCols !== requestedCols ||
+        !(this.wordbankLayout.width > 0);
 
-    const actualCols =
-        computedColumns &&
-        computedColumns !== 'none'
-            ? computedColumns
-                .split(/\s+/)
-                .filter(Boolean)
-                .length
-            : 0;
+    let cols;
+    let rowHeight;
+    let gridTop;
 
-    const cols =
-        actualCols || requestedCols;
+    if (needsLayoutRead) {
+        const gridStyle = window.getComputedStyle(grid);
+        const computedColumns = gridStyle.gridTemplateColumns;
+        const actualCols =
+            computedColumns &&
+            computedColumns !== 'none'
+                ? computedColumns
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .length
+                : 0;
+        cols = actualCols || requestedCols;
+        // Use the rendered track size: responsive CSS changes both rows and gaps.
+        rowHeight =
+            (Number.parseFloat(gridStyle.gridAutoRows) || 196) +
+            (Number.parseFloat(gridStyle.rowGap) || 0);
+        const rect = container.getBoundingClientRect();
+        gridTop = window.scrollY + rect.top;
+        this.wordbankLayout = {
+            cols,
+            rowHeight,
+            gridTop,
+            width: rect.width,
+            requestedCols
+        };
+        this._wordbankLayoutDirty = false;
+    } else {
+        cols = this.wordbankLayout.cols;
+        rowHeight = this.wordbankLayout.rowHeight;
+        gridTop = this.wordbankLayout.gridTop;
+    }
 
     const columnsStatus = this.getEl('wb-actual-columns');
     if (columnsStatus) {
@@ -9614,15 +9793,7 @@ void card.offsetWidth;
         return true;
     }
 
-    // Use the rendered track size: responsive CSS changes both rows and gaps.
-    const rowHeight =
-        (Number.parseFloat(gridStyle.gridAutoRows) || 196) +
-        (Number.parseFloat(gridStyle.rowGap) || 0);
-
     const totalRows = Math.ceil(filteredData.length / cols);
-    const rect = container.getBoundingClientRect();
-    const gridTop = window.scrollY + rect.top;
-    this.wordbankLayout = { cols, rowHeight, gridTop, width: rect.width };
     let relativeScrollY = Math.max(0, window.scrollY - gridTop + 20);
 
     const viewportHeight = window.innerHeight;
@@ -9727,6 +9898,26 @@ void card.offsetWidth;
       const desktopWatermarkHTML = visuals.wm
           ? `<span class="wb-c-editorial-wm" aria-hidden="true">${visuals.wm}</span>`
           : '';
+      const isDesktopWide = typeof window !== 'undefined' && window.innerWidth >= 900;
+      const wordLength = Array.from(String(w.word || '')).length;
+      const readingText = isEnglishWord ? w.phonetic : w.kana;
+      const readingLength = Array.from(String(readingText || '')).length;
+      const englishWordThresholds = isDesktopWide
+          ? { long: 11, veryLong: 15 }
+          : cols >= 4
+              ? { long: 5, veryLong: 8 }
+              : cols === 3
+                  ? { long: 6, veryLong: 9 }
+                  : { long: 10, veryLong: 15 };
+      const isWordLong = wordLength > (isEnglishWord ? englishWordThresholds.long : (isDesktopWide ? 6 : 4));
+      const isWordVeryLong = wordLength > (isEnglishWord ? englishWordThresholds.veryLong : (isDesktopWide ? 9 : 6));
+      const isReadingLong = readingLength > (isEnglishWord ? 14 : 8);
+      const metaHTML = getWordMetadataHTML(w, {
+          compact: true,
+          showUnassigned: false,
+          specialTagLimit: cols === 2 ? 1 : 0
+      });
+
       contentHTML = `
         ${hankoHTML}
         ${posBadgeHTML}
@@ -9736,11 +9927,13 @@ void card.offsetWidth;
         ${!Model.state.batchMode ? `<button type="button" class="wb-c-speaker btn-wb-speak" aria-label="朗读单词"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button>` : ''}
         <div class="wb-c-word ${blurW}" lang="${isEnglishWord ? 'en' : 'ja'}"><span class="wb-blur-trigger">${safeWord}</span></div>
         ${isEnglishWord ? `<div class="wb-c-kana ${blurK}" lang="en"><span class="wb-blur-trigger">${escapeHTML(w.phonetic || '')}</span></div>` : `<div class="wb-c-kana ${blurK}" lang="ja"><span class="wb-blur-trigger">${safeKana}</span>${pitchHTML}</div>`}
-        <div class="wb-c-mean ${blurM}"><span class="wb-blur-trigger">${safeMean}</span></div>`;
+        <div class="wb-c-mean ${blurM}"><span class="wb-blur-trigger">${safeMean}</span></div>
+        <div class="wb-meta-row"${metaHTML ? '' : ' hidden'}>${metaHTML}</div>`;
 
       renderFingerprint = [
           idx,
           cols,
+          isDesktopWide ? 1 : 0,
           blurMode,
           Model.state.batchMode,
           isChecked,
@@ -9773,14 +9966,20 @@ void card.offsetWidth;
               card.dataset.idx = idx;
               card.dataset.fingerprint = renderFingerprint;
               card.innerHTML = contentHTML;
+              card.classList.toggle('is-english-word', isEnglishWord);
+              card.classList.toggle('is-word-long', isWordLong);
+              card.classList.toggle('is-word-very-long', isWordVeryLong);
+              card.classList.toggle('is-reading-long', isReadingLong);
           }
       } else {
           card = document.createElement('div');
           card.className =
               'wb-card' +
-              (isChecked
-                  ? ' is-selected'
-                  : '');
+              (isChecked ? ' is-selected' : '') +
+              (isEnglishWord ? ' is-english-word' : '') +
+              (isWordLong ? ' is-word-long' : '') +
+              (isWordVeryLong ? ' is-word-very-long' : '') +
+              (isReadingLong ? ' is-reading-long' : '');
           this.applyCardVisuals(card, visuals);
           card.dataset.idx = idx;
           card.dataset.fingerprint = renderFingerprint;
@@ -10043,7 +10242,20 @@ let savedMode = localStorage.getItem('displayMode') || 'all'; View.getEl('next-d
   const promptForUpdate = () => {
       if (updatePromptShown) return;
       updatePromptShown = true;
-      showConfirm('版本更新', '应用已有新版本，是否立即刷新以体验最新功能？', () => {
+      showConfirm('版本更新', '应用已有新版本，是否立即刷新以体验最新功能？', async () => {
+          const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+          const reg = window.__zhongriSwRegistration || await sw?.getRegistration?.().catch(() => null);
+          if (reg?.waiting && typeof reg.waiting.postMessage === 'function') {
+              let reloaded = false;
+              const reloadOnce = () => {
+                  if (reloaded) return;
+                  reloaded = true;
+                  window.location.reload();
+              };
+              sw?.addEventListener?.('controllerchange', reloadOnce, { once: true });
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              return;
+          }
           window.location.reload();
       });
   };
@@ -10162,6 +10374,7 @@ setupVirtualScroll() {
                 Model.state.renderedEndIndex =
                     -1;
 
+                View.invalidateWordbankLayout?.();
                 View.renderVirtualGrid();
 
                 window.requestAnimationFrame(() => {
@@ -10244,10 +10457,18 @@ setupVirtualScroll() {
     });
 
     // 📚 词书切换核心事件（支持设置页书架与顶栏快速切换）
-    const handleLanguageSwitch = async (targetLang, activeTrigger) => {
-        if (targetLang === Model.state.currentLangMode || this._bookSwitching) {
-            Hardware.vibrate(10);
+    this.switchLanguage = async (targetLang, activeTrigger = null) => {
+        if (targetLang === Model.state.currentLangMode) {
+            if (this._bookSwitchPromise) {
+                await this._bookSwitchPromise;
+            } else {
+                Hardware.vibrate(10);
+            }
             return;
+        }
+        if (this._bookSwitchPromise) {
+            await this._bookSwitchPromise;
+            if (targetLang === Model.state.currentLangMode) return;
         }
 
         const shelf = document.querySelector('.book-shelf');
@@ -10265,65 +10486,71 @@ setupVirtualScroll() {
         }
         cards.forEach(item => { item.disabled = true; });
 
-        try {
-            const studyArea = View.getEl('study-area');
-            if (studyArea && !studyArea.classList.contains('hidden')) {
-                View.getEl('btn-exit-study')?.click();
-            }
-            if (typeof VisibleTypingUI?.detach === 'function') {
-                VisibleTypingUI.detach();
-            }
-            if (document.getElementById('detail-overlay')?.classList.contains('active')) {
-                window.toggleModal('detail-overlay', false);
-            }
-            if (Model.state.batchMode) {
-                this.toggleBatchMode(false);
-            } else {
-                Model.state.selectedSet.clear();
-            }
+        const runSwitch = async () => {
+            try {
+                const studyArea = View.getEl('study-area');
+                if (studyArea && !studyArea.classList.contains('hidden')) {
+                    View.getEl('btn-exit-study')?.click();
+                }
+                if (typeof VisibleTypingUI?.detach === 'function') {
+                    VisibleTypingUI.detach();
+                }
+                if (document.getElementById('detail-overlay')?.classList.contains('active')) {
+                    window.toggleModal('detail-overlay', false);
+                }
+                if (Model.state.batchMode) {
+                    this.toggleBatchMode(false);
+                } else {
+                    Model.state.selectedSet.clear();
+                }
 
-            await Model.ensureBuiltInLanguage(targetLang);
-            Model.state.currentLangMode = targetLang;
-            localStorage.setItem('langMode', targetLang);
-            document.body.setAttribute('data-lang', targetLang);
-            View.syncThemeUI();
+                await Model.ensureBuiltInLanguage(targetLang);
+                Model.state.currentLangMode = targetLang;
+                localStorage.setItem('langMode', targetLang);
+                document.body.setAttribute('data-lang', targetLang);
+                View.syncThemeUI();
 
-            // 切换后强制清空跨语言选择，防止数据串线
-            const selFilter = View.getEl('wb-folder-filter');
-            if (selFilter) selFilter.value = 'all';
-            localStorage.setItem('lastSelectedFolder', 'all');
-            localStorage.removeItem('lastCustomGroupVal');
-            localStorage.removeItem('lastCustomGroupTxt');
-            Model.state.currentGroupKey = '';
-            Model.state.currentGroupLabel = '';
+                // 切换后强制清空跨语言选择，防止数据串线
+                const selFilter = View.getEl('wb-folder-filter');
+                if (selFilter) selFilter.value = 'all';
+                localStorage.setItem('lastSelectedFolder', 'all');
+                localStorage.removeItem('lastCustomGroupVal');
+                localStorage.removeItem('lastCustomGroupTxt');
+                Model.state.currentGroupKey = '';
+                Model.state.currentGroupLabel = '';
 
-            View.updateWordbankUI();
-            View.resetWordbankRenderer();
-            View.renderDashboard();
-            window.dispatchEvent(
-                new CustomEvent('zhongri-study-data-changed')
-            );
-            Hardware.playSound('success');
-            Hardware.vibrate(35);
-            showToast(`已切换至${targetLang === 'en' ? '英语' : '日语'}词书`);
-        } catch (error) {
-            console.error('[Wordbank] 词库切换加载失败', error);
-            Hardware.playSound('error');
-            Hardware.vibrate(45);
-            showToast('词书载入失败，请检查网络后重试');
-        } finally {
-            this._bookSwitching = false;
-            activeTrigger?.removeAttribute('aria-busy');
-            bookCard?.classList.remove('is-loading');
-            shelf?.classList.remove('is-switching');
-            cards.forEach(item => { item.disabled = false; });
-            View.renderBookSelector();
-        }
+                View.updateWordbankUI();
+                View.resetWordbankRenderer();
+                View.renderDashboard();
+                window.dispatchEvent(
+                    new CustomEvent('zhongri-study-data-changed')
+                );
+                Hardware.playSound('success');
+                Hardware.vibrate(35);
+                showToast(`已切换至${targetLang === 'en' ? '英语' : '日语'}词书`);
+            } catch (error) {
+                console.error('[Wordbank] 词库切换加载失败', error);
+                Hardware.playSound('error');
+                Hardware.vibrate(45);
+                showToast('词书载入失败，请检查网络后重试');
+            } finally {
+                this._bookSwitching = false;
+                this._bookSwitchPromise = null;
+                activeTrigger?.removeAttribute('aria-busy');
+                bookCard?.classList.remove('is-loading');
+                shelf?.classList.remove('is-switching');
+                cards.forEach(item => { item.disabled = false; });
+                View.renderBookSelector();
+            }
+        };
+
+        this._bookSwitchPromise = runSwitch();
+        return this._bookSwitchPromise;
     };
 
     document.querySelectorAll('.book-card[data-lang], .lang-pill-btn[data-lang]').forEach(trigger => {
         trigger.addEventListener('click', () => {
-            handleLanguageSwitch(trigger.getAttribute('data-lang'), trigger);
+            this.switchLanguage(trigger.getAttribute('data-lang'), trigger);
         });
     });
 
@@ -10506,7 +10733,8 @@ setupVirtualScroll() {
                 btn.className = `popover-menu-item${selectEl.value === opt.value ? ' selected' : ''}`;
                 btn.setAttribute('role', 'menuitemradio');
                 btn.setAttribute('aria-checked', String(selectEl.value === opt.value));
-                btn.innerHTML = `<span>${escapeHTML(labelMap[opt.value] || opt.text)}</span><span class="material-symbols-rounded popover-check" aria-hidden="true">check</span>`;
+                const itemLabel = Object.hasOwn(labelMap, opt.value) ? labelMap[opt.value] : opt.text;
+                btn.innerHTML = `<span>${escapeHTML(itemLabel)}</span><span class="material-symbols-rounded popover-check" aria-hidden="true">check</span>`;
                 btn.addEventListener('click', () => {
                     Hardware.playSound('click');
                     Hardware.vibrate(10);
@@ -11353,11 +11581,14 @@ if (testVibrateBtn) {
     View.getEl('btn-cancel-move').addEventListener('click', () => { Hardware.vibrate(10); window.toggleModal('move-overlay', false); });
     View.getEl('btn-import').addEventListener('click', () => this.importWords());
     View.getEl('import-folder-select')?.addEventListener('change', () => this.updateImportTargetSummary());
+    let importLangSwitchSeq = 0;
     View.getEl('import-lang-select').addEventListener('change', async (e) => {
+        const seq = ++importLangSwitchSeq;
         const targetLang = e.target?.value === 'en' ? 'en' : 'ja';
         try {
             await Model.ensureBuiltInLanguage(targetLang);
         } catch (_err) {}
+        if (seq !== importLangSwitchSeq) return;
         this.updateImportFormatUI();
         this.updateImportFolderOptions();
         this.updateImportMetadataOptions();
@@ -12206,15 +12437,31 @@ if (testVibrateBtn) {
           throw new Error('备份中缺少文件夹数据');
       }
 
-      const invalidFolder =
-          payload.data.folders.find(folder => {
-              return !isValidFolderName(folder);
-          });
+      let invalidFolders = 0;
+      const cleanFolders = [];
+      payload.data.folders.forEach(folder => {
+          if (isValidFolderName(folder)) {
+              const normalized = normalizeFolderName(folder);
+              if (!cleanFolders.includes(normalized)) {
+                  cleanFolders.push(normalized);
+              }
+          } else {
+              invalidFolders++;
+          }
+      });
+      payload.data.folders = cleanFolders;
 
-      if (invalidFolder !== undefined) {
-          throw new Error(
-              '备份中的词库名称包含不支持的字符或长度超过 80 个字符'
-          );
+      if (payload.data.folderLangs && typeof payload.data.folderLangs === 'object' && !Array.isArray(payload.data.folderLangs)) {
+          const cleanFolderLangs = {};
+          Object.keys(payload.data.folderLangs).forEach(key => {
+              if (isValidFolderName(key)) {
+                  cleanFolderLangs[normalizeFolderName(key)] =
+                      payload.data.folderLangs[key] === 'en' ? 'en' : 'ja';
+              } else {
+                  invalidFolders++;
+              }
+          });
+          payload.data.folderLangs = cleanFolderLangs;
       }
 
       const invalidWord = payload.data.db.find(word => {
@@ -12229,6 +12476,13 @@ if (testVibrateBtn) {
           throw new Error('备份中的词汇数据不完整');
       }
 
+      payload.data.db.forEach(word => {
+          if (word.folder !== undefined && word.folder !== null && String(word.folder).trim() !== '' && !isValidFolderName(word.folder)) {
+              word.folder = '默认词库';
+              invalidFolders++;
+          }
+      });
+
       if (payload.data.userWords !== null && payload.data.userWords !== undefined) {
           if (!Array.isArray(payload.data.userWords)) {
               throw new Error('备份中的自定义词汇格式不正确');
@@ -12237,13 +12491,18 @@ if (testVibrateBtn) {
               return (
                   !word ||
                   typeof word !== 'object' ||
-                  typeof word.word !== 'string' ||
-                  (word.folder && !isValidFolderName(word.folder))
+                  typeof word.word !== 'string'
               );
           });
           if (invalidUserWord) {
               throw new Error('备份中的自定义词汇数据不完整或包含非法词库名');
           }
+          payload.data.userWords.forEach(word => {
+              if (word.folder !== undefined && word.folder !== null && String(word.folder).trim() !== '' && !isValidFolderName(word.folder)) {
+                  word.folder = '默认词库';
+                  invalidFolders++;
+              }
+          });
       }
 
       if (
@@ -12253,6 +12512,40 @@ if (testVibrateBtn) {
       ) {
           throw new Error('备份中的词条覆盖记录格式不正确');
       }
+
+      if (payload.data.wordOverrides && typeof payload.data.wordOverrides === 'object') {
+          const cleanOverrides = {};
+          for (const wordId of Object.keys(payload.data.wordOverrides)) {
+              if (RESERVED_FOLDER_NAMES.has(wordId.toLowerCase())) {
+                  continue;
+              }
+              const ov = payload.data.wordOverrides[wordId];
+              if (ov && typeof ov === 'object' && !Array.isArray(ov)) {
+                  if (ov.folder !== undefined && ov.folder !== null && String(ov.folder).trim() !== '' && !isValidFolderName(ov.folder)) {
+                      ov.folder = '默认词库';
+                      invalidFolders++;
+                  }
+                  cleanOverrides[wordId] = ov;
+              }
+          }
+          payload.data.wordOverrides = cleanOverrides;
+      }
+
+      let droppedRecycleItems = 0;
+      if (payload.data.recycleBin !== undefined) {
+          const sanitizedTrash = sanitizeRecycleBinList(payload.data.recycleBin);
+          payload.data.recycleBin = sanitizedTrash.items;
+          droppedRecycleItems = sanitizedTrash.dropped;
+      }
+
+      const prevReport = payload._importSanitizeReport || {
+          invalidFolders: 0,
+          droppedRecycleItems: 0
+      };
+      payload._importSanitizeReport = {
+          invalidFolders: prevReport.invalidFolders + invalidFolders,
+          droppedRecycleItems: prevReport.droppedRecycleItems + droppedRecycleItems
+      };
 
       return true;
   },
@@ -12421,9 +12714,9 @@ if (testVibrateBtn) {
       const restoredFolders =
           JSON.parse(
               JSON.stringify(data.folders)
-          );
+          ).filter(folder => isValidFolderName(folder));
 
-      const restoredFolderLangs =
+      const rawRestoredFolderLangs =
           data.folderLangs &&
           typeof data.folderLangs === 'object'
               ? JSON.parse(
@@ -12432,6 +12725,13 @@ if (testVibrateBtn) {
                     )
                 )
               : {};
+      const restoredFolderLangs = {};
+      Object.keys(rawRestoredFolderLangs).forEach(key => {
+          if (isValidFolderName(key)) {
+              restoredFolderLangs[normalizeFolderName(key)] =
+                  rawRestoredFolderLangs[key] === 'en' ? 'en' : 'ja';
+          }
+      });
 
       if (restoredFolders.length === 0) {
           restoredFolders.push('默认词库');
@@ -12441,7 +12741,7 @@ if (testVibrateBtn) {
        * 补齐词库语言。
        */
       for (const folder of restoredFolders) {
-          if (!restoredFolderLangs[folder]) {
+          if (!Object.hasOwn(restoredFolderLangs, folder)) {
               const containsEnglish =
                   restoredDB.some(word => {
                       return (
@@ -13312,6 +13612,7 @@ if (testVibrateBtn) {
         Model.state.studyQueue = items.map(item => Model.db.indexOf(item.word));
         Model.state.fsrsReviewItems = items;
         Model.state.fsrsAnswerRevealed = false;
+        Model.state.lastTypingSuggestedRating = null;
         Model.state.currentIndex = 0;
         Model.state.initialQueueLength = items.length;
         this.beginStudySession({
@@ -13374,8 +13675,19 @@ if (testVibrateBtn) {
                 ? '按实际回忆难度评分，系统会安排下次复习。'
                 : '先在心里作答，再揭晓答案。';
         }
-        const suggestedRating = Model.state.lastTypingSuggestedRating || '';
-      Model.state.lastTypingSuggestedRating = null;
+        const suggestedState = Model.state.lastTypingSuggestedRating;
+        const currentWordId = Model.getWordId(item.word);
+        const suggestedRating = (
+            suggestedState &&
+            typeof suggestedState === 'object' &&
+            suggestedState.wordId === currentWordId &&
+            typeof suggestedState.rating === 'string'
+        )
+            ? suggestedState.rating
+            : '';
+        if (isRevealed || !suggestedRating) {
+            Model.state.lastTypingSuggestedRating = null;
+        }
         container.innerHTML = options.map(([rating, title, optionTip], index) => `<button type="button" class="fsrs-rating-btn${rating === suggestedRating ? ' is-suggested' : ''}" data-rating="${rating}"><strong>${title}</strong><small>${optionTip}</small><em>${preview[rating].label} · ${index + 1}</em></button>`).join('');
         container.onclick = event => {
             const button = event.target.closest('.fsrs-rating-btn');
@@ -15699,7 +16011,7 @@ if (testVibrateBtn) {
         this.saveWrongBook();
     };
 
-    Model.addRecycleItem = function(kind, payload, label, batchId = '') {
+    Model.addRecycleItem = function(kind, payload, label, batchId = '', { save = true } = {}) {
         const now = Date.now();
         const item = {
             id: makeId('trash'),
@@ -15713,7 +16025,9 @@ if (testVibrateBtn) {
 
         this.recycleBin.unshift(item);
         this.recycleBin = this.recycleBin.slice(0, 300);
-        this.saveRecycleBin();
+        if (save) {
+            this.saveRecycleBin();
+        }
         return item;
     };
 
@@ -16345,12 +16659,22 @@ if (testVibrateBtn) {
     /* ---------- 回收站 ---------- */
     const removeWordFromActiveData = (word, index) => {
         const wordId = ensureWordId(word);
+        const removedFsrsCards = {};
+        if (Model.fsrsCards && typeof Model.fsrsCards === 'object') {
+            for (const key of Object.keys(Model.fsrsCards)) {
+                if (key.split(':')[1] === wordId) {
+                    removedFsrsCards[key] = deepClone(Model.fsrsCards[key]);
+                    delete Model.fsrsCards[key];
+                }
+            }
+        }
         const snapshot = {
             word: deepClone(word),
             originalIndex: index,
             starred: Model.stars.includes(wordId),
             clearState: deepClone(Model.mtWordClears[wordId] || null),
-            wrongRecord: deepClone(Model.wrongBook[wordId] || null)
+            wrongRecord: deepClone(Model.wrongBook[wordId] || null),
+            fsrsCards: Object.keys(removedFsrsCards).length > 0 ? removedFsrsCards : null
         };
 
         Model.db.splice(index, 1);
@@ -16366,6 +16690,7 @@ if (testVibrateBtn) {
             Model.saveStars(),
             Model.saveClears(),
             Model.saveWrongBook(),
+            Model.saveFsrs(),
             Model.saveRecycleBin()
         ]);
         View.updateWordbankUI();
@@ -16386,7 +16711,8 @@ if (testVibrateBtn) {
             .filter(Boolean);
     };
 
-    Controller.restoreTrashItem = async function(itemId, silent = false) {
+    Controller.restoreTrashItem = async function(itemId, silent = false, options = {}) {
+        const { skipPersist = false, restoredExamples = null } = options || {};
         const index = Model.recycleBin.findIndex(item => item.id === itemId);
 
         if (index < 0) {
@@ -16431,7 +16757,9 @@ if (testVibrateBtn) {
 
             if (Model.db.some(existing => existing._id === word._id)) {
                 Model.recycleBin.splice(index, 1);
-                await Model.saveRecycleBin();
+                if (!skipPersist) {
+                    await Model.saveRecycleBin();
+                }
                 return false;
             }
 
@@ -16447,7 +16775,11 @@ if (testVibrateBtn) {
                 window.toggleModal('detail-overlay', false);
             }
 
-            if (word.folder && !Model.folders.includes(word.folder)) {
+            if (word.folder && !isValidFolderName(word.folder)) {
+                word.folder = '默认词库';
+            }
+
+            if (word.folder && isValidFolderName(word.folder) && !Model.folders.includes(word.folder)) {
                 Model.folders.push(word.folder);
                 Model.folderLangs[word.folder] = word.lang === 'en' ? 'en' : 'ja';
             }
@@ -16470,6 +16802,17 @@ if (testVibrateBtn) {
 
             if (snapshot.wrongRecord) {
                 Model.wrongBook[word._id] = deepClone(snapshot.wrongRecord);
+            }
+
+            if (snapshot.fsrsCards && typeof snapshot.fsrsCards === 'object') {
+                if (!Model.fsrsCards || typeof Model.fsrsCards !== 'object') {
+                    Model.fsrsCards = {};
+                }
+                Object.entries(snapshot.fsrsCards).forEach(([cardKey, cardVal]) => {
+                    if (cardVal && typeof cardVal === 'object') {
+                        Model.fsrsCards[cardKey] = deepClone(cardVal);
+                    }
+                });
             }
         } else if (item.kind === 'example') {
             const payload = item.payload;
@@ -16510,6 +16853,12 @@ if (testVibrateBtn) {
         }
 
         Model.recycleBin.splice(index, 1);
+        if (restoredExampleWord && Array.isArray(restoredExamples)) {
+            restoredExamples.push(restoredExampleWord);
+        }
+        if (skipPersist) {
+            return true;
+        }
         await Model.saveAllUserData();
         View.updateWordbankUI();
         View.resetWordbankRenderer();
@@ -16541,8 +16890,34 @@ if (testVibrateBtn) {
     };
 
     Controller.restoreTrashBatch = async function(itemIds) {
+        const restoredExamples = [];
         for (const itemId of itemIds) {
-            await this.restoreTrashItem(itemId, true);
+            await this.restoreTrashItem(itemId, true, {
+                skipPersist: true,
+                restoredExamples
+            });
+        }
+
+        await Model.saveAllUserData();
+        View.updateWordbankUI();
+        View.resetWordbankRenderer();
+        this.renderRecycleBin();
+        updateSettingsStats();
+
+        if (restoredExamples.length > 0) {
+            const detailOverlay = document.getElementById('detail-overlay');
+            if (detailOverlay?.classList.contains('active')) {
+                const activeRealIdx = Model.state.detailArray[Model.state.activeDetailIdx];
+                const activeDetailWord = Model.db[activeRealIdx];
+                if (
+                    activeDetailWord &&
+                    restoredExamples.some(
+                        w => w === activeDetailWord || w._id === activeDetailWord._id
+                    )
+                ) {
+                    this.updateDetailContent(activeDetailWord, false);
+                }
+            }
         }
 
         showToast('已撤销删除');
@@ -16568,7 +16943,9 @@ if (testVibrateBtn) {
         const trash = Model.addRecycleItem(
             'word',
             snapshot,
-            word.word
+            word.word,
+            '',
+            { save: false }
         );
         await persistAfterWordDelete();
         showActionToast(
@@ -16601,7 +16978,8 @@ if (testVibrateBtn) {
                 'word',
                 snapshot,
                 word.word,
-                batchId
+                batchId,
+                { save: false }
             );
             trashIds.push(trash.id);
         });
@@ -16612,7 +16990,11 @@ if (testVibrateBtn) {
         document
             .querySelectorAll('.wb-manage-overlay')
             .forEach(element => element.classList.remove('active'));
-        await persistAfterWordDelete();
+        await Model.saveAllUserData();
+        View.updateWordbankUI();
+        View.resetWordbankRenderer();
+        updateSettingsStats();
+        Controller.renderRecycleBin();
 
         showActionToast(
             `已将 ${trashIds.length} 个词移入回收站`,
@@ -16760,10 +17142,13 @@ if (testVibrateBtn) {
         empty.hidden = true;
         list.innerHTML = Model.recycleBin
             .map(item => {
-                const kindLabel = {
+                const kindLabelMap = {
                     word: '词汇',
                     example: '例句'
-                }[item.kind] || '项目';
+                };
+                const kindLabel = Object.hasOwn(kindLabelMap, item.kind)
+                    ? kindLabelMap[item.kind]
+                    : '项目';
                 const daysLeft = Math.max(
                     1,
                     Math.ceil((item.expiresAt - Date.now()) / 86400000)
@@ -16781,7 +17166,7 @@ if (testVibrateBtn) {
                         <div class="recycle-item-copy">
                             <div class="recycle-item-title">${escapeHTML(item.label)}</div>
                             <div class="recycle-item-meta">
-                                ${kindLabel} · ${formatRelativeDate(item.deletedAt)} · ${daysLeft} 天后清理
+                                ${escapeHTML(kindLabel)} · ${formatRelativeDate(item.deletedAt)} · ${daysLeft} 天后清理
                             </div>
                         </div>
                         <div class="recycle-item-actions">
@@ -16845,13 +17230,22 @@ if (testVibrateBtn) {
     Controller.applyBackupPayload = async function(payload) {
         await originalApplyBackup(payload);
         Model.wrongBook = deepClone(payload.data.wrongBook || {});
-        Model.recycleBin = deepClone(payload.data.recycleBin || []);
+        const sanitizedTrash = sanitizeRecycleBinList(payload.data.recycleBin || []);
+        Model.recycleBin = deepClone(sanitizedTrash.items);
         await Promise.all([
             Model.saveWrongBook(),
             Model.saveRecycleBin()
         ]);
         this.renderRecycleBin();
         updateSettingsStats();
+        const report = {
+            invalidFolders: payload._importSanitizeReport?.invalidFolders || 0,
+            droppedRecycleItems:
+                (payload._importSanitizeReport?.droppedRecycleItems || 0) +
+                sanitizedTrash.dropped
+        };
+        this.lastBackupImportReport = report;
+        return report;
     };
 
     /* ---------- 设置页分组 ---------- */
@@ -17105,159 +17499,6 @@ if (testVibrateBtn) {
         });
     });
 
-    const decorateWordbankCards = () => {
-        const grid = View.getEl('wb-grid');
-
-        const columns =
-            Number.parseInt(
-                grid?.dataset.cols || '3',
-                10
-            ) || 3;
-
-        document
-            .querySelectorAll('.wb-card[data-idx]')
-            .forEach(card => {
-                const index =
-                    Number(card.dataset.idx);
-
-                if (
-                    !Number.isInteger(index) ||
-                    index < 0
-                ) {
-                    return;
-                }
-
-                const word = Model.db[index];
-
-                const wordNode =
-                    card.querySelector(
-                        '.wb-c-word'
-                    );
-
-                if (!word || !wordNode) {
-                    return;
-                }
-
-                const isEnglish =
-                    word.lang === 'en';
-
-                const wordLength =
-                    Array.from(
-                        String(word.word || '')
-                    ).length;
-
-                const readingText =
-                    isEnglish
-                        ? word.phonetic
-                        : word.kana;
-
-                const readingLength =
-                    Array.from(
-                        String(
-                            readingText || ''
-                        )
-                    ).length;
-
-                card.classList.toggle(
-                    'is-english-word',
-                    isEnglish
-                );
-
-                const isDesktopWide = typeof window !== 'undefined' && window.innerWidth >= 900;
-                const englishWordThresholds = isDesktopWide
-                    ? { long: 11, veryLong: 15 }
-                    : columns >= 4
-                        ? { long: 5, veryLong: 8 }
-                        : columns === 3
-                            ? { long: 6, veryLong: 9 }
-                            : { long: 10, veryLong: 15 };
-
-                card.classList.toggle(
-                    'is-word-long',
-                    wordLength >
-                        (isEnglish
-                            ? englishWordThresholds.long
-                            : (isDesktopWide ? 6 : 4))
-                );
-
-                card.classList.toggle(
-                    'is-word-very-long',
-                    wordLength >
-                        (isEnglish
-                            ? englishWordThresholds.veryLong
-                            : (isDesktopWide ? 9 : 6))
-                );
-
-                card.classList.toggle(
-                    'is-reading-long',
-                    readingLength >
-                        (isEnglish ? 14 : 8)
-                );
-
-                let meta =
-                    card.querySelector(
-                        '.wb-meta-row'
-                    );
-
-                if (!meta) {
-                    meta =
-                        document.createElement(
-                            'div'
-                        );
-
-                    meta.className =
-                        'wb-meta-row';
-
-                    card.appendChild(meta);
-                }
-
-                const html =
-                    getWordMetadataHTML(
-                        word,
-                        {
-                            compact: true,
-                            showUnassigned: false,
-                            specialTagLimit:
-                                columns === 2
-                                    ? 1
-                                    : 0
-                        }
-                    );
-
-                if (meta.dataset.metaFp !== html) {
-                    meta.dataset.metaFp = html;
-                    meta.innerHTML = html;
-                }
-                meta.hidden = !html;
-
-                const pitchNode =
-                    card.querySelector(
-                        '.wb-c-pitch'
-                    );
-
-                if (
-                    pitchNode &&
-                    !isEnglish
-                ) {
-                    pitchNode.textContent =
-                        formatWordPitchDisplay(
-                            word.pitch
-                        );
-                }
-            });
-    };
-
-    const originalRenderVirtualGrid =
-        View.renderVirtualGrid.bind(View);
-
-    View.renderVirtualGrid = function() {
-        const didRender = originalRenderVirtualGrid();
-        if (didRender !== false) {
-            decorateWordbankCards();
-        }
-        return didRender;
-    };
-
     ZhongriHooks.on('detail:updated', ({ word } = {}) => {
         const meta = View.getEl('dt-meta');
         if (meta && word) {
@@ -17396,8 +17637,6 @@ if (testVibrateBtn) {
         View.getEl('edit-difficulty')?.addEventListener('change', event => {
             event.target.dispatchEvent(new Event('facade-update'));
         });
-
-        decorateWordbankCards();
     });
 })();
 
@@ -17405,26 +17644,6 @@ if (testVibrateBtn) {
 /* ===== 原生智能学习提醒数据桥 ===== */
 (() => {
     if (window.ZhongriReminderData) return;
-
-    const planner = window.ZhongriNotificationPlanner;
-    const studyRecordTypes = new Set(['daily_punch', 'pendulum']);
-    const toDateKey = value => {
-        if (!value) return '';
-        if (planner?.dateKey) {
-            const direct = planner.dateKey(value);
-            if (direct) return direct;
-        }
-
-        const match = String(value).match(
-            /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/
-        );
-        if (!match) return '';
-        return [
-            match[1],
-            match[2].padStart(2, '0'),
-            match[3].padStart(2, '0')
-        ].join('-');
-    };
 
     const dispatchReminderDataChanged = () => {
         window.dispatchEvent(
@@ -17441,39 +17660,38 @@ if (testVibrateBtn) {
             for (const word of (Model.db || [])) {
                 wordById.set(Model.getWordId(word), word);
             }
+            const loadedLangs = new Set(Model.builtInLoadOrder || []);
             const cards = Object.entries(Model.fsrsCards || {})
                 .map(([key, card]) => {
+                    if (!card?.due) return null;
                     const parts = key.split(':');
-                    const word = wordById.get(parts[1]) || null;
-                    if (
-                        !word ||
-                        (word.lang || 'ja') !== language ||
-                        !card?.due
-                    ) {
-                        return null;
+                    const cardLang = parts[0] === 'en' ? 'en' : 'ja';
+                    const wordId = parts[1];
+                    const word = wordById.get(wordId) || null;
+                    if (!word) {
+                        if (loadedLangs.has(cardLang)) {
+                            return null;
+                        }
+                        if (Model.wordOverrides?.[wordId]?._deleted === true) {
+                            return null;
+                        }
                     }
                     return {
                         due: card.due,
-                        dimension: parts.slice(2).join(':')
+                        dimension: parts.slice(2).join(':'),
+                        lang: word ? (word.lang || cardLang) : cardLang
                     };
                 })
                 .filter(Boolean);
 
-            const studyDates = new Set();
-            (Model.records || []).forEach(record => {
-                if (!studyRecordTypes.has(record?.type)) return;
-                const key = toDateKey(record.date);
-                if (key) studyDates.add(key);
-            });
-            (Model.fsrsReviewLogs || []).forEach(log => {
-                const key = toDateKey(log?.review);
-                if (key) studyDates.add(key);
-            });
+            const studyDates = Model.getStudiedDateSet
+                ? [...Model.getStudiedDateSet()]
+                : [];
 
             return {
                 language,
                 cards,
-                studyDates: [...studyDates],
+                studyDates,
                 streak: Number(Model.calculateStats?.().streak || 0)
             };
         },

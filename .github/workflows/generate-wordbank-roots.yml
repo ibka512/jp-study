@@ -59,6 +59,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 安装测试依赖
+        run: python -m pip install --quiet pyyaml
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: 读取自动运行请求
         if: github.event_name == 'push'
         run: |
@@ -68,21 +76,30 @@ jobs:
 
           with open('.github/root-generation-request.json', encoding='utf-8') as handle:
               request = json.load(handle)
-          level = str(request.get('level', 'CET-4'))
-          max_words = int(request.get('max_words', 100))
-          batch_size = int(request.get('batch_size', 20))
-          auto_apply = bool(request.get('auto_apply', False))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write(f"LEVEL={request.get('level', 'CET-4')}\n")
+              output.write(f"MAX_WORDS={request.get('max_words', 100)}\n")
+              output.write(f"BATCH_SIZE={request.get('batch_size', 20)}\n")
+              output.write(f"AUTO_APPLY={str(bool(request.get('auto_apply', False))).lower()}\n")
+          PY
+
+      - name: 校验运行参数
+        run: |
+          python - <<'PY'
+          import os
+
+          level = str(os.environ.get('LEVEL', 'CET-4'))
+          max_words = int(os.environ.get('MAX_WORDS', '100'))
+          batch_size = int(os.environ.get('BATCH_SIZE', '20'))
+          auto_apply = str(os.environ.get('AUTO_APPLY', 'false')).lower()
           if level not in {'CET-4', 'CET-6', 'ALL'}:
               raise SystemExit('level 必须是 CET-4、CET-6 或 ALL')
           if not 1 <= max_words <= 5000:
               raise SystemExit('max_words 必须是 1～5000')
           if not 1 <= batch_size <= 40:
               raise SystemExit('batch_size 必须是 1～40')
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
-              output.write(f'LEVEL={level}\n')
-              output.write(f'MAX_WORDS={max_words}\n')
-              output.write(f'BATCH_SIZE={batch_size}\n')
-              output.write(f'AUTO_APPLY={str(auto_apply).lower()}\n')
+          if auto_apply not in {'true', 'false'}:
+              raise SystemExit('auto_apply 必须是 true 或 false')
           PY
 
       - name: 检查 API 密钥
@@ -102,26 +119,9 @@ jobs:
 
       - name: 验证词库和学习流程
         run: |
-          python -m unittest -v \
-            tests.test_wordbank_compiler \
-            tests.test_generate_wordbank_examples \
-            tests.test_generate_wordbank_roots \
-            tests.test_apply_root_review
-          node --check data.js
-          node --check english-data.js
-          node --check wordbank-loader.js
-          for file in wordbanks/*.js; do node --check "$file"; done
-          node --check release-info.js
-          node --check core-utils.js
-          node --check haptics.js
-          node --check app.js
-          node tests/core-utils.test.js
-          node tests/release-info.test.js
-          node tests/haptics.test.js
-          node tests/wordbank-loader.test.js
-          node tests/rote-learning-core.test.js
-          node tests/rote-learning-integration.test.js
-          node tests/wordbank-data.test.js
+          python -m unittest discover -s tests -p "test_*.py" -v
+          npm test
+          npm run check:assets
           git diff --check
 
       - name: 保存生成报告

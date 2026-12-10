@@ -148,12 +148,67 @@ class WordbankCompilerTests(unittest.TestCase):
         self.assertNotIn("secret_token", labeled)
 
     def test_rejects_loopback_and_private_urls(self):
+        for bad_url in (
+            "http://example.com/words.csv",
+            "ftp://example.com/words.csv",
+            "file:///etc/passwd",
+            "https://127.0.0.1/secret",
+            "https://10.0.0.1/secret",
+            "https://172.16.0.1/secret",
+            "https://192.168.1.1/secret",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://[::1]/secret",
+            "https://[fc00::1]/secret",
+            "https://[fd12::1]/secret",
+            "https://localhost:8080/test",
+        ):
+            with self.subTest(url=bad_url):
+                with self.assertRaises(compiler.CompilerError):
+                    compiler._validate_public_http_url(bad_url)
+
+        compiler._validate_public_http_url("https://93.184.216.34/words.csv")
+
+    def test_materialize_source_rejects_non_https_schemes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for bad_source in (
+                "file:///etc/passwd",
+                "ftp://example.com/words.csv",
+                "http://93.184.216.34/words.csv",
+            ):
+                with self.subTest(source=bad_source):
+                    with self.assertRaises(compiler.CompilerError):
+                        compiler.materialize_source(bad_source, Path(folder))
+
+    def test_safe_redirect_handler_blocks_private_targets_limits_hops_and_strips_auth(self):
+        import io
+        import urllib.request
+
+        handler = compiler._SafeRedirectHandler(max_redirects=3)
+        req = urllib.request.Request(
+            "https://93.184.216.34/start",
+            headers={"Authorization": "Bearer secret-token", "X-Keep": "1"},
+        )
+        req.add_unredirected_header("Authorization", "Bearer secret-token")
+
+        # 1. 重定向到内网地址必须在发出前拦截
+        for bad_target in ("https://127.0.0.1/internal", "http://93.184.216.34/plain", "https://169.254.169.254/meta"):
+            with self.subTest(target=bad_target):
+                with self.assertRaises(compiler.CompilerError):
+                    handler.redirect_request(req, io.BytesIO(), 302, "Found", {}, bad_target)
+
+        # 2. 合法公网 https 重定向剥离 Authorization
+        next_req = handler.redirect_request(
+            req, io.BytesIO(), 302, "Found", {}, "https://93.184.216.35/next"
+        )
+        self.assertIsNotNone(next_req)
+        self.assertFalse(any(k.lower() == "authorization" for k in next_req.headers))
+        self.assertFalse(any(k.lower() == "authorization" for k in next_req.unredirected_hdrs))
+
+        # 3. 最多 3 跳，第 4 跳拒绝
+        hop2 = handler.redirect_request(next_req, io.BytesIO(), 302, "Found", {}, "https://93.184.216.36/h2")
+        hop3 = handler.redirect_request(hop2, io.BytesIO(), 302, "Found", {}, "https://93.184.216.37/h3")
         with self.assertRaises(compiler.CompilerError):
-            compiler._validate_public_http_url("http://127.0.0.1/secret")
-        with self.assertRaises(compiler.CompilerError):
-            compiler._validate_public_http_url("http://169.254.169.254/latest/meta-data/")
-        with self.assertRaises(compiler.CompilerError):
-            compiler._validate_public_http_url("http://localhost:8080/test")
+            handler.redirect_request(hop3, io.BytesIO(), 302, "Found", {}, "https://93.184.216.38/h4")
 
     @staticmethod
     def _create_anki(path: Path, word: str, meaning: str):

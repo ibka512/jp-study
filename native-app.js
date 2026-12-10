@@ -38,6 +38,7 @@
   let reminderUi = null;
   let syncQueue = Promise.resolve();
   let dataChangeTimer = 0;
+  let pendingExactAlarmVerification = false;
 
   const showMessage = message => {
     const toast = document.getElementById('toast');
@@ -134,18 +135,6 @@
     }
     const status = await notifications.checkExactNotificationSetting();
     return status.exact_alarm || 'denied';
-  };
-
-  const requestExactAlarmPermission = async () => {
-    let status = await getExactAlarmPermission();
-    if (
-      status !== 'granted' &&
-      notifications?.changeExactNotificationSetting
-    ) {
-      await notifications.changeExactNotificationSetting();
-      status = await getExactAlarmPermission();
-    }
-    return status === 'granted';
   };
 
   const createReminderChannel = async () => {
@@ -269,11 +258,15 @@
   };
 
   const handleNotificationAction = async action => {
-    if (action?.actionId === SNOOZE_ACTION_ID) {
-      await scheduleSnooze(action.notification);
-      return;
+    try {
+      if (action?.actionId === SNOOZE_ACTION_ID) {
+        await scheduleSnooze(action.notification);
+        return;
+      }
+      await openReviewHome();
+    } catch (error) {
+      console.warn('处理通知动作失败', error);
     }
-    await openReviewHome();
   };
 
   const closeTopLayer = () => {
@@ -611,19 +604,27 @@
       reminderUi.exact.disabled = true;
       try {
         if (reminderUi.exact.checked) {
-          const granted = await requestExactAlarmPermission();
-          if (!granted) {
+          const currentStatus = await getExactAlarmPermission();
+          if (currentStatus === 'granted') {
+            pendingExactAlarmVerification = false;
+            await saveFormAndSync('准时提醒已开启');
+          } else if (notifications?.changeExactNotificationSetting) {
+            pendingExactAlarmVerification = true;
+            await notifications.changeExactNotificationSetting();
+            reminderUi.status.textContent = '请在系统设置中允许准时提醒，返回后自动同步';
+            showMessage('请在系统设置中开启准时提醒权限');
+          } else {
+            pendingExactAlarmVerification = false;
             reminderUi.exact.checked = false;
-            showMessage('未开启准时提醒权限，继续使用系统调度');
+            await saveFormAndSync('未开启准时提醒权限，继续使用系统调度');
           }
+        } else {
+          pendingExactAlarmVerification = false;
+          await saveFormAndSync('已改为省电的系统调度');
         }
-        await saveFormAndSync(
-          reminderUi.exact.checked
-            ? '准时提醒已开启'
-            : '已改为省电的系统调度'
-        );
       } catch (error) {
         console.warn('修改准时提醒失败', error);
+        pendingExactAlarmVerification = false;
         reminderUi.exact.checked = false;
         await saveFormAndSync();
       } finally {
@@ -721,10 +722,31 @@
       return;
     }
     lifecycleRegistered = true;
-    await nativeApp.addListener('appStateChange', state => {
-      if (state.isActive) {
-        requestReminderSync(readSettings()).catch(() => {});
+    await nativeApp.addListener('appStateChange', async state => {
+      if (!state?.isActive) return;
+      if (pendingExactAlarmVerification) {
+        pendingExactAlarmVerification = false;
+        try {
+          const granted = (await getExactAlarmPermission()) === 'granted';
+          const nextSettings = saveSettings({
+            ...readSettings(),
+            exact: granted
+          });
+          if (reminderUi) {
+            renderForm(nextSettings);
+          }
+          await requestReminderSync(nextSettings);
+          showMessage(
+            granted
+              ? '准时提醒已开启'
+              : '未开启准时提醒权限，继续使用系统调度'
+          );
+          return;
+        } catch (error) {
+          console.warn('回前台核验准时提醒权限失败', error);
+        }
       }
+      requestReminderSync(readSettings()).catch(() => {});
     });
   };
 

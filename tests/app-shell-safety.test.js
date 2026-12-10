@@ -149,7 +149,8 @@ assert.match(
     uiStyles,
     /@media \(max-width:\s*760px\), \(pointer:\s*coarse\)[\s\S]*?backdrop-filter:\s*none\s*!important/
 );
-assert.match(app, /if \(didRender !== false\)\s*\{\s*decorateWordbankCards\(\)/);
+assert.match(app, /class="wb-meta-row"/);
+assert.doesNotMatch(app, /if \(didRender !== false\)\s*\{\s*decorateWordbankCards\(\)/);
 assert.match(index, /id="root-review-overlay"[\s\S]*?aria-hidden="true" inert/);
 assert.match(
     fs.readFileSync('root-review.js', 'utf8'),
@@ -162,7 +163,11 @@ assert.ok(
 assert.match(index, /id="setting-study-reminder-mode"/);
 assert.match(index, /id="setting-study-reminder-exact"/);
 assert.match(index, /name="study-reminder-weekday"/);
-assert.match(serviceWorker, /ZhongriWordbankAssets\.WORD_BANK_ASSETS/);
+assert.match(serviceWorker, /SKIP_WAITING/);
+assert.doesNotMatch(
+    serviceWorker.match(/\/\/ @sync-shell-assets:local:start[\s\S]*?\/\/ @sync-shell-assets:local:end/)[0],
+    /wordbanks\//
+);
 assert.match(index, /<script src="vendor\/idb-keyval\.umd\.js"><\/script>/);
 assert.doesNotMatch(index, /idb-keyval@6\/dist\/umd\.js/);
 {

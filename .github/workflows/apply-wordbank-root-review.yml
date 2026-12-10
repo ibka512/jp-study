@@ -29,6 +29,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 安装测试依赖
+        run: python -m pip install --quiet pyyaml
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: 应用人工审核清单
         run: |
           REVIEW=$(python -c "import json; print(json.load(open('.github/root-review-request.json'))['review'])")
@@ -36,20 +44,9 @@ jobs:
 
       - name: 验证词库和学习流程
         run: |
-          python -m unittest -v tests.test_wordbank_compiler tests.test_generate_wordbank_roots tests.test_apply_root_review
-          node --check data.js
-          node --check english-data.js
-          node --check wordbank-loader.js
-          for file in wordbanks/*.js; do node --check "$file"; done
-          node --check release-info.js
-          node --check core-utils.js
-          node --check haptics.js
-          node --check app.js
-          node tests/core-utils.test.js
-          node tests/release-info.test.js
-          node tests/haptics.test.js
-          node tests/wordbank-loader.test.js
-          node tests/wordbank-data.test.js
+          python -m unittest discover -s tests -p "test_*.py" -v
+          npm test
+          npm run check:assets
           git diff --check
 
       - name: 更新主分支

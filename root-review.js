@@ -38,7 +38,11 @@
   }
 
   function save() {
-    localStorage.setItem(storageKey(), JSON.stringify(state.decisions));
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(state.decisions));
+    } catch (error) {
+      console.warn('[RootReview] 保存审核进度失败', error);
+    }
     updateEntrySummary();
   }
 

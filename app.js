@@ -4861,7 +4861,9 @@ const Model = {
       ) {
           try {
               await idbKeyval.set(key, value);
-              localStorage.removeItem(PENDING_STORAGE_PREFIX + key);
+              try {
+                  localStorage.removeItem(PENDING_STORAGE_PREFIX + key);
+              } catch (_) {}
               return;
           } catch (error) {
               console.warn(
@@ -4871,10 +4873,21 @@ const Model = {
           }
       }
 
-      localStorage.setItem(
-          PENDING_STORAGE_PREFIX + key,
-          JSON.stringify(value)
-      );
+      try {
+          localStorage.setItem(
+              PENDING_STORAGE_PREFIX + key,
+              JSON.stringify(value)
+          );
+      } catch (error) {
+          console.warn(
+              `[Storage] 备用存储写入 ${key} 失败`,
+              error
+          );
+          const storageError = new Error(`存储写入失败（${key}）`);
+          storageError.code = 'STORAGE_WRITE_FAILED';
+          storageError.cause = error;
+          throw storageError;
+      }
   },
 
   async createMigrationSnapshot(fromVersion) {
@@ -4884,7 +4897,7 @@ const Model = {
           fromVersion,
           toVersion: DATA_SCHEMA_VERSION,
 
-          db: structuredClone(this.db),
+          ...(this.idbAvailable ? { db: structuredClone(this.db) } : {}),
           userWords: structuredClone(this.userWords),
           wordOverrides: structuredClone(this.wordOverrides),
           folders: structuredClone(this.folders),
@@ -4959,6 +4972,10 @@ const Model = {
           !Array.isArray(snapshot.wordOverrides)
       ) {
           this.wordOverrides = structuredClone(snapshot.wordOverrides);
+      }
+
+      if (!Array.isArray(snapshot.db)) {
+          this.rebuildCombinedDB();
       }
 
       this.folders = Array.isArray(snapshot.folders)
@@ -5451,10 +5468,21 @@ const Model = {
       let migrationSnapshot = null;
 
       if (needsMigration) {
-          migrationSnapshot =
-              await this.createMigrationSnapshot(
-                  storedSchemaVersion
+          try {
+              migrationSnapshot =
+                  await this.createMigrationSnapshot(
+                      storedSchemaVersion
+                  );
+          } catch (snapshotError) {
+              console.error(
+                  '[Migration] 安全快照保存失败，跳过本次数据迁移',
+                  snapshotError
               );
+              if (typeof showToast === 'function') {
+                  showToast('本地存储受限，已跳过本次数据升级');
+              }
+              return;
+          }
       }
 
       try {
@@ -5465,11 +5493,18 @@ const Model = {
               await this.persistSeparatedWordData();
           }
 
-          if (needsMigration && this.idbAvailable) {
-              localStorage.setItem(
-                  'dataSchemaVersion',
-                  String(DATA_SCHEMA_VERSION)
-              );
+          if (needsMigration) {
+              try {
+                  localStorage.setItem(
+                      'dataSchemaVersion',
+                      String(DATA_SCHEMA_VERSION)
+                  );
+              } catch (versionError) {
+                  console.warn(
+                      '[Migration] 无法写入数据版本标记',
+                      versionError
+                  );
+              }
 
               console.log(
                   `[Migration] 数据格式已从 ${storedSchemaVersion} 升级到 ${DATA_SCHEMA_VERSION}`
@@ -6608,12 +6643,16 @@ const VisibleTypingUI = {
                     conservative: true
                 });
                 Model.state.lastTypingSuggestedRating = suggested;
-                Model.recordFsrsReview({
-                    word: this.word,
-                    dimension: this.word.lang === 'en' ? 'spelling' : 'reading',
-                    rating: suggested,
-                    source: 'visible-typing'
-                });
+                try {
+                    Model.recordFsrsReview({
+                        word: this.word,
+                        dimension: this.word.lang === 'en' ? 'spelling' : 'reading',
+                        rating: suggested,
+                        source: 'visible-typing'
+                    });
+                } catch (error) {
+                    console.warn('[FSRS] 跟打复习记录失败', error);
+                }
             }
             if (SETTINGS_STORE.getBool('autoNextOnTyped')) {
                 this.clearTimers();
@@ -13299,7 +13338,22 @@ if (testVibrateBtn) {
         const container = View.getEl('fsrs-rating-buttons');
         if (!item || !container) return;
         const card = Model.fsrsCards[item.key] || null;
-        const preview = ZhongriFsrsScheduler.preview(card, new Date());
+        let preview;
+        try {
+            preview = ZhongriFsrsScheduler.preview(card, new Date());
+        } catch (error) {
+            console.warn('[FSRS] 预览复习间隔失败，回退空卡预览', error);
+            try {
+                preview = ZhongriFsrsScheduler.preview(null, new Date());
+            } catch (_fallbackError) {
+                preview = {
+                    again: { label: '稍后' },
+                    hard: { label: '稍后' },
+                    good: { label: '稍后' },
+                    easy: { label: '稍后' }
+                };
+            }
+        }
         const options = [
             ['again', '再来', '完全想不起，或回答错误'],
             ['hard', '困难', '想起来了，但很费劲、不稳定'],
@@ -13355,7 +13409,16 @@ if (testVibrateBtn) {
         if (!item) return;
         Model.state.isAnimating = true;
         const sessionId = Model.state.studySessionId || 0;
-        Model.recordFsrsReview({ word: item.word, dimension: item.dimension, rating, source: 'fsrs-review' });
+        try {
+            Model.recordFsrsReview({ word: item.word, dimension: item.dimension, rating, source: 'fsrs-review' });
+        } catch (error) {
+            console.error('[FSRS] 记录复习评分失败', error);
+            Model.state.isAnimating = false;
+            if (typeof showToast === 'function') {
+                showToast('复习记录更新失败，请重试');
+            }
+            return;
+        }
         this.trackSessionOutcome(item.word, rating !== 'again');
         const fsrsHapticMap = { again: 'error', hard: 'hint', good: 'correct', easy: 'easy' };
         Hardware.playSound(rating === 'again' ? 'error' : 'success', {
@@ -16077,12 +16140,16 @@ if (testVibrateBtn) {
         // FSRS 只在一次筛选检验完成后记录一次；“忘记/错误”=Again，
         // “认识/正确”=Good。“模糊”仍然只是当前题目的提示步骤，
         // 不在这里提前推进长期复习卡片。
-        Model.recordFsrsReview({
-            word,
-            dimension,
-            rating: isCorrect ? 'good' : 'again',
-            source: 'filter'
-        });
+        try {
+            Model.recordFsrsReview({
+                word,
+                dimension,
+                rating: isCorrect ? 'good' : 'again',
+                source: 'filter'
+            });
+        } catch (error) {
+            console.warn('[FSRS] 筛选复习记录失败', error);
+        }
 
         return result;
     };

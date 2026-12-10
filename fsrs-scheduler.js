@@ -52,12 +52,44 @@
     const parsed = value instanceof Date ? value : new Date(value);
     return Number.isNaN(parsed.getTime()) ? fallback : parsed;
   }
+  function isNonNegInt(value) {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+  }
   function hydrate(raw, now) {
-    const empty = lib.createEmptyCard(now);
-    const source = raw && typeof raw === 'object' ? raw : {};
-    return Object.assign(empty, source, {
-      due: date(source.due, empty.due),
-      last_review: source.last_review ? date(source.last_review, undefined) : undefined
+    const at = date(now, new Date());
+    const empty = lib.createEmptyCard(at);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return empty;
+    }
+    const state = raw.state;
+    if (typeof state !== 'number' || !Number.isInteger(state) || state < 0 || state > 3) {
+      return empty;
+    }
+    if (!isNonNegInt(raw.reps) || !isNonNegInt(raw.lapses)) {
+      return empty;
+    }
+    if (raw.learning_steps !== undefined && !isNonNegInt(raw.learning_steps)) {
+      return empty;
+    }
+    if (state === 0) {
+      if (raw.stability !== 0 || raw.difficulty !== 0) {
+        return empty;
+      }
+      return Object.assign(empty, { due: date(raw.due, empty.due) });
+    }
+    if (
+      typeof raw.stability !== 'number' || !Number.isFinite(raw.stability) || raw.stability <= 0 ||
+      typeof raw.difficulty !== 'number' || !Number.isFinite(raw.difficulty) || raw.difficulty <= 0
+    ) {
+      return empty;
+    }
+    let lastReview = raw.last_review ? date(raw.last_review, undefined) : undefined;
+    if (lastReview && lastReview.getTime() > at.getTime()) {
+      lastReview = at;
+    }
+    return Object.assign(empty, raw, {
+      due: date(raw.due, empty.due),
+      last_review: lastReview
     });
   }
   function serialize(card) {

@@ -1,7 +1,6 @@
-importScripts('./wordbanks/assets.js');
-
 const CACHE_PREFIX = 'zhongri-';
 const CACHE_NAME = 'zhongri-wordbank-tw-v11';
+const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
   './',
@@ -17,10 +16,6 @@ const LOCAL_ASSETS = [
   './vendor/idb-keyval.umd.js',
   './data.js',
   './english-data.js',
-  './wordbanks/assets.js',
-  ...self.ZhongriWordbankAssets.WORD_BANK_ASSETS.filter(
-    asset => asset !== './wordbanks/assets.js'
-  ),
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
@@ -56,7 +51,6 @@ const NETWORK_FIRST_ASSETS = new Set([
   './ui-system.css?v=modern-v20',
   './style.css?v=modern-v34',
   './vendor/idb-keyval.umd.js',
-  './wordbanks/assets.js',
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
@@ -109,8 +103,8 @@ async function networkFirst(request, cacheKey = request) {
   }
 }
 
-async function staleWhileRevalidate(request, event) {
-  const cache = await caches.open(CACHE_NAME);
+async function staleWhileRevalidate(request, event, cacheName = CACHE_NAME) {
+  const cache = await caches.open(cacheName);
   const cachedResponse = await cache.match(request);
 
   const refresh = fetch(request).then(async response => {
@@ -143,15 +137,27 @@ self.addEventListener('install', event => {
     await Promise.allSettled(
       OPTIONAL_EXTERNAL_ASSETS.map(asset => cache.add(asset))
     );
-    await self.skipWaiting();
   })());
+});
+
+self.addEventListener('message', event => {
+  if (event?.data?.type === 'SKIP_WAITING') {
+    const task = self.skipWaiting();
+    if (typeof event.waitUntil === 'function') {
+      event.waitUntil(task);
+    }
+  }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const cacheKeys = await caches.keys();
     const staleZhongriCaches = cacheKeys.filter(key => {
-      return key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME;
+      return (
+        key.startsWith(CACHE_PREFIX) &&
+        key !== CACHE_NAME &&
+        key !== WORDBANK_CACHE_NAME
+      );
     });
     const hadPreviousVersion = staleZhongriCaches.length > 0;
 
@@ -198,7 +204,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (isSameOrigin && requestUrl.href.startsWith(WORD_BANK_BASE_URL)) {
-    event.respondWith(staleWhileRevalidate(event.request, event));
+    event.respondWith(staleWhileRevalidate(event.request, event, WORDBANK_CACHE_NAME));
     return;
   }
 

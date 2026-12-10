@@ -324,8 +324,10 @@ def github_source_metadata(url: str) -> dict[str, str]:
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
 
     def fetch(path: str) -> dict[str, Any]:
-        request = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}/{path}".rstrip("/"), headers=headers)
-        with urllib.request.urlopen(request, timeout=30) as response:
+        url = f"https://api.github.com/repos/{owner}/{repo}/{path}".rstrip("/")
+        _validate_public_http_url(url)
+        request = urllib.request.Request(url, headers=headers)
+        with _build_safe_opener().open(request, timeout=30) as response:
             return json.loads(read_limited(response, 2 * 1024 * 1024).decode("utf-8"))
 
     repository = fetch("")
@@ -339,10 +341,25 @@ def github_source_metadata(url: str) -> dict[str, str]:
     }
 
 
+def _is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
+    return (
+        ip.is_global
+        and not ip.is_private
+        and not ip.is_loopback
+        and not ip.is_link_local
+        and not ip.is_reserved
+        and not ip.is_multicast
+        and not ip.is_unspecified
+    )
+
+
 def _validate_public_http_url(url: str) -> None:
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        raise CompilerError(f"不支持的下载地址：{url}")
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise CompilerError(f"仅支持公网 HTTPS 下载地址：{url}")
     host = parsed.hostname.strip().lower()
     if host in {"localhost", "localhost.localdomain"} or host.endswith(".local"):
         raise CompilerError(f"禁止访问本地或内网地址：{host}")
@@ -350,27 +367,50 @@ def _validate_public_http_url(url: str) -> None:
         ip = ipaddress.ip_address(host)
     except ValueError:
         try:
-            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
-        except OSError:
-            return
+            infos = socket.getaddrinfo(host, parsed.port or 443)
+        except OSError as exc:
+            raise CompilerError(f"无法解析下载地址域名：{host}") from exc
+        if not infos:
+            raise CompilerError(f"无法解析下载地址域名：{host}")
         for info in infos:
             resolved_ip = ipaddress.ip_address(info[4][0])
-            if (
-                resolved_ip.is_private
-                or resolved_ip.is_loopback
-                or resolved_ip.is_link_local
-                or resolved_ip.is_reserved
-                or resolved_ip.is_multicast
-            ):
+            if not _is_public_ip(resolved_ip):
                 raise CompilerError(f"禁止访问私有或内网 IP：{resolved_ip}")
         return
-    if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+    if not _is_public_ip(ip):
         raise CompilerError(f"禁止访问私有或内网 IP：{ip}")
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, max_redirects: int = 3) -> None:
+        self.max_redirects = max_redirects
+
+    def redirect_request(self, req: urllib.request.Request, fp: Any, code: int, msg: str,
+                         headers: Any, newurl: str) -> urllib.request.Request | None:
+        hops = getattr(req, "_redirect_count", 0) + 1
+        if hops > self.max_redirects:
+            raise CompilerError(f"下载重定向次数超过限制（最多 {self.max_redirects} 次）")
+        target_url = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_public_http_url(target_url)
+        new_req = super().redirect_request(req, fp, code, msg, headers, target_url)
+        if new_req is not None:
+            for hdr_map in (new_req.headers, new_req.unredirected_hdrs):
+                for key in [k for k in hdr_map if k.lower() == "authorization"]:
+                    del hdr_map[key]
+            new_req._redirect_count = hops
+        return new_req
+
+
+def _build_safe_opener(max_redirects: int = 3) -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(_SafeRedirectHandler(max_redirects=max_redirects))
 
 
 def materialize_source(source: str, temp_dir: Path) -> Path:
     parsed = urllib.parse.urlparse(source)
-    if parsed.scheme not in {"http", "https"}:
+    if parsed.scheme and len(parsed.scheme) > 1:
+        if parsed.scheme != "https":
+            raise CompilerError(f"仅支持 HTTPS 下载地址：{source}")
+    else:
         path = Path(source).expanduser().resolve()
         if not path.exists():
             raise CompilerError(f"找不到来源：{path}")
@@ -383,7 +423,7 @@ def materialize_source(source: str, temp_dir: Path) -> Path:
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     request = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with _build_safe_opener(max_redirects=3).open(request, timeout=120) as response:
             final_url = response.geturl()
             if final_url and final_url != url:
                 _validate_public_http_url(final_url)

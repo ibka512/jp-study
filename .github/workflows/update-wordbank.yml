@@ -88,6 +88,51 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 安装测试依赖
+        run: python -m pip install --quiet pyyaml
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 校验运行参数
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.parse
+
+          source_url = os.environ.get('SOURCE_URL', '').strip()
+          parsed = urllib.parse.urlparse(source_url)
+          if parsed.scheme != 'https' or not parsed.hostname:
+              raise SystemExit('source_url 必须是有效的 https 链接')
+          language = os.environ.get('LANGUAGE', '')
+          if language not in {'auto', 'ja', 'en'}:
+              raise SystemExit('language 必须是 auto、ja 或 en')
+          ai_mode = os.environ.get('AI_MODE', '')
+          if ai_mode not in {'missing', 'all', 'off'}:
+              raise SystemExit('ai_mode 必须是 missing、all 或 off')
+          lic = os.environ.get('SOURCE_LICENSE', '').strip()
+          if not lic or lic.lower() in {'unknown', 'none', 'no-license', 'unlicensed', '未注明', '不清楚'}:
+              raise SystemExit('license 无效')
+          level = os.environ.get('DEFAULT_LEVEL', '').strip()
+          if level and not re.fullmatch(r'[A-Za-z0-9-]{1,20}', level):
+              raise SystemExit('level 格式无效')
+          folder = os.environ.get('DEFAULT_FOLDER', '').strip()
+          if len(folder) > 80 or re.search(r'[<>|\x00-\x1f\x7f]', folder):
+              raise SystemExit('folder 格式无效')
+          field_map = os.environ.get('FIELD_MAP_JSON', '').strip()
+          if field_map:
+              obj = json.loads(field_map)
+              if not isinstance(obj, dict):
+                  raise SystemExit('field_map_json 必须是 JSON 对象')
+          max_words = int(os.environ.get('MAX_WORDS', '0'))
+          if not 0 <= max_words <= 100000:
+              raise SystemExit('max_words 必须是 0～100000')
+          PY
+
       - name: 编译并合并词库
         run: |
           python tools/wordbank_compiler.py \
@@ -103,22 +148,9 @@ jobs:
 
       - name: 验证词库与学习流程
         run: |
-          python -m unittest -v tests.test_wordbank_compiler
-          python -m unittest -v tests.test_generate_wordbank_examples
-          node --check data.js
-          node --check english-data.js
-          node --check wordbank-loader.js
-          node --check release-info.js
-          node --check core-utils.js
-          node --check haptics.js
-          node --check app.js
-          node tests/core-utils.test.js
-          node tests/release-info.test.js
-          node tests/haptics.test.js
-          node tests/wordbank-loader.test.js
-          node tests/rote-learning-core.test.js
-          node tests/rote-learning-integration.test.js
-          node tests/wordbank-data.test.js
+          python -m unittest discover -s tests -p "test_*.py" -v
+          npm test
+          npm run check:assets
           git diff --check
 
       - name: 保存更新报告

@@ -46,6 +46,7 @@
       navigator.serviceWorker.register('./sw.js', {
         updateViaCache: 'none'
       }).then(registration => {
+        window.__zhongriSwRegistration = registration;
         if (registration.waiting) signalUpdateReady();
         registration.addEventListener('updatefound', () => {
           const installing = registration.installing;

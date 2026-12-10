@@ -45,9 +45,10 @@ try {
   }
 } catch (_error) {}
 
-// Preserve order: core shell files + HTML resources (excluding wordbanks/assets.js which is spread explicitly)
+// Preserve order: core shell files + HTML resources (wordbanks are cached on demand at runtime)
 const localAssets = ['./', './index.html'];
 for (const asset of uniqueLocalResources) {
+  if (asset.startsWith('./wordbanks/')) continue;
   if (!localAssets.includes(asset)) {
     localAssets.push(asset);
   }
@@ -68,18 +69,10 @@ const STATIC_CACHE_FIRST_SKIP = new Set([
 const networkFirstAssets = localAssets.filter(asset => !STATIC_CACHE_FIRST_SKIP.has(asset));
 
 const formatLocalBlock = () => {
-  const lines = [];
-  for (const asset of localAssets) {
-    lines.push(`  '${asset}',`);
-    if (asset === './wordbanks/assets.js') {
-      lines.push('  ...self.ZhongriWordbankAssets.WORD_BANK_ASSETS.filter(');
-      lines.push("    asset => asset !== './wordbanks/assets.js'");
-      lines.push('  ),');
-    }
-  }
-  if (lines.length > 0 && lines[lines.length - 1].endsWith(',')) {
-    lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1);
-  }
+  const lines = localAssets.map((asset, index) => {
+    const comma = index < localAssets.length - 1 ? ',' : '';
+    return `  '${asset}'${comma}`;
+  });
   return `// @sync-shell-assets:local:start\n${lines.join('\n')}\n  // @sync-shell-assets:local:end`;
 };
 

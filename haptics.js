@@ -90,7 +90,11 @@
         const setTimer = root.setTimeout || setTimeout;
         const id = setTimer(() => {
             pendingTimers.delete(id);
-            fn();
+            try {
+                fn();
+            } catch (error) {
+                console.warn('[Haptics] 定时器回调执行失败', error);
+            }
         }, delay);
         pendingTimers.add(id);
         return id;
@@ -103,21 +107,45 @@
     };
 
     const getNativeHaptics = () => {
-        const capacitor = root.Capacitor;
-        const plugin = capacitor?.Plugins?.Haptics;
+        try {
+            const capacitor = root.Capacitor;
+            const plugin = capacitor?.Plugins?.Haptics;
 
-        if (!plugin) {
+            if (!plugin) {
+                return null;
+            }
+
+            if (
+                typeof capacitor.isNativePlatform === 'function' &&
+                !capacitor.isNativePlatform()
+            ) {
+                return null;
+            }
+
+            return plugin;
+        } catch (error) {
+            console.warn('[Haptics] 读取原生插件失败', error);
             return null;
         }
+    };
 
-        if (
-            typeof capacitor.isNativePlatform === 'function' &&
-            !capacitor.isNativePlatform()
-        ) {
-            return null;
+    const invokeNativeMethod = (plugin, method, arg, onReject) => {
+        if (!plugin || typeof plugin[method] !== 'function') {
+            return false;
         }
-
-        return plugin;
+        try {
+            const task = plugin[method](arg);
+            Promise.resolve(task).catch(error => {
+                console.warn(`[Haptics] 原生调用 ${method} 失败`, error);
+                if (typeof onReject === 'function') {
+                    onReject();
+                }
+            });
+            return true;
+        } catch (error) {
+            console.warn(`[Haptics] 原生调用 ${method} 异常`, error);
+            return false;
+        }
     };
 
     const hasWebVibrateApi = () => {
@@ -380,67 +408,78 @@
             return false;
         }
 
-        let task;
+        const onReject = () => vibrateInBrowser(normalized);
         if (type === 'celebration') {
             cancelPending();
-            task = nativeHaptics.impact({ style: mapImpactStyle('MEDIUM') });
+            const ok = invokeNativeMethod(
+                nativeHaptics,
+                'impact',
+                { style: mapImpactStyle('MEDIUM') },
+                onReject
+            );
+            if (!ok) return false;
             scheduleTimer(() => {
-                Promise.resolve(
-                    nativeHaptics.impact({ style: mapImpactStyle('MEDIUM') })
-                ).catch(() => {});
+                invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('MEDIUM') });
             }, 64);
             scheduleTimer(() => {
-                Promise.resolve(
-                    nativeHaptics.impact({ style: mapImpactStyle('HEAVY') })
-                ).catch(() => {});
+                invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('HEAVY') });
             }, 130);
-        } else if (type === 'combo') {
+            return true;
+        }
+        if (type === 'combo') {
             cancelPending();
-            task = nativeHaptics.impact({ style: mapImpactStyle('LIGHT') });
+            const ok = invokeNativeMethod(
+                nativeHaptics,
+                'impact',
+                { style: mapImpactStyle('LIGHT') },
+                onReject
+            );
+            if (!ok) return false;
             scheduleTimer(() => {
-                Promise.resolve(
-                    nativeHaptics.impact({ style: mapImpactStyle('MEDIUM') })
-                ).catch(() => {});
+                invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('MEDIUM') });
             }, 56);
             scheduleTimer(() => {
-                Promise.resolve(
-                    nativeHaptics.impact({ style: mapImpactStyle('HEAVY') })
-                ).catch(() => {});
+                invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('HEAVY') });
             }, 116);
-        } else if (type === 'success' || type === 'correct') {
-            task = nativeHaptics.notification({ type: 'SUCCESS' });
-        } else if (type === 'warning') {
-            task = nativeHaptics.notification({ type: 'WARNING' });
-        } else if (type === 'error' || type === 'delete') {
-            task = nativeHaptics.notification({ type: 'ERROR' });
-        } else if (type === 'diagnostic') {
+            return true;
+        }
+        if (type === 'success' || type === 'correct') {
+            return invokeNativeMethod(nativeHaptics, 'notification', { type: 'SUCCESS' }, onReject);
+        }
+        if (type === 'warning') {
+            return invokeNativeMethod(nativeHaptics, 'notification', { type: 'WARNING' }, onReject);
+        }
+        if (type === 'error' || type === 'delete') {
+            return invokeNativeMethod(nativeHaptics, 'notification', { type: 'ERROR' }, onReject);
+        }
+        if (type === 'diagnostic') {
             cancelPending();
-            task = nativeHaptics.impact({ style: 'HEAVY' });
+            const ok = invokeNativeMethod(nativeHaptics, 'impact', { style: 'HEAVY' }, onReject);
+            if (!ok) return false;
             scheduleTimer(() => {
-                Promise.resolve(
-                    nativeHaptics.impact({ style: 'HEAVY' })
-                ).catch(() => {});
+                invokeNativeMethod(nativeHaptics, 'impact', { style: 'HEAVY' });
             }, 110);
-        } else {
-            const baseStyle =
-                type === 'key' ||
-                type === 'tap' ||
-                type === 'focus' ||
-                type === 'sheetClose' ||
-                type === 'easy' ||
-                type === 'hint' ||
-                type === 'chargeTick'
-                    ? 'LIGHT'
-                    : type === 'confirm' || type === 'longPress'
-                        ? 'HEAVY'
-                        : 'MEDIUM';
-            task = nativeHaptics.impact({ style: mapImpactStyle(baseStyle) });
+            return true;
         }
 
-        Promise.resolve(task).catch(() => {
-            vibrateInBrowser(normalized);
-        });
-        return true;
+        const baseStyle =
+            type === 'key' ||
+            type === 'tap' ||
+            type === 'focus' ||
+            type === 'sheetClose' ||
+            type === 'easy' ||
+            type === 'hint' ||
+            type === 'chargeTick'
+                ? 'LIGHT'
+                : type === 'confirm' || type === 'longPress'
+                    ? 'HEAVY'
+                    : 'MEDIUM';
+        return invokeNativeMethod(
+            nativeHaptics,
+            'impact',
+            { style: mapImpactStyle(baseStyle) },
+            onReject
+        );
     };
 
     const vibratePattern = (
@@ -465,20 +504,20 @@
                 (_value, index) => index % 2 === 0
             );
             const peak = Math.max(...activePulses);
-            let task;
+            const onReject = () => vibrateInBrowser(scaled, { compat });
+            let ok = false;
             if (peak <= 18 && typeof nativeHaptics.impact === 'function') {
-                task = nativeHaptics.impact({ style: mapImpactStyle('LIGHT') });
+                ok = invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('LIGHT') }, onReject);
             } else if (peak <= 35 && typeof nativeHaptics.impact === 'function') {
-                task = nativeHaptics.impact({ style: mapImpactStyle('MEDIUM') });
+                ok = invokeNativeMethod(nativeHaptics, 'impact', { style: mapImpactStyle('MEDIUM') }, onReject);
             } else {
                 const duration = Math.max(40, Math.min(300, peak));
-                task = nativeHaptics.vibrate({ duration });
+                ok = invokeNativeMethod(nativeHaptics, 'vibrate', { duration }, onReject);
             }
-            Promise.resolve(task).catch(() => {
-                vibrateInBrowser(scaled, { compat });
-            });
-            recordTrigger(priority);
-            return true;
+            if (ok) {
+                recordTrigger(priority);
+            }
+            return ok;
         }
 
         const accepted = hasWebVibrateApi()

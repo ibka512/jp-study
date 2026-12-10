@@ -61,7 +61,7 @@ assert.match(serviceWorker, /'\.\/core-utils\.js(?:\?[^']*)?'/);
 assert.match(serviceWorker, /'\.\/haptics\.js(?:\?[^']*)?'/);
 assert.match(serviceWorker, /'\.\/release-info\.js'/);
 assert.match(serviceWorker, /staleWhileRevalidate/);
-assert.match(serviceWorker, /importScripts\('\.\/wordbanks\/assets\.js'\)/);
+assert.doesNotMatch(serviceWorker, /importScripts\('\.\/wordbanks\/assets\.js'\)/);
 assert.match(serviceWorker, /WORD_BANK_BASE_URL/);
 assert.doesNotMatch(serviceWorker, /wordbank-builder\.html/);
 assert.match(app, /renderRoteLearningUI\(wObj, displayMode\)/);

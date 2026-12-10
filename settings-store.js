@@ -90,12 +90,17 @@
     const set = (key, value, storage) => {
         const store = resolveStorage(storage);
         if (!store) return false;
-        if (value === null || value === undefined) {
-            store.removeItem(key);
+        try {
+            if (value === null || value === undefined) {
+                store.removeItem(key);
+                return true;
+            }
+            store.setItem(key, String(value));
             return true;
+        } catch (error) {
+            console.warn(`[SettingsStore] 写入 ${key} 失败`, error);
+            return false;
         }
-        store.setItem(key, String(value));
-        return true;
     };
 
     const remove = (key, storage) => {
@@ -133,8 +138,12 @@
         let applied = 0;
         for (const key of BACKUP_KEYS) {
             if (Object.prototype.hasOwnProperty.call(preferences, key)) {
-                store.setItem(key, String(preferences[key]));
-                applied += 1;
+                try {
+                    store.setItem(key, String(preferences[key]));
+                    applied += 1;
+                } catch (error) {
+                    console.warn(`[SettingsStore] 恢复 ${key} 失败`, error);
+                }
             }
         }
         return applied;

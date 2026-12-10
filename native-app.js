@@ -100,18 +100,22 @@
 
   const saveSettings = raw => {
     const settings = normalizeSettings(raw);
-    localStorage.setItem(
-      SETTINGS_STORAGE_KEY,
-      JSON.stringify(settings)
-    );
-    localStorage.setItem(
-      LEGACY_STORAGE.enabled,
-      String(settings.enabled)
-    );
-    localStorage.setItem(
-      LEGACY_STORAGE.time,
-      settings.reminderTime
-    );
+    try {
+      localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify(settings)
+      );
+      localStorage.setItem(
+        LEGACY_STORAGE.enabled,
+        String(settings.enabled)
+      );
+      localStorage.setItem(
+        LEGACY_STORAGE.time,
+        settings.reminderTime
+      );
+    } catch (error) {
+      console.warn('保存学习提醒设置失败', error);
+    }
     return settings;
   };
 

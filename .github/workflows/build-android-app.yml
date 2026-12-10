@@ -25,7 +25,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: zhongri-android-debug
@@ -111,14 +110,14 @@ jobs:
           test -s release.keystore
           keytool -list \
             -keystore release.keystore \
-            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
             -alias "$ANDROID_KEY_ALIAS" >/dev/null
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
 
-      - name: 配置 Debug 与 Release 持久签名
+      - name: 配置 Release 持久签名与 Debug 测试包隔离
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         run: node scripts/configure-android-signing.mjs 2>&1 | tee signing-config.log
         env:
@@ -143,11 +142,11 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
-      - name: 上传测试版 APK
+      - name: 上传测试版 APK（测试版，独立包名，不可覆盖正式版）
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: zhongri-android-debug
+          name: zhongri-android-debug-signed-test
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -173,7 +172,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: 自动提交失败诊断（供 AI 助手读取）
+      - name: 生成失败诊断摘要（已脱敏）
         if: failure()
         run: |
           python3 - <<'PY'
@@ -187,7 +186,6 @@ jobs:
                   "ANDROID_KEY_ALIAS",
                   "ANDROID_KEY_PASSWORD",
                   "ANDROID_KEYSTORE_BASE64",
-                  "GH_TOKEN",
               )
           ]
           secrets = [s for s in secrets if s and len(s) >= 3]
@@ -204,7 +202,7 @@ jobs:
               f"- 运行编号：{os.environ.get('GITHUB_RUN_NUMBER', '')}",
               f"- 运行链接：{os.environ.get('GITHUB_SERVER_URL', '')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}",
               "",
-              "> 这份报告由构建流程自动创建（已脱敏并排除签名配置日志），供定位问题，修复后可关闭。",
+              "> 这份报告仅写入本次运行摘要与短期诊断附件（已脱敏并排除签名配置日志），供定位问题。",
           ]
           log_files = [
               "npm-ci.log",
@@ -231,10 +229,18 @@ jobs:
               body = body[:55000] + "\n```\n\n>（日志超长已截断，完整日志请查看 Actions 运行页面）\n"
           Path("failure-report.md").write_text(body, encoding="utf-8")
           PY
-          gh issue create --title "安卓构建失败自动诊断（运行 #${GITHUB_RUN_NUMBER}）" --body-file failure-report.md
+          cat failure-report.md >> "$GITHUB_STEP_SUMMARY"
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: 上传失败诊断日志（短期保留）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-failure-diagnostics
+          path: failure-report.md
+          if-no-files-found: ignore
+          retention-days: 3

@@ -54,9 +54,17 @@ if (process.env.REQUIRE_ANDROID_SIGNING === 'true') {
   requireMatch(gradle, /zhongri-release-signing/, '缺少持久 Android 签名配置');
   requireMatch(
     gradle,
-    /debug\s*\{[\s\S]*?signingConfig\s+signingConfigs\.release/,
-    'Debug APK 没有使用持久签名'
+    /buildTypes\s*\{[\s\S]*?release\s*\{[^}]*signingConfig\s+signingConfigs\.release/,
+    'Release 没有使用持久签名'
   );
+  requireMatch(
+    gradle,
+    /debug\s*\{[\s\S]*?applicationIdSuffix\s+"\.debug"/,
+    'Debug 测试包缺少 .debug 包名后缀'
+  );
+  if (/debug\s*\{[^}]*signingConfig\s+signingConfigs\.release/.test(gradle)) {
+    throw new Error('Debug 仍在使用发布签名，测试包可覆盖正式版');
+  }
 }
 
 console.log('Android 工程安全、版本、离线资源与签名检查通过');

@@ -28,6 +28,7 @@ const LOCAL_ASSETS = [
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
+  './wordbanks/word-sets.js',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
@@ -63,6 +64,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './fsrs-scheduler.js?v=tw-v1',
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
+  './wordbanks/word-sets.js',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'

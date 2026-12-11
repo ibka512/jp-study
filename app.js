@@ -5960,13 +5960,89 @@ const Model = {
       return options;
   },
 
+  getAvailableWordSets() {
+      const rawSets = globalThis.ZHONGRI_WORD_SETS;
+      if (!rawSets || typeof rawSets !== 'object') return [];
+      const rawMeta = globalThis.ZHONGRI_WORD_SET_META || {};
+      if (this._wordSetCache?.source !== rawSets) {
+          const map = new Map();
+          const specs = [
+              { id: 'highfreq690', defaultLabel: '高频词', icon: 'local_fire_department' },
+              { id: 'exam600', defaultLabel: '真题词', icon: 'fact_check' },
+              { id: 'must2287', defaultLabel: '必背词', icon: 'verified' }
+          ];
+          specs.forEach(spec => {
+              const list = rawSets[spec.id];
+              if (!Array.isArray(list) || list.length === 0) return;
+              const wordSet = new Set(list.map(w => String(w || '').trim().toLowerCase()).filter(Boolean));
+              const meta = rawMeta[spec.id] || {};
+              map.set(spec.id, {
+                  id: spec.id,
+                  label: meta.label || spec.defaultLabel,
+                  icon: spec.icon,
+                  count: wordSet.size,
+                  wordSet,
+                  meta
+              });
+          });
+          this._wordSetCache = { source: rawSets, map };
+      }
+      return [...this._wordSetCache.map.values()];
+  },
+
+  getSelectedWordSets(lang = this.state.currentLangMode) {
+      if (lang !== 'en') return [];
+      const available = this.getAvailableWordSets();
+      if (!available.length) return [];
+      let parsed = [];
+      try {
+          const raw = localStorage.getItem('lastWordSetFilter');
+          if (raw) {
+              const arr = JSON.parse(raw);
+              if (Array.isArray(arr)) parsed = arr;
+          }
+      } catch (_error) {}
+      const selected = new Set(parsed.map(id => String(id || '').trim()));
+      return available.map(item => item.id).filter(id => selected.has(id));
+  },
+
+  setSelectedWordSets(ids = []) {
+      const available = this.getAvailableWordSets();
+      const input = new Set((Array.isArray(ids) ? ids : []).map(id => String(id || '').trim()));
+      const normalized = available.map(item => item.id).filter(id => input.has(id));
+      if (normalized.length > 0) {
+          localStorage.setItem('lastWordSetFilter', JSON.stringify(normalized));
+      } else {
+          localStorage.removeItem('lastWordSetFilter');
+      }
+      return normalized;
+  },
+
+  matchesWordSets(word, wordSetIds = this.getSelectedWordSets(this.state.currentLangMode)) {
+      if (!Array.isArray(wordSetIds) || wordSetIds.length === 0) return true;
+      const available = this.getAvailableWordSets();
+      if (!available.length) return true;
+      const key = String(word?.word || '').trim().toLowerCase();
+      if (!key) return false;
+      for (const opt of available) {
+          if (wordSetIds.includes(opt.id) && opt.wordSet.has(key)) {
+              return true;
+          }
+      }
+      return false;
+  },
+
   getScopedWords(lang = this.state.currentLangMode, sourceCat = 'all', statusCat = 'all') {
       const targetLang = lang === 'en' ? 'en' : 'ja';
+      const activeWordSets = targetLang === 'en' ? this.getSelectedWordSets('en') : [];
       return this.db
           .map((w, i) => ({ w, i }))
           .filter(item => {
               if ((item.w.lang || 'ja') !== targetLang) return false;
               if (sourceCat && sourceCat !== 'all' && !this.checkFilter(item.w, sourceCat)) {
+                  return false;
+              }
+              if (activeWordSets.length > 0 && !this.matchesWordSets(item.w, activeWordSets)) {
                   return false;
               }
               if (statusCat && statusCat !== 'all' && !this.checkFilter(item.w, statusCat)) {
@@ -6094,13 +6170,21 @@ const Model = {
               : source === 'default'
                   ? '默认词库'
                   : source;
-      if (!status || status === 'all') {
-          return sourceLabel;
+      const parts = [sourceLabel];
+      if (lang === 'en') {
+          const activeIds = this.getSelectedWordSets('en');
+          if (activeIds.length > 0) {
+              const labelById = new Map(this.getAvailableWordSets().map(item => [item.id, item.label]));
+              const wordSetLabel = activeIds.map(id => labelById.get(id) || id).join('+');
+              if (wordSetLabel) parts.push(wordSetLabel);
+          }
       }
-      const statusOption = this.getStatusFilterOptions(lang, { includeKnown: true })
-          .find(opt => opt.cat === status);
-      const statusLabel = statusOption ? statusOption.shortText : status;
-      return `${sourceLabel} · ${statusLabel}`;
+      if (status && status !== 'all') {
+          const statusOption = this.getStatusFilterOptions(lang, { includeKnown: true })
+              .find(opt => opt.cat === status);
+          parts.push(statusOption ? statusOption.shortText : status);
+      }
+      return parts.join(' · ');
   },
 
   saveClears() {
@@ -7516,9 +7600,24 @@ const View = {
           tabsBar.setAttribute('role', 'tablist');
           tabsBar.setAttribute('aria-label', '选择词库范围');
 
+          const wordSetOptions = currentLang === 'en' ? Model.getAvailableWordSets() : [];
+          const showWordSets = currentLang === 'en' && wordSetOptions.length > 0;
+          let activeWordSets = showWordSets ? Model.getSelectedWordSets(currentLang) : [];
+
+          const wordSetLabelEl = showWordSets ? document.createElement('div') : null;
+          const wordSetBar = showWordSets ? document.createElement('div') : null;
+          if (wordSetLabelEl && wordSetBar) {
+              wordSetLabelEl.className = 'group-range-layer-label';
+              wordSetLabelEl.textContent = '2. 叠加词表筛选（可多选）';
+              wordSetBar.className = 'group-range-status-bar';
+              wordSetBar.dataset.layer = 'word-sets';
+              wordSetBar.setAttribute('role', 'group');
+              wordSetBar.setAttribute('aria-label', '叠加词表筛选（可多选）');
+          }
+
           const statusLabelEl = document.createElement('div');
           statusLabelEl.className = 'group-range-layer-label';
-          statusLabelEl.textContent = '2. 叠加掌握状态筛选';
+          statusLabelEl.textContent = showWordSets ? '3. 叠加掌握状态筛选' : '2. 叠加掌握状态筛选';
 
           const statusBar = document.createElement('div');
           statusBar.className = 'group-range-status-bar';
@@ -7567,14 +7666,53 @@ const View = {
                   btn.setAttribute('aria-selected', String(isAct));
               });
 
-              // 计算当前词库下各掌握状态的交集词数
+              let wordSetBaseWords = sourceEntry.words;
+              if (showWordSets && wordSetBar) {
+                  wordSetBar.innerHTML = '';
+                  wordSetOptions.forEach(opt => {
+                      let inSourceCount = 0;
+                      for (const w of sourceEntry.words) {
+                          const key = String(w.word || '').trim().toLowerCase();
+                          if (opt.wordSet.has(key)) inSourceCount += 1;
+                      }
+                      const isAct = activeWordSets.includes(opt.id);
+                      const chip = document.createElement('button');
+                      chip.type = 'button';
+                      chip.className = `group-range-status-chip is-library${isAct ? ' active' : ''}`;
+                      chip.dataset.wordSet = opt.id;
+                      chip.setAttribute('aria-pressed', String(isAct));
+                      chip.innerHTML = `
+                          <span class="material-symbols-rounded" aria-hidden="true">${opt.icon}</span>
+                          <span>${escapeHTML(opt.label)}</span>
+                          <small>${inSourceCount}</small>
+                      `;
+                      chip.addEventListener('click', () => {
+                          Hardware.playSound('click');
+                          Hardware.vibrate(10);
+                          const next = isAct
+                              ? activeWordSets.filter(id => id !== opt.id)
+                              : [...activeWordSets, opt.id];
+                          activeWordSets = Model.setSelectedWordSets(next);
+                          activeChunk = 0;
+                          this.renderStudyScope();
+                          renderActiveView();
+                      });
+                      wordSetBar.appendChild(chip);
+                  });
+
+                  if (activeWordSets.length > 0) {
+                      wordSetBaseWords = sourceEntry.words.filter(w => Model.matchesWordSets(w, activeWordSets));
+                  }
+              }
+
+              // 计算当前词库（叠加词表后）下各掌握状态的交集词数
               const statusCounts = new Map();
               statusOptions.forEach(opt => {
                   if (opt.cat === 'all') {
-                      statusCounts.set(opt.cat, sourceEntry.words.length);
+                      statusCounts.set(opt.cat, wordSetBaseWords.length);
                   } else {
                       let cnt = 0;
-                      for (const w of sourceEntry.words) {
+                      for (const w of wordSetBaseWords) {
                           if (Model.checkFilter(w, opt.cat)) cnt += 1;
                       }
                       statusCounts.set(opt.cat, cnt);
@@ -7614,9 +7752,12 @@ const View = {
               const activeStatusObj =
                   statusOptions.find(s => s.cat === activeStatus) || statusOptions[0];
               const words = activeStatus === 'all'
-                  ? sourceEntry.words
-                  : sourceEntry.words.filter(w => Model.checkFilter(w, activeStatus));
+                  ? wordSetBaseWords
+                  : wordSetBaseWords.filter(w => Model.checkFilter(w, activeStatus));
               const scopeLabel = Model.formatScopeLabel(sourceEntry.cat, activeStatus, currentLang);
+              const emptyMsg = activeWordSets.length > 0
+                  ? '所选词表在当前范围里没有词'
+                  : '当前筛选范围内没有词';
 
               sectionHost.innerHTML = '';
 
@@ -7637,13 +7778,17 @@ const View = {
                       }).length;
                   }
 
+                  const previewSummary = words.length === 0
+                      ? escapeHTML(emptyMsg)
+                      : `范围内共 ${words.length.toLocaleString('zh-CN')} 词${isSkipEnabled ? `（跳过已掌握后剩余 ${effectiveCount.toLocaleString('zh-CN')} 词）` : ''}`;
+
                   const preview = document.createElement('div');
                   preview.className = 'filter-scope-preview';
                   preview.innerHTML = `
                       <div class="filter-scope-preview-copy">
                           <span class="filter-scope-preview-kicker">当前已选筛选范围</span>
                           <strong>${escapeHTML(scopeLabel)}</strong>
-                          <small>范围内共 ${words.length.toLocaleString('zh-CN')} 词${isSkipEnabled ? `（跳过已掌握后剩余 ${effectiveCount.toLocaleString('zh-CN')} 词）` : ''}</small>
+                          <small>${previewSummary}</small>
                       </div>
                       <button type="button" class="ui-primary-action filter-scope-confirm-btn"${words.length === 0 ? ' disabled' : ''}>
                           <span class="material-symbols-rounded" aria-hidden="true">check</span>
@@ -7656,6 +7801,20 @@ const View = {
                       applyFilterSelection(sourceEntry.cat, activeStatus);
                   });
                   sectionHost.appendChild(preview);
+                  return;
+              }
+
+              if (words.length === 0) {
+                  chunksBar.hidden = true;
+                  chunksBar.innerHTML = '';
+                  HorizontalScrollAdapter.refresh(tabsBar);
+                  HorizontalScrollAdapter.refresh(chunksBar);
+                  sectionHost.innerHTML = `
+                      <div class="group-range-empty" role="status">
+                          <span class="material-symbols-rounded" aria-hidden="true">spa</span>
+                          <strong>${escapeHTML(emptyMsg)}</strong>
+                      </div>
+                  `;
                   return;
               }
 
@@ -7833,6 +7992,10 @@ const View = {
 
           container.appendChild(sourceLabelEl);
           container.appendChild(tabsBar);
+          if (wordSetLabelEl && wordSetBar) {
+              container.appendChild(wordSetLabelEl);
+              container.appendChild(wordSetBar);
+          }
           container.appendChild(statusLabelEl);
           container.appendChild(statusBar);
           container.appendChild(chunksBar);
@@ -13216,20 +13379,25 @@ if (testVibrateBtn) {
         mode: 'group',
         lang: currentLang
     });
-    const groupKey = Model.buildStudyGroupKey(
-        parsed.source,
-        parsed.status,
-        parsed.groupIndex
-    );
     const groupWords = Model.getScopedWords(
         currentLang,
         parsed.source,
         parsed.status
     );
 
-    const groupRange = ROTE_CORE.getGroupRange(
-        parsed.groupIndex,
+    let activeGroupIndex = parsed.groupIndex;
+    let groupRange = ROTE_CORE.getGroupRange(
+        activeGroupIndex,
         groupWords.length
+    );
+    if (groupWords.length > 0 && !groupRange.hasWords && currentLang === 'en' && Model.getSelectedWordSets('en').length > 0) {
+        activeGroupIndex = 0;
+        groupRange = ROTE_CORE.getGroupRange(0, groupWords.length);
+    }
+    const groupKey = Model.buildStudyGroupKey(
+        parsed.source,
+        parsed.status,
+        activeGroupIndex
     );
     const sourceWords = groupWords.slice(
         groupRange.start,
@@ -13577,6 +13745,13 @@ if (testVibrateBtn) {
   startFilterTest() {
       const sourceWords = this.getFilterTestWords();
       if (sourceWords.length === 0) {
+          if (Model.state.currentLangMode === 'en' && Model.getSelectedWordSets('en').length > 0) {
+              const rawVal = View.getEl('test-range-select')?.value;
+              const parsed = Model.parseStudyScopeKey(rawVal, { mode: 'filter', lang: 'en' });
+              if (Model.getScopedWords('en', parsed.source, parsed.status).length === 0) {
+                  return showToast('所选词表在当前范围里没有词');
+              }
+          }
           return showConfirm('此维度已圆满', '当前范围内该模式对应的「维度杠」已全部点亮。是否前往设置关闭「智能跳过」？', () => {
               Nav.switchTab('tab-settings', 'settings|应用设置', document.querySelector('[data-target="tab-settings"]'));
           });

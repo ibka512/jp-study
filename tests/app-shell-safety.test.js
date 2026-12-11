@@ -164,10 +164,12 @@ assert.match(index, /id="setting-study-reminder-mode"/);
 assert.match(index, /id="setting-study-reminder-exact"/);
 assert.match(index, /name="study-reminder-weekday"/);
 assert.match(serviceWorker, /SKIP_WAITING/);
+const localAssetsBlock = serviceWorker.match(/\/\/ @sync-shell-assets:local:start[\s\S]*?\/\/ @sync-shell-assets:local:end/)[0];
 assert.doesNotMatch(
-    serviceWorker.match(/\/\/ @sync-shell-assets:local:start[\s\S]*?\/\/ @sync-shell-assets:local:end/)[0],
-    /wordbanks\//
+    localAssetsBlock,
+    /wordbanks\/(?:assets\.js|finalize\.js|(?:ja|en)-\d+\.js)/
 );
+assert.match(localAssetsBlock, /'\.\/wordbanks\/word-sets\.js'/);
 assert.match(index, /<script src="vendor\/idb-keyval\.umd\.js"><\/script>/);
 assert.doesNotMatch(index, /idb-keyval@6\/dist\/umd\.js/);
 {

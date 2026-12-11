@@ -48,7 +48,7 @@ try {
 // Preserve order: core shell files + HTML resources (wordbanks are cached on demand at runtime)
 const localAssets = ['./', './index.html'];
 for (const asset of uniqueLocalResources) {
-  if (asset.startsWith('./wordbanks/')) continue;
+  if (asset.startsWith('./wordbanks/') && asset !== './wordbanks/word-sets.js') continue;
   if (!localAssets.includes(asset)) {
     localAssets.push(asset);
   }

@@ -121,7 +121,7 @@ test('P1-2: install 仅预缓存壳层资源，不预缓存 wordbanks/ 且不直
     const cachedUrls = precacheBuckets.flatMap(bucket => [...bucket.keys()]);
 
     assert.equal(
-        cachedUrls.some(url => url.includes('/wordbanks/')),
+        cachedUrls.some(url => /\/wordbanks\/(?:assets\.js|finalize\.js|(?:ja|en)-\d+\.js)/.test(url)),
         false,
         `预缓存不应包含 wordbanks/ 分片或清单，实际包含: ${cachedUrls.filter(u => u.includes('/wordbanks/')).join(', ')}`
     );
@@ -131,7 +131,7 @@ test('P1-2: install 仅预缓存壳层资源，不预缓存 wordbanks/ 且不直
         .map(match => match[1])
         .filter(url => !url.startsWith('https:') && !url.includes('${'))
         .map(url => `./${url.replace(/^\.\//, '')}`)
-        .filter(url => !url.startsWith('./wordbanks/'));
+        .filter(url => !url.startsWith('./wordbanks/') || url === './wordbanks/word-sets.js');
 
     for (const resource of shellResources) {
         const expectedUrl = new URL(resource, 'https://example.test/app/').href;

@@ -6,9 +6,40 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+DOCS_SRC = REPO_ROOT / "docs-src"
+WORDSETS_JS = REPO_ROOT / "wordbanks" / "word-sets.js"
+
+NODE_READ_SETS = (
+    "const vm=require('vm'), fs=require('fs');"
+    "const ctx={window:{}}; ctx.globalThis=ctx;"
+    "vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'), ctx);"
+    "const s=ctx.window.ZHONGRI_WORD_SETS;"
+    "console.log(JSON.stringify({"
+    "highfreq690:s.highfreq690.length, exam600:s.exam600.length, must2287:s.must2287.length,"
+    "metaKeys:Object.keys(ctx.window.ZHONGRI_WORD_SET_META),"
+    "allLower:Object.values(s).every(a=>a.every(w=>w===w.trim().toLowerCase())),"
+    "dupes:Object.fromEntries(Object.entries(s).map(([k,a])=>[k,a.length-new Set(a).size]))"
+    "}));"
+)
 
 
 class BuildWordSetsTests(unittest.TestCase):
+    def test_committed_word_sets_asset_is_valid_and_complete(self):
+        """CI 里没有 docs-src（已 gitignore），改为校验随仓库发布的生成物。"""
+        res = subprocess.run(
+            ["node", "-e", NODE_READ_SETS, str(WORDSETS_JS)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        summary = json.loads(res.stdout)
+        self.assertEqual(summary["highfreq690"], 682)
+        self.assertEqual(summary["exam600"], 600)
+        self.assertEqual(summary["must2287"], 2287)
+        self.assertEqual(summary["metaKeys"], ["highfreq690", "exam600", "must2287"])
+        self.assertTrue(summary["allLower"], "词表应已小写归一")
+        self.assertEqual(summary["dupes"], {"highfreq690": 0, "exam600": 0, "must2287": 0})
+
     def test_normalize_headword_rules(self):
         from tools.build_word_sets import normalize_headword
 
@@ -48,11 +79,11 @@ tags: [测试]
             ["apple", "a.m.", "liter/litre", "the pacific ocean", "meter", "ok"],
         )
 
+    @unittest.skipUnless(DOCS_SRC.is_dir(), "docs-src/ 仅本地存在（已 gitignore），CI 跳过")
     def test_build_word_sets_from_docs_src_counts_and_determinism(self):
         from tools.build_word_sets import build_word_sets, render_word_sets_js
 
-        docs_src = REPO_ROOT / "docs-src"
-        self.assertTrue(docs_src.is_dir(), "docs-src/ 应存在用于生成词表")
+        docs_src = DOCS_SRC
 
         word_sets, meta = build_word_sets(docs_src)
         self.assertEqual(list(word_sets.keys()), ["highfreq690", "exam600", "must2287"])
@@ -77,6 +108,7 @@ tags: [测试]
         js_second = render_word_sets_js(word_sets, meta)
         self.assertEqual(js_first, js_second)
 
+    @unittest.skipUnless(DOCS_SRC.is_dir(), "docs-src/ 仅本地存在（已 gitignore），CI 跳过")
     def test_cli_generates_deterministic_browser_js(self):
         with tempfile.TemporaryDirectory() as tmp:
             out_path = Path(tmp) / "word-sets.js"
@@ -85,7 +117,7 @@ tags: [测试]
                     sys.executable,
                     str(REPO_ROOT / "tools/build_word_sets.py"),
                     "--src",
-                    str(REPO_ROOT / "docs-src"),
+                    str(DOCS_SRC),
                     "--out",
                     str(out_path),
                 ],

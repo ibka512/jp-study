@@ -1,0 +1,760 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.ZhongriSync = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const CONFIG_STORAGE_KEY = 'zhongriSyncConfig_v1';
+  const LOCAL_BACKUP_KEY = 'zhongriSyncLocalBackup_v1';
+  const DEFAULT_ENDPOINT = 'https://zhongri-sync.moyu54433.workers.dev';
+  const AUTO_PUSH_DEBOUNCE_MS = 30000;
+  const CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+  const CODE_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
+
+  const ARRAY_FIELDS = new Set(['userWords', 'folders', 'stars', 'records', 'fsrsReviewLogs']);
+  const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards']);
+  const SYNC_FIELDS = [
+    'userWords',
+    'wordOverrides',
+    'folders',
+    'folderLangs',
+    'stars',
+    'records',
+    'mtGroupClears',
+    'mtWordClears',
+    'fsrsCards',
+    'fsrsReviewLogs'
+  ];
+
+  function isPlainObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  function cloneValue(value) {
+    if (typeof structuredClone === 'function') {
+      try {
+        return structuredClone(value);
+      } catch (_) {}
+    }
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function stableStringify(value) {
+    if (Array.isArray(value)) {
+      return '[' + value.map(stableStringify).join(',') + ']';
+    }
+    if (isPlainObject(value)) {
+      const keys = Object.keys(value).sort();
+      return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
+    }
+    return JSON.stringify(value);
+  }
+
+  function computeHash(data) {
+    const str = stableStringify(data);
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= c + i;
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function generateSyncCode(length = 32) {
+    const size = Math.max(32, Math.min(128, Number(length) || 32));
+    const bytes = new Uint8Array(size);
+    const cryptoObj = globalThis.crypto;
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+      cryptoObj.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < size; i++) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+    let out = '';
+    for (let i = 0; i < size; i++) {
+      out += CODE_ALPHABET[bytes[i] & 63]; // 64-char alphabet -> zero modulo bias
+    }
+    return out;
+  }
+
+  function generateDeviceId() {
+    return 'dev_' + generateSyncCode(32).slice(0, 16);
+  }
+
+  function isValidSyncCode(code) {
+    return typeof code === 'string' && CODE_REGEX.test(code.trim());
+  }
+
+  function normalizeEndpoint(endpoint) {
+    const raw = typeof endpoint === 'string' ? endpoint.trim() : '';
+    const cleaned = raw.replace(/\/+$/, '');
+    return cleaned || DEFAULT_ENDPOINT;
+  }
+
+  function collectLocalData(model) {
+    const src = model || {};
+    const out = {};
+    for (const field of SYNC_FIELDS) {
+      if (ARRAY_FIELDS.has(field)) {
+        const val = Array.isArray(src[field]) ? src[field] : [];
+        out[field] = cloneValue(field === 'fsrsReviewLogs' ? val.slice(-500) : val);
+      } else {
+        const val = isPlainObject(src[field]) ? src[field] : {};
+        out[field] = cloneValue(val);
+      }
+    }
+    return out;
+  }
+
+  function validateRemoteData(data) {
+    if (!isPlainObject(data)) {
+      return { ok: false, error: '云端数据格式异常，已保留本地数据' };
+    }
+    for (const field of SYNC_FIELDS) {
+      if (ARRAY_FIELDS.has(field)) {
+        if (!Array.isArray(data[field])) {
+          return { ok: false, error: `云端数据字段 ${field} 格式异常，已保留本地数据` };
+        }
+      } else if (!isPlainObject(data[field])) {
+        return { ok: false, error: `云端数据字段 ${field} 格式异常，已保留本地数据` };
+      }
+    }
+    return { ok: true };
+  }
+
+  function isLocalDataEmpty(data) {
+    if (!isPlainObject(data)) return true;
+    const defaultFolders = new Set(['默认词库', '四级词汇', '六级词汇']);
+    const foldersEmpty = !Array.isArray(data.folders) || data.folders.every(f => defaultFolders.has(f));
+    return (
+      foldersEmpty &&
+      (!Array.isArray(data.userWords) || data.userWords.length === 0) &&
+      (!isPlainObject(data.wordOverrides) || Object.keys(data.wordOverrides).length === 0) &&
+      (!Array.isArray(data.stars) || data.stars.length === 0) &&
+      (!Array.isArray(data.records) || data.records.length === 0) &&
+      (!isPlainObject(data.mtGroupClears) || Object.keys(data.mtGroupClears).length === 0) &&
+      (!isPlainObject(data.mtWordClears) || Object.keys(data.mtWordClears).length === 0) &&
+      (!isPlainObject(data.fsrsCards) || Object.keys(data.fsrsCards).length === 0) &&
+      (!Array.isArray(data.fsrsReviewLogs) || data.fsrsReviewLogs.length === 0)
+    );
+  }
+
+  function decideSyncAction({
+    hasRemote,
+    remoteUpdatedAt = 0,
+    localUpdatedAt = 0,
+    localEmpty = false,
+    localHash = '',
+    remoteHash = '',
+    lastSyncedHash = '',
+    now = 0
+  }) {
+    if (!hasRemote) return 'upload';
+    if (remoteHash && localHash && remoteHash === localHash) return 'noop';
+
+    if (lastSyncedHash && localHash === lastSyncedHash) {
+      return remoteUpdatedAt > localUpdatedAt ? 'download' : 'noop';
+    }
+
+    if (!lastSyncedHash && localEmpty && localUpdatedAt === 0) {
+      return remoteUpdatedAt > 0 ? 'download' : 'upload';
+    }
+
+    let effectiveLocalUpdatedAt = localUpdatedAt || 0;
+    if (lastSyncedHash && localHash !== lastSyncedHash) {
+      effectiveLocalUpdatedAt = Math.max(effectiveLocalUpdatedAt, now || 0);
+    }
+
+    return remoteUpdatedAt > effectiveLocalUpdatedAt ? 'download' : 'upload';
+  }
+
+  function mapHttpError(status, payload) {
+    const code = payload && typeof payload.error === 'string' ? payload.error : '';
+    if (status === 401 || code === 'unauthorized') return '同步码不对';
+    if (status === 400 && code === 'invalid_sync_code') return '同步码格式不对（需 32–128 位字母、数字、- 或 _）';
+    if (status === 413 || code === 'payload_too_large') return '同步数据超过 1.5MB 上限';
+    if (status === 403) return '当前页面来源未获同步服务允许';
+    if (status === 409) return '云端有更新版本，请重试同步';
+    if (status >= 500) return '云端同步服务暂时不可用';
+    return `同步失败（HTTP ${status}）`;
+  }
+
+  function formatTimestamp(ms) {
+    if (!ms || !Number.isFinite(ms)) return '';
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(ms));
+    } catch (_) {
+      return new Date(ms).toISOString();
+    }
+  }
+
+  function resolveLexicalGlobal(name, override) {
+    if (override) return override;
+    try {
+      if (name === 'Model' && typeof Model !== 'undefined') return Model;
+      if (name === 'View' && typeof View !== 'undefined') return View;
+      if (name === 'Controller' && typeof Controller !== 'undefined') return Controller;
+    } catch (_) {}
+    return globalThis[name] || null;
+  }
+
+  function createSyncClient(options = {}) {
+    const getStorage = () => options.localStorage || globalThis.localStorage;
+    const getFetch = () => options.fetch || globalThis.fetch;
+    const getWin = () => options.window || (typeof window !== 'undefined' ? window : globalThis);
+    const getDoc = () => options.document || (typeof document !== 'undefined' ? document : null);
+    const getNav = () => options.navigator || (typeof navigator !== 'undefined' ? navigator : null);
+    const getNow = () => (typeof options.now === 'function' ? options.now() : Date.now());
+    const debounceMs = typeof options.debounceMs === 'number' ? options.debounceMs : AUTO_PUSH_DEBOUNCE_MS;
+
+    let isSyncing = false;
+    let isApplyingRemote = false;
+    let debounceTimer = null;
+    let lastError = '';
+    let lifecycleInstalled = false;
+
+    function getConfig() {
+      const storage = getStorage();
+      let parsed = {};
+      try {
+        const raw = storage?.getItem?.(CONFIG_STORAGE_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (isPlainObject(obj)) parsed = obj;
+        }
+      } catch (_) {}
+
+      const deviceId = typeof parsed.deviceId === 'string' && parsed.deviceId
+        ? parsed.deviceId
+        : generateDeviceId();
+      const config = {
+        enabled: parsed.enabled === true,
+        code: typeof parsed.code === 'string' ? parsed.code.trim() : '',
+        deviceId,
+        endpoint: normalizeEndpoint(parsed.endpoint),
+        lastSyncAt: typeof parsed.lastSyncAt === 'number' ? parsed.lastSyncAt : null,
+        lastDirection: typeof parsed.lastDirection === 'string' ? parsed.lastDirection : '',
+        localUpdatedAt: typeof parsed.localUpdatedAt === 'number' ? parsed.localUpdatedAt : 0,
+        lastSyncedHash: typeof parsed.lastSyncedHash === 'string' ? parsed.lastSyncedHash : ''
+      };
+
+      if (!parsed.deviceId && storage?.setItem) {
+        try {
+          storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
+        } catch (_) {}
+      }
+      return config;
+    }
+
+    function saveConfig(patch = {}) {
+      const current = getConfig();
+      const next = {
+        ...current,
+        ...patch
+      };
+      next.enabled = next.enabled === true;
+      next.code = typeof next.code === 'string' ? next.code.trim() : '';
+      next.endpoint = normalizeEndpoint(next.endpoint);
+      if (!next.deviceId) next.deviceId = generateDeviceId();
+      try {
+        getStorage()?.setItem?.(CONFIG_STORAGE_KEY, JSON.stringify(next));
+      } catch (_) {}
+      renderStatus();
+      return next;
+    }
+
+    function isOnline() {
+      const nav = getNav();
+      return !nav || nav.onLine !== false;
+    }
+
+    function renderStatus(stateOverride = null) {
+      const doc = getDoc();
+      if (!doc || typeof doc.getElementById !== 'function') return;
+      const statusEl = doc.getElementById('cloud-sync-status');
+      const syncBtn = doc.getElementById('btn-cloud-sync-now');
+      if (syncBtn) {
+        syncBtn.disabled = isSyncing;
+      }
+      if (!statusEl) return;
+
+      const cfg = getConfig();
+      if (stateOverride === 'syncing') {
+        statusEl.textContent = '正在同步…';
+        statusEl.dataset.state = 'syncing';
+        return;
+      }
+      if (lastError) {
+        statusEl.textContent = lastError;
+        statusEl.dataset.state = 'error';
+        return;
+      }
+      if (!cfg.enabled) {
+        statusEl.textContent = '未开启云端同步';
+        statusEl.dataset.state = 'idle';
+        return;
+      }
+      if (!cfg.code) {
+        statusEl.textContent = '请填写或生成同步码';
+        statusEl.dataset.state = 'idle';
+        return;
+      }
+      if (cfg.lastSyncAt) {
+        const dirText = cfg.lastDirection === 'upload'
+          ? '上传'
+          : cfg.lastDirection === 'download'
+            ? '下载'
+            : '已是最新';
+        statusEl.textContent = `上次同步：${formatTimestamp(cfg.lastSyncAt)} · ${dirText}`;
+        statusEl.dataset.state = 'ok';
+        return;
+      }
+      statusEl.textContent = '已开启，等待首次同步';
+      statusEl.dataset.state = 'idle';
+    }
+
+    async function backupLocalState(localData, deviceId, now) {
+      const controller = resolveLexicalGlobal('Controller', options.controller);
+      if (controller && typeof controller.storePreImportRestorePoint === 'function') {
+        try {
+          await controller.storePreImportRestorePoint('pre-cloud-sync');
+          return;
+        } catch (_) {}
+      }
+      const storage = getStorage();
+      if (storage?.setItem) {
+        storage.setItem(
+          LOCAL_BACKUP_KEY,
+          JSON.stringify({
+            savedAt: now,
+            deviceId,
+            data: localData
+          })
+        );
+      }
+    }
+
+    async function applyRemoteState(remote, localData, config, now, conflictResolved = false) {
+      const validation = validateRemoteData(remote?.data);
+      if (!validation.ok) {
+        return { ok: false, error: validation.error };
+      }
+
+      const model = resolveLexicalGlobal('Model', options.model);
+      if (!model) {
+        return { ok: false, error: '应用尚未就绪，请稍后重试' };
+      }
+
+      await backupLocalState(localData, config.deviceId, now);
+
+      const remoteData = remote.data;
+      isApplyingRemote = true;
+      try {
+        for (const field of SYNC_FIELDS) {
+          if (field === 'fsrsReviewLogs') {
+            model[field] = cloneValue(remoteData[field]).slice(-500);
+          } else {
+            model[field] = cloneValue(remoteData[field]);
+          }
+        }
+        if (typeof model.rebuildCombinedDB === 'function') {
+          model.rebuildCombinedDB();
+        }
+        if (typeof model.saveAllUserData === 'function') {
+          await model.saveAllUserData();
+        }
+        // Keep guard across a microtask so async zhongri-study-data-changed emits do not echo-push.
+        await Promise.resolve();
+      } finally {
+        isApplyingRemote = false;
+      }
+
+      const view = resolveLexicalGlobal('View', options.view);
+      try { view?.renderDashboard?.(); } catch (_) {}
+      try { view?.updateWordbankUI?.(); } catch (_) {}
+      try { view?.resetWordbankRenderer?.(); } catch (_) {}
+      try { view?.renderBookSelector?.(); } catch (_) {}
+
+      const appliedHash = computeHash(collectLocalData(model));
+      const remoteUpdatedAt = typeof remote.updatedAt === 'number' ? remote.updatedAt : now;
+      lastError = '';
+      saveConfig({
+        lastSyncAt: now,
+        lastDirection: 'download',
+        localUpdatedAt: remoteUpdatedAt,
+        lastSyncedHash: appliedHash
+      });
+
+      return {
+        ok: true,
+        direction: 'download',
+        updatedAt: remoteUpdatedAt,
+        ...(conflictResolved ? { conflictResolved: true } : {})
+      };
+    }
+
+    async function requestJson(url, init) {
+      const fetchFn = getFetch();
+      if (typeof fetchFn !== 'function') {
+        return { networkError: '当前环境不支持网络同步' };
+      }
+      let res;
+      try {
+        res = await fetchFn(url, init);
+      } catch (_) {
+        return { networkError: '服务器连不上，请检查网络或服务地址' };
+      }
+      let body = null;
+      try {
+        body = await res.json();
+      } catch (_) {}
+      return { res, body };
+    }
+
+    async function syncNow(_opts = {}) {
+      const config = getConfig();
+      if (!config.enabled) {
+        lastError = '';
+        renderStatus();
+        return { ok: false, skipped: true, reason: 'disabled' };
+      }
+      if (!config.code) {
+        lastError = '';
+        renderStatus();
+        return { ok: false, skipped: true, reason: 'no_code' };
+      }
+      if (!isValidSyncCode(config.code)) {
+        const err = '同步码格式不对（需 32–128 位字母、数字、- 或 _）';
+        lastError = err;
+        renderStatus();
+        return { ok: false, error: err };
+      }
+      if (!isOnline()) {
+        const err = '当前处于离线状态';
+        lastError = err;
+        renderStatus();
+        return { ok: false, skipped: true, reason: 'offline', error: err };
+      }
+      if (isSyncing) {
+        return { ok: false, skipped: true, reason: 'busy' };
+      }
+
+      const model = resolveLexicalGlobal('Model', options.model);
+      if (!model) {
+        return { ok: false, skipped: true, reason: 'model_not_ready' };
+      }
+
+      isSyncing = true;
+      lastError = '';
+      renderStatus('syncing');
+
+      try {
+        const now = getNow();
+        const localData = collectLocalData(model);
+        const localHash = computeHash(localData);
+        const localEmpty = isLocalDataEmpty(localData);
+        const stateUrl = `${config.endpoint}/v1/state`;
+        const authHeaders = { Authorization: `Bearer ${config.code}` };
+
+        const getResult = await requestJson(stateUrl, {
+          method: 'GET',
+          headers: authHeaders
+        });
+        if (getResult.networkError) {
+          lastError = getResult.networkError;
+          return { ok: false, error: lastError };
+        }
+
+        const { res: getRes, body: getBody } = getResult;
+        let hasRemote = false;
+        let remoteState = null;
+
+        if (getRes.status === 404) {
+          hasRemote = false;
+        } else if (getRes.ok && isPlainObject(getBody)) {
+          hasRemote = true;
+          remoteState = getBody;
+        } else {
+          lastError = mapHttpError(getRes.status, getBody);
+          return { ok: false, error: lastError };
+        }
+
+        let remoteHash = '';
+        if (hasRemote) {
+          const check = validateRemoteData(remoteState.data);
+          if (!check.ok) {
+            lastError = check.error;
+            return { ok: false, error: lastError };
+          }
+          remoteHash = computeHash(collectLocalData(remoteState.data));
+        }
+
+        const action = decideSyncAction({
+          hasRemote,
+          remoteUpdatedAt: hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : 0,
+          localUpdatedAt: config.localUpdatedAt || 0,
+          localEmpty,
+          localHash,
+          remoteHash,
+          lastSyncedHash: config.lastSyncedHash || '',
+          now
+        });
+
+        if (action === 'noop') {
+          const remoteTs = hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : now;
+          lastError = '';
+          saveConfig({
+            lastSyncAt: now,
+            lastDirection: config.lastDirection || 'noop',
+            localUpdatedAt: Math.max(config.localUpdatedAt || 0, remoteTs),
+            lastSyncedHash: localHash
+          });
+          return { ok: true, direction: 'noop', updatedAt: remoteTs };
+        }
+
+        if (action === 'download') {
+          const applied = await applyRemoteState(remoteState, localData, config, now, false);
+          if (!applied.ok) lastError = applied.error;
+          return applied;
+        }
+
+        const putUpdatedAt = Math.max(now, config.localUpdatedAt || 0);
+        const putResult = await requestJson(stateUrl, {
+          method: 'PUT',
+          headers: {
+            ...authHeaders,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            data: localData,
+            updatedAt: putUpdatedAt,
+            deviceId: config.deviceId
+          })
+        });
+        if (putResult.networkError) {
+          lastError = putResult.networkError;
+          return { ok: false, error: lastError };
+        }
+
+        const { res: putRes, body: putBody } = putResult;
+        if (putRes.ok) {
+          lastError = '';
+          saveConfig({
+            lastSyncAt: now,
+            lastDirection: 'upload',
+            localUpdatedAt: putUpdatedAt,
+            lastSyncedHash: localHash
+          });
+          return { ok: true, direction: 'upload', updatedAt: putUpdatedAt };
+        }
+
+        if (putRes.status === 409) {
+          const retryGet = await requestJson(stateUrl, {
+            method: 'GET',
+            headers: authHeaders
+          });
+          if (retryGet.networkError) {
+            lastError = retryGet.networkError;
+            return { ok: false, error: lastError };
+          }
+          if (retryGet.res.ok && isPlainObject(retryGet.body)) {
+            const applied = await applyRemoteState(retryGet.body, localData, config, now, true);
+            if (!applied.ok) lastError = applied.error;
+            return applied;
+          }
+          lastError = mapHttpError(retryGet.res.status, retryGet.body);
+          return { ok: false, error: lastError };
+        }
+
+        lastError = mapHttpError(putRes.status, putBody);
+        return { ok: false, error: lastError };
+      } catch (_) {
+        lastError = '同步过程中发生异常，已保留本地数据';
+        return { ok: false, error: lastError };
+      } finally {
+        isSyncing = false;
+        renderStatus();
+      }
+    }
+
+    function scheduleDebouncedPush() {
+      const cfg = getConfig();
+      if (!cfg.enabled || !isValidSyncCode(cfg.code) || !isOnline()) {
+        return;
+      }
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        const latest = getConfig();
+        if (latest.enabled && isValidSyncCode(latest.code) && isOnline()) {
+          void syncNow({ reason: 'auto-change' });
+        }
+      }, debounceMs);
+    }
+
+    function bindUI() {
+      const doc = getDoc();
+      if (!doc || typeof doc.getElementById !== 'function') return;
+
+      const enabledEl = doc.getElementById('setting-cloud-sync-enabled');
+      const codeEl = doc.getElementById('setting-cloud-sync-code');
+      const genBtn = doc.getElementById('btn-cloud-sync-generate');
+      const endpointEl = doc.getElementById('setting-cloud-sync-endpoint');
+      const nowBtn = doc.getElementById('btn-cloud-sync-now');
+      const cfg = getConfig();
+
+      if (enabledEl) {
+        enabledEl.checked = cfg.enabled;
+        if (!enabledEl.dataset?.syncBound) {
+          if (enabledEl.dataset) enabledEl.dataset.syncBound = 'true';
+          enabledEl.addEventListener('change', () => {
+            lastError = '';
+            saveConfig({ enabled: enabledEl.checked });
+          });
+        }
+      }
+
+      if (codeEl) {
+        codeEl.value = cfg.code;
+        if (!codeEl.dataset?.syncBound) {
+          if (codeEl.dataset) codeEl.dataset.syncBound = 'true';
+          const commitCode = () => {
+            lastError = '';
+            saveConfig({ code: codeEl.value.trim() });
+          };
+          codeEl.addEventListener('change', commitCode);
+          codeEl.addEventListener('blur', commitCode);
+        }
+      }
+
+      if (genBtn && !genBtn.dataset?.syncBound) {
+        if (genBtn.dataset) genBtn.dataset.syncBound = 'true';
+        genBtn.addEventListener('click', () => {
+          const code = generateSyncCode(32);
+          lastError = '';
+          if (codeEl) codeEl.value = code;
+          saveConfig({ code });
+        });
+      }
+
+      if (endpointEl) {
+        endpointEl.value = cfg.endpoint || DEFAULT_ENDPOINT;
+        if (!endpointEl.dataset?.syncBound) {
+          if (endpointEl.dataset) endpointEl.dataset.syncBound = 'true';
+          const commitEndpoint = () => {
+            lastError = '';
+            const nextCfg = saveConfig({ endpoint: endpointEl.value });
+            endpointEl.value = nextCfg.endpoint;
+          };
+          endpointEl.addEventListener('change', commitEndpoint);
+          endpointEl.addEventListener('blur', commitEndpoint);
+        }
+      }
+
+      if (nowBtn && !nowBtn.dataset?.syncBound) {
+        if (nowBtn.dataset) nowBtn.dataset.syncBound = 'true';
+        nowBtn.addEventListener('click', () => {
+          if (codeEl) saveConfig({ code: codeEl.value.trim() });
+          if (endpointEl) saveConfig({ endpoint: endpointEl.value });
+          void syncNow({ reason: 'manual' });
+        });
+      }
+
+      renderStatus();
+    }
+
+    function installLifecycle() {
+      if (lifecycleInstalled) return;
+      lifecycleInstalled = true;
+
+      const win = getWin();
+      const doc = getDoc();
+
+      if (win && typeof win.addEventListener === 'function') {
+        win.addEventListener('zhongri-study-data-changed', () => {
+          if (isApplyingRemote) return;
+          saveConfig({ localUpdatedAt: getNow() });
+          scheduleDebouncedPush();
+        });
+      }
+
+      if (doc && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('visibilitychange', () => {
+          if (doc.visibilityState !== 'visible') return;
+          const cfg = getConfig();
+          if (cfg.enabled && isValidSyncCode(cfg.code) && isOnline()) {
+            void syncNow({ reason: 'visibility' });
+          }
+        });
+      }
+
+      const registerStartup = () => {
+        bindUI();
+        const controller = resolveLexicalGlobal('Controller', options.controller);
+        if (win?.ZhongriAppReady) {
+          Promise.resolve(win.ZhongriAppReady).then(() => {
+            const cfg = getConfig();
+            if (cfg.enabled && isValidSyncCode(cfg.code) && isOnline()) {
+              void syncNow({ reason: 'startup' });
+            }
+          });
+          return;
+        }
+        if (controller && typeof controller.registerInitExtension === 'function') {
+          controller.registerInitExtension('cloud-sync', () => {
+            const cfg = getConfig();
+            if (cfg.enabled && isValidSyncCode(cfg.code) && isOnline()) {
+              void syncNow({ reason: 'startup' });
+            }
+          });
+        }
+      };
+
+      if (doc && doc.readyState === 'loading' && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('DOMContentLoaded', registerStartup, { once: true });
+      } else {
+        registerStartup();
+      }
+    }
+
+    return {
+      DEFAULT_ENDPOINT,
+      CONFIG_STORAGE_KEY,
+      LOCAL_BACKUP_KEY,
+      SYNC_FIELDS,
+      generateSyncCode,
+      isValidSyncCode,
+      collectLocalData,
+      validateRemoteData,
+      decideSyncAction,
+      getConfig,
+      saveConfig,
+      syncNow,
+      bindUI,
+      installLifecycle
+    };
+  }
+
+  const defaultClient = createSyncClient();
+  if (typeof document !== 'undefined') {
+    defaultClient.installLifecycle();
+  }
+
+  return {
+    ...defaultClient,
+    createSyncClient
+  };
+});

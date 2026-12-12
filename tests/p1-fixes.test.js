@@ -258,7 +258,7 @@ test('P1-1: BottomSheet 字典查询与 renderRecycleBin 不泄漏原生函数�
     assert.match(recycleList.innerHTML, /项目/);
 });
 
-test('P1-4: 4 个自动写库工作流跑完整测试且 3 个 workflow_dispatch 不跳过参数校验', () => {
+test('P1-4: 4 个自动写库工作流跑完整测试且 3 个 workflow_dispatch 不跳过参数校验', (t) => {
     const fs = require('node:fs');
     const path = require('node:path');
     const root = path.resolve(__dirname, '..');
@@ -270,10 +270,18 @@ test('P1-4: 4 个自动写库工作流跑完整测试且 3 个 workflow_dispatch
         '.github/workflows/apply-wordbank-root-review.yml'
     ];
     const { execFileSync } = require('node:child_process');
+    let hasPyYaml = true;
+    try {
+        execFileSync('python3', ['-c', 'import yaml'], { stdio: 'ignore' });
+    } catch (_) {
+        hasPyYaml = false;
+    }
     for (const rel of writeWorkflows) {
         const fullPath = path.join(root, rel);
         const content = fs.readFileSync(fullPath, 'utf8');
-        execFileSync('python3', ['-c', 'import yaml, sys; data = yaml.safe_load(open(sys.argv[1], encoding="utf-8")); assert isinstance(data, dict) and "jobs" in data', fullPath], { cwd: root });
+        if (hasPyYaml) {
+            execFileSync('python3', ['-c', 'import yaml, sys; data = yaml.safe_load(open(sys.argv[1], encoding="utf-8")); assert isinstance(data, dict) and "jobs" in data', fullPath], { cwd: root });
+        }
         assert.match(content, /\bnpm test\b/, `${rel} 提交前应运行 npm test`);
         assert.match(content, /\bnpm run check:assets\b/, `${rel} 提交前应运行 npm run check:assets`);
         assert.match(content, /unittest/, `${rel} 提交前应运行 Python unittest`);
@@ -293,6 +301,10 @@ test('P1-4: 4 个自动写库工作流跑完整测试且 3 个 workflow_dispatch
         // 确认校验步骤没有被 if: github.event_name == 'push' 跳过
         const checkSection = content.slice(content.indexOf('校验运行参数'), content.indexOf('校验运行参数') + 800);
         assert.doesNotMatch(checkSection, /github\.event_name\s*==\s*['"]push['"]/, `${rel} 参数校验不应跳过 workflow_dispatch`);
+    }
+
+    if (!hasPyYaml) {
+        t.skip('本机 python3 缺少 PyYAML，跳过 YAML 解析（CI 会安装 pyyaml）');
     }
 });
 

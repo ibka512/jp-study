@@ -8,7 +8,7 @@ const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
 
-test('P0-4: 工作流移除 issues:write 与 gh issue create，使用 -storepass:env、Step Summary 和短期失败日志 artifact', () => {
+test('P0-4: 工作流移除 issues:write 与 gh issue create，使用 -storepass:env、Step Summary 和短期失败日志 artifact', (t) => {
     const workflowPath = path.join(ROOT, '.github', 'workflows', 'build-android-app.yml');
     const workflow = fs.readFileSync(workflowPath, 'utf8');
 
@@ -18,6 +18,17 @@ test('P0-4: 工作流移除 issues:write 与 gh issue create，使用 -storepass
     assert.match(workflow, /-storepass:env\s+ANDROID_KEYSTORE_PASSWORD/);
     assert.match(workflow, /GITHUB_STEP_SUMMARY/);
     assert.match(workflow, /retention-days:\s*3/);
+
+    let hasPyYaml = true;
+    try {
+        execFileSync('python3', ['-c', 'import yaml'], { stdio: 'ignore' });
+    } catch (_) {
+        hasPyYaml = false;
+    }
+    if (!hasPyYaml) {
+        t.skip('本机 python3 缺少 PyYAML，跳过 YAML 解析（CI 会安装 pyyaml）');
+        return;
+    }
 
     execFileSync(
         'python3',

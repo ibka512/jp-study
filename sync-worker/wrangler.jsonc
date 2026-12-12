@@ -1,0 +1,12 @@
+{
+  "name": "zhongri-sync",
+  "main": "src/index.js",
+  "compatibility_date": "2025-12-01",
+  "account_id": "c4ba132c6046a5dd51776cf407af1f81",
+  "kv_namespaces": [
+    {
+      "binding": "ZHONGRI_SYNC",
+      "id": "d6a38070b3e1490abd1d500686724785"
+    }
+  ]
+}

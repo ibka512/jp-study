@@ -740,3 +740,34 @@ test('方案二移动端适配（<420px 顿号截断；>=4 段且 <390px 居中�
     for (const ch of 'academ') hFuzzy.typeKey(ch);
     assert.equal(hFuzzy.wordEl.querySelectorAll('.vt-gloss-slot')[0].textContent.trim(), '学院');
 });
+
+test('跟打动效只认系统「减弱动态效果」，不受数据集 input=keyboard 影响（回归：动效曾被全局 isMotionReduced 静默关闭）', async () => {
+    const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+
+    assert.match(appJs, /_isTypingMotionReduced\(\)\s*\{/, '应有跟打专用的动效判定函数');
+    assert.match(
+        appJs,
+        /_isTypingMotionReduced\(\)\s*\{[\s\S]*?matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches[\s\S]*?\}/,
+        '跟打判定只应依据系统减弱动态设置'
+    );
+    assert.doesNotMatch(
+        appJs,
+        /const reduced = isMotionReduced\(\);/,
+        '盖章路径不得再使用全局 isMotionReduced（键盘输入时恒为 true）'
+    );
+    assert.doesNotMatch(
+        appJs,
+        /triggerShake\(\)\s*\{[\s\S]{0,200}?isMotionReduced\(\)/,
+        '错误抖动不得再被全局 isMotionReduced 关闭'
+    );
+
+    // 行为验证：键盘输入下渗墨态应真的落到 DOM 上
+    const h = createVisibleTypingHarness();
+    h.VisibleTypingUI.attach({ _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去)-ban(禁止)-don(给予)' }, { mode: 'pendulum', displayMode: 'all' });
+    h.typeKey('a');
+    assert.equal(
+        h.document.querySelectorAll('.is-ink-peak').length,
+        1,
+        '键盘输入后应立即出现段级渗墨态（此前被静默跳过）'
+    );
+});

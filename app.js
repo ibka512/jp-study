@@ -6887,9 +6887,17 @@ const VisibleTypingUI = {
         return true;
     },
 
+    // 跟打路径专用：只认系统的「减弱动态效果」，不受 dataset.input 焦点策略影响
+    // （全局 isMotionReduced() 在键盘输入时为 true，会让跟打动效完全失效）
+    _isTypingMotionReduced() {
+        return typeof window !== 'undefined'
+            && typeof window.matchMedia === 'function'
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    },
+
     _playSegmentStamp(seg) {
         if (!seg) return;
-        const reduced = isMotionReduced();
+        const reduced = this._isTypingMotionReduced();
         this._enteringGlossIndices.add(seg.index);
 
         const settleGlossTimer = setTimeout(() => {
@@ -7358,7 +7366,7 @@ const VisibleTypingUI = {
 
     triggerShake() {
         const el = this.targetElId ? document.getElementById(this.targetElId) : null;
-        if (!el || isMotionReduced()) return;
+        if (!el || this._isTypingMotionReduced()) return;
         el.classList.remove('vt-shake');
         void el.offsetWidth;
         el.classList.add('vt-shake');

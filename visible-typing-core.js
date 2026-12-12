@@ -745,6 +745,79 @@
         };
     }
 
+    function getSegmentCompletionEvents(prevSegStates = [], nextSegStates = []) {
+        if (!Array.isArray(nextSegStates) || nextSegStates.length === 0) return [];
+        const prevDone = new Set();
+        if (Array.isArray(prevSegStates)) {
+            for (const item of prevSegStates) {
+                if (item && item.status === 'done') {
+                    prevDone.add(item.index);
+                }
+            }
+        }
+        const completed = [];
+        for (const item of nextSegStates) {
+            if (item && item.status === 'done' && !prevDone.has(item.index)) {
+                completed.push(item.index);
+            }
+        }
+        return completed;
+    }
+
+    function shouldPlayRootStamp({ isRepeat = false, stampEnabled = true, stampOnRepeat = false } = {}) {
+        if (!stampEnabled) return false;
+        if (!isRepeat) return true;
+        return Boolean(stampOnRepeat);
+    }
+
+    function buildRootReplaySteps(alignment) {
+        if (!alignment || !Array.isArray(alignment.segments) || alignment.segments.length < 2) {
+            return [];
+        }
+        const TOTAL_MS = 1800;
+        const HOLD_MS = 300;
+        const OUTRO_MS = 600;
+        const DEFAULT_STEP_MS = 400;
+        const count = alignment.segments.length;
+        const maxSpreadMs = Math.max(0, TOTAL_MS - OUTRO_MS - HOLD_MS);
+        const intervalMs = count > 1
+            ? Math.max(1, Math.min(DEFAULT_STEP_MS, Math.floor(maxSpreadMs / (count - 1))))
+            : 0;
+        return alignment.segments.map((seg, i) => ({
+            index: typeof seg.index === 'number' ? seg.index : i,
+            text: String(seg.text ?? seg.token ?? ''),
+            token: String(seg.token ?? seg.text ?? ''),
+            meaning: String(seg.meaning ?? ''),
+            colorIdx: typeof seg.colorIdx === 'number' ? seg.colorIdx : (i % 3),
+            delayMs: i * intervalMs,
+            holdMs: HOLD_MS,
+            totalMs: TOTAL_MS
+        }));
+    }
+
+    function getSegmentProgressRatio(seg, typedLen = 0, { completed = false } = {}) {
+        if (!seg || typeof seg.start !== 'number' || typeof seg.end !== 'number') return 0;
+        if (completed || typedLen >= seg.end) return 1;
+        if (typedLen <= seg.start) return 0;
+        const span = Math.max(1, seg.end - seg.start);
+        return Math.max(0, Math.min(1, (typedLen - seg.start) / span));
+    }
+
+    function formatInterlinearGloss(meaning, { compact = false } = {}) {
+        const clean = String(meaning || '').trim();
+        if (!clean || !compact) return clean;
+        const first = clean.split(/[、]/).map(s => s.trim()).filter(Boolean)[0];
+        return first || clean;
+    }
+
+    function resolveInterlinearMode({ segCount = 0, viewportWidth = 1280 } = {}) {
+        const width = Number.isFinite(Number(viewportWidth)) ? Number(viewportWidth) : 1280;
+        const count = Number.isFinite(Number(segCount)) ? Number(segCount) : 0;
+        if (count >= 4 && width < 390) return 'compact-focus';
+        if (width < 420) return 'compact';
+        return 'full';
+    }
+
     return Object.freeze({
         SHIFT_FULL_WIDTH_CHARACTER_CODE_MAP,
         FULL_WIDTH_CHARACTER_CODE_MAP,
@@ -766,6 +839,12 @@
         parseRootFormula,
         alignWordToRoots,
         getMorphemeTypingStates,
-        buildRootScaffoldState
+        buildRootScaffoldState,
+        getSegmentCompletionEvents,
+        shouldPlayRootStamp,
+        buildRootReplaySteps,
+        getSegmentProgressRatio,
+        formatInterlinearGloss,
+        resolveInterlinearMode
     });
 });

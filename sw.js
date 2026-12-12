@@ -29,6 +29,7 @@ const LOCAL_ASSETS = [
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
+  './sync-client.js',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
@@ -65,6 +66,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
+  './sync-client.js',
   './app.js?v=modern-v33',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'

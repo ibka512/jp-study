@@ -12,3 +12,6 @@ assets/
 
 # 本地参考词表源文档（由 tools/build_word_sets.py 解析，不提交）
 docs-src/
+
+# Wrangler 本地状态
+.wrangler/

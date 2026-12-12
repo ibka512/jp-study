@@ -25,6 +25,7 @@ const runtimeEntries = [
   'fsrs-scheduler.js',
   'notification-planner.js',
   'root-family-notes-data.js',
+  'sync-client.js',
   'app.js',
   'native-app.js',
   'root-review.js',

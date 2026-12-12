@@ -4306,6 +4306,45 @@ body[data-theme="dark"] .book-card::before {
   margin-top: 8px;
 }
 
+.cloud-sync-field-item {
+  align-items: stretch;
+}
+
+.cloud-sync-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.cloud-sync-input {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--outline);
+  background: var(--surface-subtle);
+  color: var(--on-surface);
+  font-size: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.cloud-sync-input-row .cloud-sync-input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.cloud-sync-status {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.cloud-sync-status[data-state="error"] {
+  color: var(--accent-red);
+}
+
 .native-reminder-heading {
   display: flex;
   align-items: center;

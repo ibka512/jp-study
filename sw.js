@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v11';
+const CACHE_NAME = 'zhongri-wordbank-tw-v12';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start

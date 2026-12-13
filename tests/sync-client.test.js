@@ -67,6 +67,125 @@ function createJsonResponse(status, body) {
     };
 }
 
+function loadAppSyncFirst(storage = createStorage(), opts = {}) {
+    const root = path.resolve(__dirname, '..');
+    const events = [];
+    const winListeners = new Map();
+    const docListeners = new Map();
+    const toasts = [];
+    const rootTimers = [];
+    const customSetTimeout = (fn, ms) => {
+        const delay = typeof opts.debounceCapMs === 'number' && ms >= 1000 ? opts.debounceCapMs : ms;
+        const id = setTimeout(fn, delay);
+        rootTimers.push(id);
+        return id;
+    };
+    const context = vm.createContext({
+        console,
+        structuredClone,
+        URL,
+        queueMicrotask,
+        setTimeout: customSetTimeout,
+        clearTimeout,
+        TextDecoder,
+        crypto: require('node:crypto').webcrypto,
+        navigator: { onLine: true },
+        localStorage: {
+            getItem: key => storage.local.get(key) ?? null,
+            setItem: (key, value) => storage.local.set(key, String(value)),
+            removeItem: key => storage.local.delete(key)
+        },
+        idbKeyval: {
+            async get(key) {
+                if (storage.failReads) throw new Error('IndexedDB unavailable');
+                return structuredClone(storage.idb.get(key));
+            },
+            async set(key, value) {
+                if (storage.failWrites) throw new Error('IndexedDB write failed');
+                storage.idb.set(key, structuredClone(value));
+            },
+            async del(key) { storage.idb.delete(key); }
+        },
+        CustomEvent: class {
+            constructor(type, init = {}) {
+                this.type = type;
+                this.detail = init.detail;
+            }
+        },
+        addEventListener(type, fn) {
+            if (!winListeners.has(type)) winListeners.set(type, []);
+            winListeners.get(type).push(fn);
+        },
+        dispatchEvent(event) {
+            events.push(event.type);
+            for (const fn of winListeners.get(event.type) || []) {
+                fn(event);
+            }
+        },
+        matchMedia: () => ({ matches: false }),
+        fetch: opts.fetch,
+        confirm: opts.confirm,
+        showToast: msg => toasts.push(msg),
+        document: {
+            readyState: 'complete',
+            visibilityState: 'visible',
+            body: { setAttribute() {} },
+            getElementById: () => null,
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            addEventListener(type, fn) {
+                if (!docListeners.has(type)) docListeners.set(type, []);
+                docListeners.get(type).push(fn);
+            },
+            createElement() {
+                const listeners = {};
+                return {
+                    dataset: {},
+                    addEventListener(type, callback) { listeners[type] = callback; },
+                    remove() {},
+                    listeners
+                };
+            },
+            head: {
+                appendChild(script) {
+                    run(script.src);
+                    script.listeners.load();
+                }
+            }
+        }
+    });
+    context.window = context;
+    function run(file) {
+        vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
+    }
+    for (const file of [
+        'data.js', 'english-data.js', 'wordbanks/assets.js', 'wordbank-loader.js',
+        'core-utils.js', 'settings-store.js', 'study-card-viewmodel.js',
+        'haptics.js', 'rote-learning-core.js',
+        'vendor/ts-fsrs.umd.js', 'fsrs-scheduler.js', 'notification-planner.js',
+        'root-family-notes-data.js', 'wordbanks/word-sets.js',
+        'sync-client.js', 'app.js'
+    ]) {
+        run(file);
+    }
+    const showToastOrig = context.showToast;
+    context.showToast = msg => {
+        toasts.push(msg);
+        if (typeof showToastOrig === 'function') showToastOrig(msg);
+    };
+    const cleanup = () => {
+        for (const id of rootTimers) clearTimeout(id);
+    };
+    return {
+        ...vm.runInContext('({ Model, Controller, View, ZhongriSync })', context),
+        context,
+        storage,
+        events,
+        toasts,
+        cleanup
+    };
+}
+
 test('generateSyncCode returns 32-char URL-safe token and isValidSyncCode enforces 32-128 chars', () => {
     const code = ZhongriSync.generateSyncCode();
     assert.match(code, /^[A-Za-z0-9_-]{32}$/);
@@ -74,6 +193,72 @@ test('generateSyncCode returns 32-char URL-safe token and isValidSyncCode enforc
     assert.equal(ZhongriSync.isValidSyncCode('too-short'), false);
     assert.equal(ZhongriSync.isValidSyncCode('a'.repeat(129)), false);
     assert.equal(ZhongriSync.isValidSyncCode('a'.repeat(31) + '!'), false);
+});
+
+test('P1-7: generateSyncCode throws when crypto.getRandomValues is unavailable and normalizeEndpoint rejects remote http', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    Object.defineProperty(globalThis, 'crypto', {
+        value: {},
+        configurable: true,
+        writable: true
+    });
+    try {
+        assert.throws(() => ZhongriSync.generateSyncCode(), /crypto\.getRandomValues|安全随机/);
+    } finally {
+        if (descriptor) {
+            Object.defineProperty(globalThis, 'crypto', descriptor);
+        }
+    }
+
+    assert.equal(ZhongriSync.normalizeEndpoint(''), ZhongriSync.DEFAULT_ENDPOINT);
+    assert.equal(ZhongriSync.normalizeEndpoint('https://sync.example.com///'), 'https://sync.example.com');
+    assert.equal(ZhongriSync.normalizeEndpoint('http://localhost:8787/'), 'http://localhost:8787');
+    assert.equal(ZhongriSync.normalizeEndpoint('http://127.0.0.1:8787'), 'http://127.0.0.1:8787');
+    assert.throws(() => ZhongriSync.normalizeEndpoint('http://example.com'), /HTTPS|localhost|127\.0\.0\.1/);
+    assert.throws(() => ZhongriSync.normalizeEndpoint('http://localhost.evil.com'), /HTTPS|localhost|127\.0\.0\.1/);
+});
+
+test('P2-2: stableStringify omits undefined object keys and maps undefined array items to null', () => {
+    assert.equal(
+        ZhongriSync.stableStringify({ a: 1, b: undefined }),
+        ZhongriSync.stableStringify({ a: 1 })
+    );
+    assert.equal(
+        ZhongriSync.stableStringify([1, undefined, { x: undefined, y: 2 }]),
+        '[1,null,{"y":2}]'
+    );
+});
+
+test('P0-1: isLocalDataEmpty treats all built-in wordbook folders as empty and real user data as non-empty', () => {
+    assert.equal(
+        ZhongriSync.isLocalDataEmpty({
+            folders: ['默认词库', '四级词汇', '六级词汇', '专升本词汇', 'N5 词汇', 'N1 词汇'],
+            folderLangs: { 默认词库: 'ja', 专升本词汇: 'en' },
+            userWords: [],
+            wordOverrides: {},
+            stars: [],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }),
+        true
+    );
+    assert.equal(
+        ZhongriSync.isLocalDataEmpty({
+            folders: ['默认词库', '自建生词本'],
+            userWords: [],
+            wordOverrides: {},
+            stars: [],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }),
+        false
+    );
 });
 
 test('Disabled, missing code, or invalid code safely no-ops without calling fetch', async () => {
@@ -288,9 +473,10 @@ test('decideSyncAction protects cloud progress on unchanged or fresh empty devic
     assert.equal(actionSameHash, 'noop');
 });
 
-test('PUT 409 stale triggers at most one GET and applies remote state with conflictResolved:true', async () => {
+test('P0-3 & P2-1: PUT 409 consumes remote data directly without extra GET, backs up local, and notifies user (falls back to GET if data missing)', async () => {
     const localStorage = createMockStorage();
     const { model } = createFakeModel({ stars: ['local-edited'] });
+    const toasts = [];
     const remoteNewer = {
         updatedAt: 50000,
         deviceId: 'other-device',
@@ -299,7 +485,7 @@ test('PUT 409 stale triggers at most one GET and applies remote state with confl
             wordOverrides: {},
             folders: ['默认词库'],
             folderLangs: { 默认词库: 'ja' },
-            stars: ['from-409-get'],
+            stars: ['from-409-body'],
             records: [],
             mtGroupClears: {},
             mtWordClears: {},
@@ -311,17 +497,18 @@ test('PUT 409 stale triggers at most one GET and applies remote state with confl
     const client = ZhongriSync.createSyncClient({
         model,
         localStorage,
+        window: { showToast: msg => toasts.push(msg) },
         now: () => 20000,
         fetch: async (_url, init = {}) => {
             const method = init.method || 'GET';
             calls.push(method);
             if (method === 'GET' && calls.length === 1) {
-                return createJsonResponse(404, { error: 'empty' }); // race: another device uploaded right before PUT
+                return createJsonResponse(404, { error: 'empty' });
             }
             if (method === 'PUT') {
                 return createJsonResponse(409, { error: 'stale', ...remoteNewer });
             }
-            return createJsonResponse(200, remoteNewer);
+            throw new Error('不应再次 GET');
         }
     });
 
@@ -330,8 +517,41 @@ test('PUT 409 stale triggers at most one GET and applies remote state with confl
     assert.equal(res.ok, true);
     assert.equal(res.direction, 'download');
     assert.equal(res.conflictResolved, true);
-    assert.deepEqual(calls, ['GET', 'PUT', 'GET']);
-    assert.deepEqual(model.stars, ['from-409-get']);
+    assert.deepEqual(calls, ['GET', 'PUT']);
+    assert.deepEqual(model.stars, ['from-409-body']);
+    assert.ok(
+        toasts.some(m => m.includes('检测到另一台设备更新的数据，将以云端为准，本地已备份')),
+        `应通过 toast 告知冲突并已备份，实际: ${JSON.stringify(toasts)}`
+    );
+    const backup = JSON.parse(localStorage.getItem(ZhongriSync.LOCAL_BACKUP_KEY));
+    assert.deepEqual(backup.data.stars, ['local-edited']);
+
+    // Fallback: if 409 body lacks data, issue one fallback GET
+    const fallbackCalls = [];
+    const fallbackModel = createFakeModel({ stars: ['local-2'] }).model;
+    const fallbackClient = ZhongriSync.createSyncClient({
+        model: fallbackModel,
+        localStorage: createMockStorage(),
+        window: { showToast() {} },
+        now: () => 21000,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            fallbackCalls.push(method);
+            if (method === 'GET' && fallbackCalls.length === 1) {
+                return createJsonResponse(404, { error: 'empty' });
+            }
+            if (method === 'PUT') {
+                return createJsonResponse(409, { error: 'stale' });
+            }
+            return createJsonResponse(200, remoteNewer);
+        }
+    });
+    fallbackClient.saveConfig({ enabled: true, code: VALID_CODE });
+    const fallbackRes = await fallbackClient.syncNow();
+    assert.equal(fallbackRes.ok, true);
+    assert.equal(fallbackRes.conflictResolved, true);
+    assert.deepEqual(fallbackCalls, ['GET', 'PUT', 'GET']);
+    assert.deepEqual(fallbackModel.stars, ['from-409-body']);
 });
 
 test('Invalid remote payload, 401, 413, and network errors leave local data untouched and return Chinese error', async () => {
@@ -361,6 +581,21 @@ test('Invalid remote payload, 401, 413, and network errors leave local data unto
     const unauthRes = await client401.syncNow();
     assert.equal(unauthRes.ok, false);
     assert.match(unauthRes.error, /同步码/);
+    assert.deepEqual(model.stars, ['untouched']);
+
+    const client413 = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        fetch: async (_url, init = {}) => {
+            if ((init.method || 'GET') === 'GET') {
+                return createJsonResponse(404, { error: 'empty' });
+            }
+            return createJsonResponse(413, { error: 'payload_too_large' });
+        }
+    });
+    const largeRes = await client413.syncNow();
+    assert.equal(largeRes.ok, false);
+    assert.match(largeRes.error, /1\.5MB/);
     assert.deepEqual(model.stars, ['untouched']);
 
     const clientNet = ZhongriSync.createSyncClient({
@@ -441,24 +676,8 @@ test('Auto-sync debounces data-changed, ignores echo during remote apply, pulls 
 
 test('Real app.js runtime integration: sync-client loaded before app.js reads and writes live Model', async () => {
     const storage = createStorage();
-    const root = path.resolve(__dirname, '..');
-    const { context, Model } = loadApp(storage, root);
-    vm.runInContext(fs.readFileSync(path.join(root, 'sync-client.js'), 'utf8'), context, { filename: 'sync-client.js' });
-
-    await Model.init();
-    const builtIn = Model.db.find(w => w.lang === 'ja');
-    builtIn.meaning = '云同步自定义释义';
-    Model.stars.push(builtIn._id);
-    Model.recordStudyResult({ word: builtIn, correct: false });
-    await Model.saveAllUserData();
-
     const fetched = [];
-    const sync = context.ZhongriSync.createSyncClient({
-        localStorage: context.localStorage,
-        window: context,
-        document: context.document,
-        navigator: context.navigator,
-        now: () => 77777,
+    const runtime = loadAppSyncFirst(storage, {
         fetch: async (_url, init = {}) => {
             fetched.push({ method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
             if ((init.method || 'GET') === 'GET') {
@@ -467,38 +686,410 @@ test('Real app.js runtime integration: sync-client loaded before app.js reads an
             return createJsonResponse(200, { ok: true, updatedAt: 77777 });
         }
     });
-    sync.saveConfig({ enabled: true, code: VALID_CODE });
-    const uploadRes = await sync.syncNow();
-    assert.equal(uploadRes.ok, true);
-    assert.equal(uploadRes.direction, 'upload');
-    const uploadedPayload = fetched[1].body;
-    assert.equal(uploadedPayload.data.wordOverrides[builtIn._id].meaning, '云同步自定义释义');
-    assert.ok(uploadedPayload.data.stars.includes(builtIn._id));
+    try {
+        const { Model, ZhongriSync: appSync } = runtime;
+        await Model.init();
+        const builtIn = Model.db.find(w => w.lang === 'ja');
+        builtIn.meaning = '云同步自定义释义';
+        Model.stars.push(builtIn._id);
+        Model.recordStudyResult({ word: builtIn, correct: false });
+        await Model.saveAllUserData();
 
-    // Download onto a fresh app instance
-    const freshStorage = createStorage();
-    const fresh = loadApp(freshStorage, root);
-    vm.runInContext(fs.readFileSync(path.join(root, 'sync-client.js'), 'utf8'), fresh.context, { filename: 'sync-client.js' });
-    await fresh.Model.init();
+        appSync.saveConfig({ enabled: true, code: VALID_CODE });
+        const uploadRes = await appSync.syncNow();
+        assert.equal(uploadRes.ok, true);
+        assert.equal(uploadRes.direction, 'upload');
+        const uploadedPayload = fetched[1].body;
+        assert.equal(uploadedPayload.data.wordOverrides[builtIn._id].meaning, '云同步自定义释义');
+        assert.ok(uploadedPayload.data.stars.includes(builtIn._id));
 
-    const freshSync = fresh.context.ZhongriSync.createSyncClient({
-        localStorage: fresh.context.localStorage,
-        window: fresh.context,
-        document: fresh.context.document,
-        navigator: fresh.context.navigator,
-        now: () => 88888,
-        fetch: async () => createJsonResponse(200, uploadedPayload)
+        // Download onto a fresh app instance (sync-client.js loaded before app.js)
+        const freshStorage = createStorage();
+        const fresh = loadAppSyncFirst(freshStorage, {
+            fetch: async () => createJsonResponse(200, uploadedPayload)
+        });
+        try {
+            await fresh.Model.init();
+            fresh.ZhongriSync.saveConfig({ enabled: true, code: VALID_CODE });
+            const downloadRes = await fresh.ZhongriSync.syncNow();
+            assert.equal(downloadRes.ok, true);
+            assert.equal(downloadRes.direction, 'download');
+            assert.equal(fresh.Model.getWordById(builtIn._id).meaning, '云同步自定义释义');
+            assert.ok(fresh.Model.stars.includes(builtIn._id));
+
+            // Verify persistence survives app restart
+            const restarted = loadApp(freshStorage, path.resolve(__dirname, '..')).Model;
+            await restarted.init();
+            assert.equal(restarted.getWordById(builtIn._id).meaning, '云同步自定义释义');
+            assert.ok(restarted.stars.includes(builtIn._id));
+        } finally {
+            fresh.cleanup();
+        }
+    } finally {
+        runtime.cleanup();
+    }
+});
+
+test('P0-1: fresh device switching to English wordbook before pairing downloads cloud without overwriting it', async () => {
+    const remoteState = {
+        updatedAt: 1000,
+        deviceId: 'old-device',
+        data: {
+            userWords: [{ _id: 'cloud-w1', word: '雲', meaning: 'cloud' }],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['cloud-w1'],
+            records: [{ type: 'daily_punch', date: '2026/12/10' }],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const methods = [];
+    const runtime = loadAppSyncFirst(createStorage(), {
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            methods.push(method);
+            return createJsonResponse(200, remoteState);
+        }
     });
-    freshSync.saveConfig({ enabled: true, code: VALID_CODE });
-    const downloadRes = await freshSync.syncNow();
-    assert.equal(downloadRes.ok, true);
-    assert.equal(downloadRes.direction, 'download');
-    assert.equal(fresh.Model.getWordById(builtIn._id).meaning, '云同步自定义释义');
-    assert.ok(fresh.Model.stars.includes(builtIn._id));
+    try {
+        const { Model, context, ZhongriSync: appSync } = runtime;
+        await Model.init();
+        // Simulate switching to English wordbook on a brand-new device before enabling sync
+        await Model.ensureBuiltInLanguage('en');
+        context.dispatchEvent(new context.CustomEvent('zhongri-study-data-changed', { detail: { reason: 'book-switch' } }));
+        assert.ok(Model.folders.includes('专升本词汇'), '切换英语词书后 Model.folders 含专升本词汇');
+        assert.equal(appSync.getConfig().localUpdatedAt, 0, '未配对切词书不得推进 localUpdatedAt');
 
-    // Verify persistence survives app restart
-    const restarted = loadApp(freshStorage, root).Model;
-    await restarted.init();
-    assert.equal(restarted.getWordById(builtIn._id).meaning, '云同步自定义释义');
-    assert.ok(restarted.stars.includes(builtIn._id));
+        // Enter old sync code and sync
+        appSync.saveConfig({ enabled: true, code: VALID_CODE });
+        const res = await appSync.syncNow();
+        assert.equal(res.ok, true);
+        assert.equal(res.direction, 'download');
+        assert.equal(methods.filter(m => m === 'PUT').length, 0, '绝不能 PUT 覆盖云端');
+        assert.ok(Model.stars.includes('cloud-w1'));
+    } finally {
+        runtime.cleanup();
+    }
+});
+
+test('P0-1: first-time pairing with real local data prompts confirm; cancel aborts, ok downloads', async () => {
+    const remoteState = {
+        updatedAt: 5000,
+        deviceId: 'old-device',
+        data: {
+            userWords: [],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['cloud-star'],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const confirmPrompts = [];
+    let confirmAnswer = false;
+    const methods = [];
+    const localStorage = createMockStorage();
+    const { model } = createFakeModel({ stars: ['local-real-star'] });
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        window: {
+            confirm(msg) {
+                confirmPrompts.push(msg);
+                return confirmAnswer;
+            },
+            showToast() {}
+        },
+        now: () => 20000,
+        fetch: async (_url, init = {}) => {
+            methods.push(init.method || 'GET');
+            return createJsonResponse(200, remoteState);
+        }
+    });
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+
+    // Cancel first
+    confirmAnswer = false;
+    const cancelRes = await client.syncNow();
+    assert.equal(cancelRes.ok, false);
+    assert.equal(cancelRes.cancelled, true);
+    assert.equal(confirmPrompts.length, 1);
+    assert.match(confirmPrompts[0], /本地有数据，云端也有数据，用云端覆盖本地/);
+    assert.deepEqual(model.stars, ['local-real-star']);
+    assert.equal(methods.filter(m => m === 'PUT').length, 0);
+
+    // Confirm download
+    confirmAnswer = true;
+    const okRes = await client.syncNow();
+    assert.equal(okRes.ok, true);
+    assert.equal(okRes.direction, 'download');
+    assert.deepEqual(model.stars, ['cloud-star']);
+});
+
+test('P0-2: Model.saveDB/saveStars/saveFolders/saveFolderLangs/saveClears advance localUpdatedAt and trigger debounced PUT', async () => {
+    const methods = [];
+    const runtime = loadAppSyncFirst(createStorage(), {
+        debounceCapMs: 15,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            methods.push(method);
+            if (method === 'GET') {
+                return createJsonResponse(404, { error: 'empty' });
+            }
+            return createJsonResponse(200, { ok: true, updatedAt: Date.now() });
+        }
+    });
+    try {
+        const { Model, ZhongriSync: appSync } = runtime;
+        await Model.init();
+        appSync.saveConfig({ enabled: true, code: VALID_CODE, localUpdatedAt: 1 });
+
+        const ops = [
+            ['saveDB', async () => {
+                Model.db.push({ _id: 'user-p02', word: '試す', kana: 'ためす', meaning: 'test', lang: 'ja', folder: '默认词库', builtIn: false });
+                await Model.saveDB();
+            }],
+            ['saveStars', async () => {
+                Model.stars.push('user-p02');
+                await Model.saveStars();
+            }],
+            ['saveFolders', async () => {
+                Model.folders.push('自建夹');
+                await Model.saveFolders();
+            }],
+            ['saveFolderLangs', async () => {
+                Model.folderLangs['自建夹'] = 'ja';
+                await Model.saveFolderLangs();
+            }],
+            ['saveClears', async () => {
+                Model.mtGroupClears['g-p02'] = true;
+                await Model.saveClears();
+            }]
+        ];
+
+        for (const [label, fn] of ops) {
+            const prevTs = appSync.getConfig().localUpdatedAt;
+            const prevPuts = methods.filter(m => m === 'PUT').length;
+            await new Promise(r => setTimeout(r, 5));
+            await fn();
+            await new Promise(r => setTimeout(r, 50));
+            const nextTs = appSync.getConfig().localUpdatedAt;
+            const nextPuts = methods.filter(m => m === 'PUT').length;
+            assert.ok(nextTs > prevTs, `${label} 应推进 localUpdatedAt (${prevTs} -> ${nextTs})`);
+            assert.ok(nextPuts > prevPuts, `${label} 防抖后应触发 PUT (${prevPuts} -> ${nextPuts})`);
+        }
+    } finally {
+        runtime.cleanup();
+    }
+});
+
+test('P0-2: applyRemoteState suppresses echo from zhongri-study-data-changed and does not trigger PUT', async () => {
+    const remoteState = {
+        updatedAt: 42000,
+        deviceId: 'remote-dev',
+        data: {
+            userWords: [],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['echo-check'],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const methods = [];
+    const runtime = loadAppSyncFirst(createStorage(), {
+        debounceCapMs: 15,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            methods.push(method);
+            return createJsonResponse(200, remoteState);
+        }
+    });
+    try {
+        const { Model, ZhongriSync: appSync } = runtime;
+        await Model.init();
+        appSync.saveConfig({ enabled: true, code: VALID_CODE });
+        const eventsBefore = runtime.events.filter(e => e === 'zhongri-study-data-changed').length;
+        const res = await appSync.syncNow();
+        assert.equal(res.ok, true);
+        assert.equal(res.direction, 'download');
+        const eventsAfter = runtime.events.filter(e => e === 'zhongri-study-data-changed').length;
+        assert.ok(eventsAfter > eventsBefore, 'applyRemoteState 期间确实派发了 zhongri-study-data-changed 事件');
+        await new Promise(r => setTimeout(r, 60));
+        assert.equal(methods.filter(m => m === 'PUT').length, 0, '下载应用期间派发的事件不得回声触发 PUT');
+        assert.equal(appSync.getConfig().localUpdatedAt, 42000, '回声事件不得改写 localUpdatedAt');
+    } finally {
+        runtime.cleanup();
+    }
+});
+
+test('P0-4: applyRemoteState failure rolls back Model fields to localData and reports restore message', async () => {
+    const localStorage = createMockStorage();
+    const { model, calls } = createFakeModel({
+        stars: ['local-orig'],
+        folders: ['默认词库', '本地自建'],
+        userWords: [{ _id: 'lw1', word: '本地词', meaning: 'local' }],
+        async saveAllUserData() {
+            calls.push('saveAllUserData-throw');
+            throw new Error('QuotaExceededError');
+        }
+    });
+    const remoteState = {
+        updatedAt: 99000,
+        deviceId: 'remote-dev',
+        data: {
+            userWords: [{ _id: 'rw1', word: '远端词', meaning: 'remote' }],
+            wordOverrides: { x: { meaning: 'changed' } },
+            folders: ['默认词库', '远端夹'],
+            folderLangs: { 默认词库: 'ja', 远端夹: 'ja' },
+            stars: ['remote-star'],
+            records: [{ date: '2026/12/12' }],
+            mtGroupClears: { g1: true },
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        now: () => 50000,
+        fetch: async () => createJsonResponse(200, remoteState)
+    });
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const res = await client.syncNow();
+    assert.equal(res.ok, false);
+    assert.equal(res.error, '同步失败，已恢复本地数据');
+    assert.equal(res.error.includes('已保留本地数据'), false);
+    assert.deepEqual(model.stars, ['local-orig']);
+    assert.deepEqual(model.folders, ['默认词库', '本地自建']);
+    assert.deepEqual(model.userWords, [{ _id: 'lw1', word: '本地词', meaning: 'local' }]);
+    assert.deepEqual(model.wordOverrides, {});
+    assert.equal(calls.filter(c => c === 'rebuildCombinedDB').length, 2, '应用和回滚均需调用 rebuildCombinedDB');
+});
+
+test('P1-3: mid-flight local star during suspended GET or PUT is not overwritten and triggers pendingResync', async () => {
+    // Part A: suspended GET (would download) + mid-flight local edit
+    const storageA = createMockStorage();
+    const { model: modelA } = createFakeModel({ stars: ['initial'] });
+    const winListenersA = {};
+    let nowA = 10000;
+    let releaseGet;
+    const reqsA = [];
+    const remoteOlder = {
+        updatedAt: 15000,
+        deviceId: 'other-dev',
+        data: {
+            userWords: [],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['remote-old'],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const clientA = ZhongriSync.createSyncClient({
+        model: modelA,
+        localStorage: storageA,
+        window: { addEventListener(t, fn) { winListenersA[t] = fn; } },
+        document: { readyState: 'complete', getElementById: () => null, addEventListener() {} },
+        navigator: { onLine: true },
+        debounceMs: 5000,
+        now: () => nowA,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            const body = init.body ? JSON.parse(init.body) : null;
+            reqsA.push({ method, body });
+            if (reqsA.length === 1) {
+                await new Promise(r => { releaseGet = r; });
+                return createJsonResponse(200, remoteOlder);
+            }
+            if (method === 'GET') {
+                return createJsonResponse(200, remoteOlder);
+            }
+            return createJsonResponse(200, { ok: true, updatedAt: body.updatedAt });
+        }
+    });
+    const initHash = ZhongriSync.computeHash(ZhongriSync.collectLocalData(modelA));
+    clientA.saveConfig({ enabled: true, code: VALID_CODE, localUpdatedAt: 10000, lastSyncedHash: initHash });
+    clientA.installLifecycle();
+
+    const pGet = clientA.syncNow();
+    // Mid-flight local star added while GET is pending
+    nowA = 20000;
+    modelA.stars.push('mid-flight-star');
+    winListenersA['zhongri-study-data-changed']({});
+    releaseGet();
+    await pGet;
+    // Allow queued pendingResync microtask + async fetches to finish
+    await new Promise(r => setTimeout(r, 30));
+
+    assert.ok(modelA.stars.includes('mid-flight-star'), '在途 GET 返回旧快照不得覆盖新收藏');
+    const putsA = reqsA.filter(r => r.method === 'PUT');
+    assert.ok(putsA.length >= 1, '在途改动后应补发一次同步上传');
+    assert.ok(putsA[putsA.length - 1].body.data.stars.includes('mid-flight-star'));
+
+    // Part B: suspended PUT + mid-flight local edit preserves newer localUpdatedAt and triggers resync
+    const storageB = createMockStorage();
+    const { model: modelB } = createFakeModel({ stars: ['s1'] });
+    const winListenersB = {};
+    let nowB = 30000;
+    let releasePut;
+    const reqsB = [];
+    let serverState = null;
+    const clientB = ZhongriSync.createSyncClient({
+        model: modelB,
+        localStorage: storageB,
+        window: { addEventListener(t, fn) { winListenersB[t] = fn; } },
+        document: { readyState: 'complete', getElementById: () => null, addEventListener() {} },
+        navigator: { onLine: true },
+        debounceMs: 5000,
+        now: () => nowB,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            const body = init.body ? JSON.parse(init.body) : null;
+            reqsB.push({ method, body });
+            if (method === 'GET') {
+                return serverState ? createJsonResponse(200, serverState) : createJsonResponse(404, { error: 'empty' });
+            }
+            if (reqsB.filter(r => r.method === 'PUT').length === 1) {
+                await new Promise(r => { releasePut = r; });
+            }
+            serverState = { data: body.data, updatedAt: body.updatedAt, deviceId: body.deviceId };
+            return createJsonResponse(200, { ok: true, updatedAt: body.updatedAt });
+        }
+    });
+    clientB.saveConfig({ enabled: true, code: VALID_CODE, localUpdatedAt: 30000 });
+    clientB.installLifecycle();
+
+    const pPut = clientB.syncNow();
+    await new Promise(r => setTimeout(r, 10));
+    // Local star added while PUT is in flight
+    nowB = 35000;
+    modelB.stars.push('during-put-star');
+    winListenersB['zhongri-study-data-changed']({});
+    releasePut();
+    await pPut;
+    await new Promise(r => setTimeout(r, 30));
+
+    assert.ok(clientB.getConfig().localUpdatedAt >= 35000, 'PUT 成功不得把 localUpdatedAt 倒拨回旧值');
+    const putsB = reqsB.filter(r => r.method === 'PUT');
+    assert.equal(putsB.length, 2, 'PUT 在途改动后应补发第二次 PUT');
+    assert.ok(putsB[1].body.data.stars.includes('during-put-star'));
 });

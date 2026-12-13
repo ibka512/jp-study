@@ -1,7 +1,12 @@
 const MAX_BODY_BYTES = 1572864; // 1.5 MiB
+const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
 const SYNC_CODE_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
 const LOCAL_ORIGIN_REGEX = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
-const ALLOWED_EXACT_ORIGINS = new Set(['https://ibka512.github.io', 'null']);
+const ALLOWED_EXACT_ORIGINS = new Set([
+  'https://ibka512.github.io',
+  'https://localhost',
+  'capacitor://localhost'
+]);
 
 function isAllowedOrigin(origin) {
   if (!origin) return false;
@@ -103,11 +108,13 @@ async function handlePutState(request, kv, key, corsHeaders) {
   if (!isPlainObject(data)) {
     return jsonResponse({ error: 'invalid_data' }, 400, corsHeaders);
   }
+  const maxAllowedUpdatedAt = Date.now() + MAX_FUTURE_SKEW_MS;
   if (
     typeof updatedAt !== 'number' ||
     !Number.isInteger(updatedAt) ||
     !Number.isSafeInteger(updatedAt) ||
-    updatedAt < 0
+    updatedAt < 0 ||
+    updatedAt > maxAllowedUpdatedAt
   ) {
     return jsonResponse({ error: 'invalid_updated_at' }, 400, corsHeaders);
   }
@@ -147,10 +154,10 @@ export default {
     const corsHeaders = corsHeadersFor(request);
     try {
       const origin = request.headers.get('Origin');
+      if (origin && !isAllowedOrigin(origin)) {
+        return jsonResponse({ error: 'origin_not_allowed' }, 403, corsHeaders);
+      }
       if (request.method === 'OPTIONS') {
-        if (origin && !isAllowedOrigin(origin)) {
-          return jsonResponse({ error: 'origin_not_allowed' }, 403, corsHeaders);
-        }
         return jsonResponse({ ok: true }, 200, corsHeaders);
       }
 

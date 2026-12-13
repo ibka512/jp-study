@@ -6667,6 +6667,7 @@ const VisibleTypingUI = {
     session: null,
     word: null,
     targetElId: null,
+    displayMode: 'all',
     rootAlignment: null,
     _lastCompletedSegCount: 0,
     _lastSegStates: [],
@@ -6686,6 +6687,11 @@ const VisibleTypingUI = {
     _savedRootsDisplay: null,
     _interlinearKey: '',
     _segColNodes: null,
+    _lastStatusHtml: '',
+    _resizeHandler: null,
+    _resizeTimer: null,
+    _lastViewportBucket: '',
+    _lastInterlinearMode: '',
     autoTimer: null,
     displayPolicy: STUDY_CARD_VM.createDisplayPolicyController(),
     _peeking: false,
@@ -6713,17 +6719,57 @@ const VisibleTypingUI = {
         );
     },
 
-    _getInterlinearMode() {
-        const segCount = this.rootAlignment?.segments?.length || 0;
-        const viewportWidth = typeof window !== 'undefined' && Number.isFinite(window.innerWidth)
+    _getViewportWidth() {
+        return typeof window !== 'undefined' && Number.isFinite(window.innerWidth)
             ? window.innerWidth
             : 1280;
-        if (typeof VISIBLE_TYPING.resolveInterlinearMode === 'function') {
-            return VISIBLE_TYPING.resolveInterlinearMode({ segCount, viewportWidth });
+    },
+
+    _getViewportBucket(width) {
+        if (width < 390) return 'xs';
+        if (width < 420) return 'sm';
+        return 'lg';
+    },
+
+    _getInterlinearMode() {
+        const segCount = this.rootAlignment?.segments?.length || 0;
+        const viewportWidth = this._getViewportWidth();
+        return VISIBLE_TYPING.resolveInterlinearMode({ segCount, viewportWidth });
+    },
+
+    _bindResizeListener() {
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+        this._unbindResizeListener();
+        const width = this._getViewportWidth();
+        this._lastViewportBucket = this._getViewportBucket(width);
+        this._lastInterlinearMode = this._getInterlinearMode();
+        this._resizeHandler = () => {
+            if (this._resizeTimer) clearTimeout(this._resizeTimer);
+            this._resizeTimer = setTimeout(() => {
+                this._resizeTimer = null;
+                if (!this.session || !this.targetElId) return;
+                const nextWidth = this._getViewportWidth();
+                const nextBucket = this._getViewportBucket(nextWidth);
+                const nextMode = this._getInterlinearMode();
+                if (nextBucket !== this._lastViewportBucket || nextMode !== this._lastInterlinearMode) {
+                    this._lastViewportBucket = nextBucket;
+                    this._lastInterlinearMode = nextMode;
+                    this.render();
+                }
+            }, 120);
+        };
+        window.addEventListener('resize', this._resizeHandler);
+    },
+
+    _unbindResizeListener() {
+        if (this._resizeTimer) {
+            clearTimeout(this._resizeTimer);
+            this._resizeTimer = null;
         }
-        if (segCount >= 4 && viewportWidth < 390) return 'compact-focus';
-        if (viewportWidth < 420) return 'compact';
-        return 'full';
+        if (this._resizeHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+            window.removeEventListener('resize', this._resizeHandler);
+        }
+        this._resizeHandler = null;
     },
 
     _setRootsCollapsed(collapsed) {
@@ -6813,14 +6859,37 @@ const VisibleTypingUI = {
         }
     },
 
+    resetRoundState({ isRepeat = false } = {}) {
+        if (!this.session) return false;
+        this.clearTimers();
+        this._clearStampTimers();
+        const braceWrap = document.getElementById('vt-brace-wrap');
+        if (braceWrap) braceWrap.classList.remove('is-complete', 'is-replay-sweep');
+        const meaningEl = document.getElementById('w-meaning');
+        if (meaningEl) meaningEl.classList.remove('vt-meaning-lift');
+        const statusRow = document.getElementById('vt-status-row');
+        if (statusRow) statusRow.classList.remove('vt-status-afterglow');
+        this._isRepeatRound = Boolean(isRepeat);
+        this._lastCompletedSegCount = 0;
+        this._lastSegStates = [];
+        this._stampedSegIndices = new Set();
+        this._wordCompleteAnimated = false;
+        this._lastCompletedSegIndex = -1;
+        this.session.resetForNextRepeat();
+        this.render();
+        return true;
+    },
+
     detach() {
         this.clearTimers();
+        this._unbindResizeListener();
         this._clearStampTimers();
         this._cleanupInterlinearDom();
         this._setRootsCollapsed(false);
         this.session = null;
         this.word = null;
         this.targetElId = null;
+        this.displayMode = 'all';
         this.rootAlignment = null;
         this._lastCompletedSegCount = 0;
         this._lastSegStates = [];
@@ -6833,8 +6902,9 @@ const VisibleTypingUI = {
         if (statusRow) {
             statusRow.classList.add('hidden');
             statusRow.classList.remove('vt-status-afterglow');
-            statusRow.innerHTML = '';
+            if (statusRow.innerHTML !== '') statusRow.innerHTML = '';
         }
+        this._lastStatusHtml = '';
         const rootsEl = document.getElementById('w-roots');
         if (rootsEl) {
             rootsEl.querySelectorAll('.root-capsule').forEach(node => {
@@ -6865,7 +6935,8 @@ const VisibleTypingUI = {
 
         this.word = w;
         this.targetElId = isEnglish ? 'w-word' : 'w-kana';
-        const aligned = (isEnglish && !isMultiWord && w.roots && SETTINGS_STORE.getBool('showRoots') && typeof VISIBLE_TYPING.alignWordToRoots === 'function')
+        this.displayMode = displayMode;
+        const aligned = (isEnglish && !isMultiWord && w.roots && SETTINGS_STORE.getBool('showRoots'))
             ? VISIBLE_TYPING.alignWordToRoots(w.word, w.roots)
             : null;
         this.rootAlignment = (aligned && Array.isArray(aligned.segments) && aligned.segments.length >= 2) ? aligned : null;
@@ -6883,6 +6954,7 @@ const VisibleTypingUI = {
         });
         const card = document.getElementById('flash-card');
         if (card) card.setAttribute('data-typing-active', 'true');
+        this._bindResizeListener();
         this.render();
         return true;
     },
@@ -6979,8 +7051,9 @@ const VisibleTypingUI = {
 
         const segColNodes = this.rootAlignment.segments.map(seg => {
             const colorIdx = typeof seg.colorIdx === 'number' ? seg.colorIdx : (seg.index % 3);
+            const segLen = Math.max(0, seg.end - seg.start);
             const col = document.createElement('span');
-            col.className = `vt-seg-col vt-seg-${colorIdx}`;
+            col.className = `vt-seg-col vt-seg-${colorIdx}${segLen <= 2 ? ' is-short-seg' : ''}`;
             col.setAttribute('data-seg-index', String(seg.index));
             col.setAttribute('data-seg-color', String(colorIdx));
 
@@ -7023,8 +7096,26 @@ const VisibleTypingUI = {
         return { braceWrap, focusEl };
     },
 
+    _updateGlossFocus(seg) {
+        const focusEl = document.getElementById('vt-gloss-focus');
+        if (!focusEl) return;
+        if (!seg || this.displayMode !== 'all') {
+            if (focusEl.className !== 'vt-gloss-focus') focusEl.className = 'vt-gloss-focus';
+            if (focusEl.textContent !== '') focusEl.textContent = '';
+            return;
+        }
+        const cIdx = typeof seg.colorIdx === 'number' ? seg.colorIdx : (seg.index % 3);
+        const tokenText = String(seg.token || seg.text || '').trim();
+        const meanText = String(seg.meaning || '').trim();
+        const nextCls = `vt-gloss-focus vt-seg-${cIdx}`;
+        const nextText = meanText ? `${tokenText} · ${meanText}` : tokenText;
+        if (focusEl.className !== nextCls) focusEl.className = nextCls;
+        if (focusEl.textContent !== nextText) focusEl.textContent = nextText;
+    },
+
     _renderInterlinearWord(el, snap, segStates, segStatusMap, typedLen) {
         const mode = this._getInterlinearMode();
+        const showGloss = this.displayMode === 'all';
         const { braceWrap, focusEl } = this._ensureInterlinearNodes(el, snap, mode);
 
         this._segColNodes.forEach(entry => {
@@ -7053,24 +7144,20 @@ const VisibleTypingUI = {
                 if (status === 'active' || status === 'wrong') cls += ' vt-seg-active';
                 else if (status === 'done') cls += ' vt-seg-done';
                 if (charIndex === typedLen && !snap.completed) cls += ' vt-char-current';
-                node.className = cls;
+                if (node.className !== cls) node.className = cls;
                 const txt = item.char === ' ' ? '\u00A0' : item.char;
                 if (node.textContent !== txt) node.textContent = txt;
             });
 
-            const ratio = typeof VISIBLE_TYPING.getSegmentProgressRatio === 'function'
-                ? VISIBLE_TYPING.getSegmentProgressRatio(seg, typedLen, { completed: snap.completed })
-                : (status === 'done' ? 1 : 0);
+            const ratio = VISIBLE_TYPING.getSegmentProgressRatio(seg, typedLen, { completed: snap.completed });
             ruleFill.style.transform = `scaleX(${Number(ratio.toFixed(4))})`;
 
-            if (mode === 'compact-focus') {
+            if (mode === 'compact-focus' || !showGloss) {
                 if (glossSlot.children.length > 0 || glossSlot.textContent) {
                     glossSlot.innerHTML = '';
                 }
             } else if (status === 'done') {
-                const glossText = typeof VISIBLE_TYPING.formatInterlinearGloss === 'function'
-                    ? VISIBLE_TYPING.formatInterlinearGloss(seg.meaning, { compact: mode === 'compact' })
-                    : String(seg.meaning || '').trim();
+                const glossText = VISIBLE_TYPING.formatInterlinearGloss(seg.meaning, { compact: mode === 'compact' });
                 if (glossText) {
                     const existingLabel = glossSlot.querySelector('.vt-gloss-label');
                     const isEntering = this._enteringGlossIndices.has(seg.index);
@@ -7093,29 +7180,24 @@ const VisibleTypingUI = {
         });
 
         if (mode === 'compact-focus' && focusEl) {
-            let activeFocusIdx = this._lastCompletedSegIndex;
-            if (activeFocusIdx < 0 || segStatusMap.get(activeFocusIdx) !== 'done') {
-                activeFocusIdx = -1;
-                for (let i = this.rootAlignment.segments.length - 1; i >= 0; i--) {
-                    const s = this.rootAlignment.segments[i];
-                    if (segStatusMap.get(s.index) === 'done') {
-                        activeFocusIdx = s.index;
-                        break;
+            if (!showGloss) {
+                this._updateGlossFocus(null);
+            } else {
+                let activeFocusIdx = this._lastCompletedSegIndex;
+                if (activeFocusIdx < 0 || segStatusMap.get(activeFocusIdx) !== 'done') {
+                    activeFocusIdx = -1;
+                    for (let i = this.rootAlignment.segments.length - 1; i >= 0; i--) {
+                        const s = this.rootAlignment.segments[i];
+                        if (segStatusMap.get(s.index) === 'done') {
+                            activeFocusIdx = s.index;
+                            break;
+                        }
                     }
                 }
-            }
-            const focusSeg = activeFocusIdx >= 0
-                ? this.rootAlignment.segments.find(s => s.index === activeFocusIdx)
-                : null;
-            if (focusSeg) {
-                const cIdx = typeof focusSeg.colorIdx === 'number' ? focusSeg.colorIdx : (focusSeg.index % 3);
-                const tokenText = String(focusSeg.token || focusSeg.text || '').trim();
-                const meanText = String(focusSeg.meaning || '').trim();
-                focusEl.className = `vt-gloss-focus vt-seg-${cIdx}`;
-                focusEl.textContent = meanText ? `${tokenText} · ${meanText}` : tokenText;
-            } else {
-                focusEl.className = 'vt-gloss-focus';
-                focusEl.textContent = '';
+                const focusSeg = activeFocusIdx >= 0
+                    ? this.rootAlignment.segments.find(s => s.index === activeFocusIdx)
+                    : null;
+                this._updateGlossFocus(focusSeg);
             }
         }
 
@@ -7160,8 +7242,7 @@ const VisibleTypingUI = {
         if (
             this._hasPlayedReplayForWord ||
             !this._isInterlinearActive() ||
-            !this.getRootPref('typingRootReplay', false) ||
-            typeof VISIBLE_TYPING.buildRootReplaySteps !== 'function'
+            !this.getRootPref('typingRootReplay', false)
         ) {
             return false;
         }
@@ -7183,7 +7264,12 @@ const VisibleTypingUI = {
         const braceWrap = document.getElementById('vt-brace-wrap');
         if (braceWrap) braceWrap.classList.remove('is-replay-sweep');
 
-        const onSkip = () => {
+        const onSkip = (e) => {
+            if (e && e.type === 'keydown' && (e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape')) {
+                if (typeof e.preventDefault === 'function') e.preventDefault();
+                if (typeof e.stopPropagation === 'function') e.stopPropagation();
+                if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            }
             this._finishRootReplay({ skipped: true });
         };
         document.addEventListener('keydown', onSkip, true);
@@ -7201,6 +7287,7 @@ const VisibleTypingUI = {
                 if (!this._replayActive) return;
                 const col = wordEl.querySelector(`.vt-seg-col[data-seg-index="${step.index}"]`);
                 if (col) col.classList.add('is-replay-lit');
+                this._updateGlossFocus(step);
             }, step.delayMs);
             const settleTimer = setTimeout(() => {
                 if (!this._replayActive) return;
@@ -7241,7 +7328,7 @@ const VisibleTypingUI = {
         const snap = this.session.getSnapshot();
         const typedLen = Array.from(snap.inputText).length;
         const alignment = this.rootAlignment;
-        const segStates = alignment && typeof VISIBLE_TYPING.getMorphemeTypingStates === 'function'
+        const segStates = alignment
             ? VISIBLE_TYPING.getMorphemeTypingStates(alignment, typedLen, { completed: snap.completed, hasWrong: snap.hasWrong })
             : [];
         const segStatusMap = new Map(segStates.map(s => [s.index, s.status]));
@@ -7258,16 +7345,12 @@ const VisibleTypingUI = {
             this._cleanupInterlinearDom();
         }
 
-        const canStampNow = interlinearActive && (
-            typeof VISIBLE_TYPING.shouldPlayRootStamp === 'function'
-                ? VISIBLE_TYPING.shouldPlayRootStamp({
-                    isRepeat: this._isRepeatRound,
-                    stampEnabled,
-                    stampOnRepeat
-                })
-                : (stampEnabled && (!this._isRepeatRound || stampOnRepeat))
-        );
-        const newlyDoneIndices = hasValidRoots && typeof VISIBLE_TYPING.getSegmentCompletionEvents === 'function'
+        const canStampNow = interlinearActive && VISIBLE_TYPING.shouldPlayRootStamp({
+            isRepeat: this._isRepeatRound,
+            stampEnabled,
+            stampOnRepeat
+        });
+        const newlyDoneIndices = hasValidRoots
             ? VISIBLE_TYPING.getSegmentCompletionEvents(this._lastSegStates, segStates)
             : [];
         if (newlyDoneIndices.length > 0 && interlinearActive) {
@@ -7359,7 +7442,11 @@ const VisibleTypingUI = {
             } else if (typedLen === 0 && !snap.romajiBuffer) {
                 pills.push(`<span class="vt-status-pill">${snap.lang === 'en' ? '直接敲键盘跟打' : '敲罗马音跟打假名'}</span>`);
             }
-            statusRow.innerHTML = pills.join('');
+            const nextStatusHtml = pills.join('');
+            if (this._lastStatusHtml !== nextStatusHtml) {
+                statusRow.innerHTML = nextStatusHtml;
+                this._lastStatusHtml = nextStatusHtml;
+            }
             statusRow.classList.toggle('hidden', pills.length === 0);
         }
     },
@@ -7394,21 +7481,7 @@ const VisibleTypingUI = {
             const currentWord = this.word;
             this.autoTimer = setTimeout(() => {
                 if (this.word !== currentWord || !this.session) return;
-                this._clearStampTimers();
-                const braceWrap = document.getElementById('vt-brace-wrap');
-                if (braceWrap) braceWrap.classList.remove('is-complete', 'is-replay-sweep');
-                const meaningEl = document.getElementById('w-meaning');
-                if (meaningEl) meaningEl.classList.remove('vt-meaning-lift');
-                const statusRow = document.getElementById('vt-status-row');
-                if (statusRow) statusRow.classList.remove('vt-status-afterglow');
-                this._isRepeatRound = true;
-                this._lastCompletedSegCount = 0;
-                this._lastSegStates = [];
-                this._stampedSegIndices = new Set();
-                this._wordCompleteAnimated = false;
-                this._lastCompletedSegIndex = -1;
-                this.session.resetForNextRepeat();
-                this.render();
+                this.resetRoundState({ isRepeat: true });
                 Hardware.speakWord(currentWord);
             }, waitMs);
         } else if (res.event === 'completed_word') {
@@ -11591,8 +11664,7 @@ setupVirtualScroll() {
         const nowCloze = target.classList.toggle('is-cloze');
         Hardware.haptic('key');
         if (nowCloze && VisibleTypingUI.session) {
-            VisibleTypingUI.session.resetForNextRepeat();
-            VisibleTypingUI.render();
+            VisibleTypingUI.resetRoundState({ isRepeat: false });
         }
     });
 

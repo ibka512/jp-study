@@ -806,14 +806,14 @@
     function formatInterlinearGloss(meaning, { compact = false } = {}) {
         const clean = String(meaning || '').trim();
         if (!clean || !compact) return clean;
-        const first = clean.split(/[、]/).map(s => s.trim()).filter(Boolean)[0];
+        const first = clean.split(/[、/；;]/).map(s => s.trim()).filter(Boolean)[0];
         return first || clean;
     }
 
     function resolveInterlinearMode({ segCount = 0, viewportWidth = 1280 } = {}) {
         const width = Number.isFinite(Number(viewportWidth)) ? Number(viewportWidth) : 1280;
         const count = Number.isFinite(Number(segCount)) ? Number(segCount) : 0;
-        if (count >= 4 && width < 390) return 'compact-focus';
+        if (count >= 4 && width < 420) return 'compact-focus';
         if (width < 420) return 'compact';
         return 'full';
     }

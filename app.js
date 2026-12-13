@@ -5750,29 +5750,29 @@ const Model = {
       this.userWords = userWords;
       this.wordOverrides = overrides;
 
-      return this.persistSeparatedWordData();
+      return this.notifyDataChanged(this.persistSeparatedWordData());
+  },
+  notifyDataChanged(pending) {
+      Promise.resolve(pending).then(() => ZhongriHooks.emit('study:data-changed'), () => {});
+      return pending;
   },
   saveFolders() {
-      return this.writeStorageValue('myFolders_v3', this.folders);
+      return this.notifyDataChanged(this.writeStorageValue('myFolders_v3', this.folders));
   },
   saveFolderLangs() {
-      return this.writeStorageValue('myFolderLangs', this.folderLangs);
+      return this.notifyDataChanged(this.writeStorageValue('myFolderLangs', this.folderLangs));
   },
   saveStars() {
-      return this.writeStorageValue('starredWords', this.stars);
+      return this.notifyDataChanged(this.writeStorageValue('starredWords', this.stars));
   },
   saveRecords() {
-      const result = this.writeStorageValue('studyRecords', this.records);
-      Promise.resolve(result).then(() => ZhongriHooks.emit('study:data-changed'), () => {});
-      return result;
+      return this.notifyDataChanged(this.writeStorageValue('studyRecords', this.records));
   },
   saveFsrs() {
-      const result = Promise.all([
+      return this.notifyDataChanged(Promise.all([
           this.writeStorageValue('fsrsCards_v1', this.fsrsCards),
           this.writeStorageValue('fsrsReviewLogs_v1', this.fsrsReviewLogs.slice(-500))
-      ]);
-      Promise.resolve(result).then(() => ZhongriHooks.emit('study:data-changed'), () => {});
-      return result;
+      ]));
   },
   recordFsrsReview({ word, dimension, rating = 'good', source = 'study', now = new Date() } = {}) {
       if (!word || !globalThis.ZhongriFsrsScheduler) return null;
@@ -6188,10 +6188,10 @@ const Model = {
   },
 
   saveClears() {
-      return Promise.all([
+      return this.notifyDataChanged(Promise.all([
           this.writeStorageValue('mtGroupClears_v3', this.mtGroupClears),
           this.writeStorageValue('mtWordClears_v3', this.mtWordClears)
-      ]);
+      ]));
   },
   
     updateFilteredDb(searchQuery, currentFilter) {
@@ -11246,7 +11246,9 @@ setupVirtualScroll() {
                 View.resetWordbankRenderer();
                 View.renderDashboard();
                 window.dispatchEvent(
-                    new CustomEvent('zhongri-study-data-changed')
+                    new CustomEvent('zhongri-study-data-changed', {
+                        detail: { reason: 'book-switch' }
+                    })
                 );
                 Hardware.playSound('success');
                 Hardware.vibrate(35);

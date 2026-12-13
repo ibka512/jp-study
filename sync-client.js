@@ -14,6 +14,22 @@
   const CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
   const CODE_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
 
+  const BUILTIN_FOLDERS = new Set([
+    '默认词库',
+    '四级词汇',
+    '六级词汇',
+    '专升本词汇',
+    'N5 词汇',
+    'N4 词汇',
+    'N3 词汇',
+    'N2 词汇',
+    'N1 词汇',
+    'N5',
+    'N4',
+    'N3',
+    'N2',
+    'N1'
+  ]);
   const ARRAY_FIELDS = new Set(['userWords', 'folders', 'stars', 'records', 'fsrsReviewLogs']);
   const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards']);
   const SYNC_FIELDS = [
@@ -44,10 +60,12 @@
 
   function stableStringify(value) {
     if (Array.isArray(value)) {
-      return '[' + value.map(stableStringify).join(',') + ']';
+      return '[' + value.map(item => (item === undefined || typeof item === 'function' || typeof item === 'symbol' ? 'null' : stableStringify(item))).join(',') + ']';
     }
     if (isPlainObject(value)) {
-      const keys = Object.keys(value).sort();
+      const keys = Object.keys(value)
+        .filter(k => value[k] !== undefined && typeof value[k] !== 'function' && typeof value[k] !== 'symbol')
+        .sort();
       return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
     }
     return JSON.stringify(value);
@@ -69,15 +87,12 @@
 
   function generateSyncCode(length = 32) {
     const size = Math.max(32, Math.min(128, Number(length) || 32));
-    const bytes = new Uint8Array(size);
     const cryptoObj = globalThis.crypto;
-    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
-      cryptoObj.getRandomValues(bytes);
-    } else {
-      for (let i = 0; i < size; i++) {
-        bytes[i] = Math.floor(Math.random() * 256);
-      }
+    if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
+      throw new Error('当前环境缺少安全随机数生成器（crypto.getRandomValues），无法生成同步码');
     }
+    const bytes = new Uint8Array(size);
+    cryptoObj.getRandomValues(bytes);
     let out = '';
     for (let i = 0; i < size; i++) {
       out += CODE_ALPHABET[bytes[i] & 63]; // 64-char alphabet -> zero modulo bias
@@ -96,7 +111,31 @@
   function normalizeEndpoint(endpoint) {
     const raw = typeof endpoint === 'string' ? endpoint.trim() : '';
     const cleaned = raw.replace(/\/+$/, '');
-    return cleaned || DEFAULT_ENDPOINT;
+    if (!cleaned) return DEFAULT_ENDPOINT;
+    let protocol = '';
+    let hostname = '';
+    if (typeof URL === 'function') {
+      try {
+        const parsed = new URL(cleaned);
+        protocol = parsed.protocol;
+        hostname = parsed.hostname;
+      } catch (_) {
+        throw new Error('同步服务地址格式无效，仅支持 HTTPS 或本机 http://localhost / http://127.0.0.1');
+      }
+    } else {
+      const match = cleaned.match(/^(https?:)\/\/([^/:?#]+)(?::\d+)?(?:\/[^?#]*)?$/i);
+      if (!match) {
+        throw new Error('同步服务地址格式无效，仅支持 HTTPS 或本机 http://localhost / http://127.0.0.1');
+      }
+      protocol = match[1].toLowerCase();
+      hostname = match[2].toLowerCase();
+    }
+    const isHttps = protocol === 'https:';
+    const isLocalHttp = protocol === 'http:' && (hostname === 'localhost' || hostname === '127.0.0.1');
+    if (!isHttps && !isLocalHttp) {
+      throw new Error('同步服务地址仅支持 HTTPS，或本机 http://localhost / http://127.0.0.1');
+    }
+    return cleaned;
   }
 
   function collectLocalData(model) {
@@ -132,8 +171,7 @@
 
   function isLocalDataEmpty(data) {
     if (!isPlainObject(data)) return true;
-    const defaultFolders = new Set(['默认词库', '四级词汇', '六级词汇']);
-    const foldersEmpty = !Array.isArray(data.folders) || data.folders.every(f => defaultFolders.has(f));
+    const foldersEmpty = !Array.isArray(data.folders) || data.folders.every(f => BUILTIN_FOLDERS.has(f));
     return (
       foldersEmpty &&
       (!Array.isArray(data.userWords) || data.userWords.length === 0) &&
@@ -164,7 +202,7 @@
       return remoteUpdatedAt > localUpdatedAt ? 'download' : 'noop';
     }
 
-    if (!lastSyncedHash && localEmpty && localUpdatedAt === 0) {
+    if (!lastSyncedHash && localEmpty) {
       return remoteUpdatedAt > 0 ? 'download' : 'upload';
     }
 
@@ -180,6 +218,7 @@
     const code = payload && typeof payload.error === 'string' ? payload.error : '';
     if (status === 401 || code === 'unauthorized') return '同步码不对';
     if (status === 400 && code === 'invalid_sync_code') return '同步码格式不对（需 32–128 位字母、数字、- 或 _）';
+    if (status === 400 && code === 'invalid_updated_at') return '设备时间异常，请校准系统时间后重试';
     if (status === 413 || code === 'payload_too_large') return '同步数据超过 1.5MB 上限';
     if (status === 403) return '当前页面来源未获同步服务允许';
     if (status === 409) return '云端有更新版本，请重试同步';
@@ -222,6 +261,7 @@
 
     let isSyncing = false;
     let isApplyingRemote = false;
+    let pendingResync = false;
     let debounceTimer = null;
     let lastError = '';
     let lifecycleInstalled = false;
@@ -240,11 +280,17 @@
       const deviceId = typeof parsed.deviceId === 'string' && parsed.deviceId
         ? parsed.deviceId
         : generateDeviceId();
+      let endpoint = DEFAULT_ENDPOINT;
+      try {
+        endpoint = normalizeEndpoint(parsed.endpoint);
+      } catch (_) {
+        endpoint = DEFAULT_ENDPOINT;
+      }
       const config = {
         enabled: parsed.enabled === true,
         code: typeof parsed.code === 'string' ? parsed.code.trim() : '',
         deviceId,
-        endpoint: normalizeEndpoint(parsed.endpoint),
+        endpoint,
         lastSyncAt: typeof parsed.lastSyncAt === 'number' ? parsed.lastSyncAt : null,
         lastDirection: typeof parsed.lastDirection === 'string' ? parsed.lastDirection : '',
         localUpdatedAt: typeof parsed.localUpdatedAt === 'number' ? parsed.localUpdatedAt : 0,
@@ -378,6 +424,18 @@
         }
         // Keep guard across a microtask so async zhongri-study-data-changed emits do not echo-push.
         await Promise.resolve();
+      } catch (_) {
+        for (const field of SYNC_FIELDS) {
+          if (field === 'fsrsReviewLogs') {
+            model[field] = cloneValue(localData[field]).slice(-500);
+          } else {
+            model[field] = cloneValue(localData[field]);
+          }
+        }
+        if (typeof model.rebuildCombinedDB === 'function') {
+          try { model.rebuildCombinedDB(); } catch (_) {}
+        }
+        return { ok: false, error: '同步失败，已恢复本地数据' };
       } finally {
         isApplyingRemote = false;
       }
@@ -390,6 +448,7 @@
 
       const appliedHash = computeHash(collectLocalData(model));
       const remoteUpdatedAt = typeof remote.updatedAt === 'number' ? remote.updatedAt : now;
+      const conflictMessage = '检测到另一台设备更新的数据，将以云端为准，本地已备份';
       lastError = '';
       saveConfig({
         lastSyncAt: now,
@@ -397,12 +456,15 @@
         localUpdatedAt: remoteUpdatedAt,
         lastSyncedHash: appliedHash
       });
+      if (conflictResolved) {
+        try { getWin()?.showToast?.(conflictMessage); } catch (_) {}
+      }
 
       return {
         ok: true,
         direction: 'download',
         updatedAt: remoteUpdatedAt,
-        ...(conflictResolved ? { conflictResolved: true } : {})
+        ...(conflictResolved ? { conflictResolved: true, conflictMessage } : {})
       };
     }
 
@@ -502,30 +564,56 @@
           remoteHash = computeHash(collectLocalData(remoteState.data));
         }
 
-        const action = decideSyncAction({
-          hasRemote,
-          remoteUpdatedAt: hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : 0,
-          localUpdatedAt: config.localUpdatedAt || 0,
-          localEmpty,
-          localHash,
-          remoteHash,
-          lastSyncedHash: config.lastSyncedHash || '',
-          now
-        });
+        let action;
+        if (!config.lastSyncedHash && hasRemote && !localEmpty && remoteHash !== localHash) {
+          const win = getWin();
+          if (typeof win?.confirm === 'function') {
+            const accepted = win.confirm('本地有数据，云端也有数据，用云端覆盖本地？');
+            if (!accepted) {
+              lastError = '已取消同步，保留本地数据';
+              try { win?.showToast?.(lastError); } catch (_) {}
+              return { ok: false, cancelled: true, error: lastError };
+            }
+            action = 'download';
+          }
+        }
+
+        if (!action) {
+          action = decideSyncAction({
+            hasRemote,
+            remoteUpdatedAt: hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : 0,
+            localUpdatedAt: config.localUpdatedAt || 0,
+            localEmpty,
+            localHash,
+            remoteHash,
+            lastSyncedHash: config.lastSyncedHash || '',
+            now
+          });
+        }
 
         if (action === 'noop') {
+          if (computeHash(collectLocalData(model)) !== localHash) {
+            pendingResync = true;
+            return { ok: false, skipped: true, reason: 'local_changed_during_sync' };
+          }
           const remoteTs = hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : now;
+          const latestCfg = getConfig();
           lastError = '';
           saveConfig({
             lastSyncAt: now,
             lastDirection: config.lastDirection || 'noop',
-            localUpdatedAt: Math.max(config.localUpdatedAt || 0, remoteTs),
+            localUpdatedAt: Math.max(latestCfg.localUpdatedAt || 0, config.localUpdatedAt || 0, remoteTs),
             lastSyncedHash: localHash
           });
           return { ok: true, direction: 'noop', updatedAt: remoteTs };
         }
 
         if (action === 'download') {
+          if (computeHash(collectLocalData(model)) !== localHash) {
+            pendingResync = true;
+            saveConfig({ localUpdatedAt: Math.max(getConfig().localUpdatedAt || 0, getNow()) });
+            return { ok: false, skipped: true, reason: 'local_changed_during_sync' };
+          }
           const applied = await applyRemoteState(remoteState, localData, config, now, false);
           if (!applied.ok) lastError = applied.error;
           return applied;
@@ -551,42 +639,72 @@
 
         const { res: putRes, body: putBody } = putResult;
         if (putRes.ok) {
+          const latestCfg = getConfig();
+          const mergedLocalUpdatedAt = Math.max(latestCfg.localUpdatedAt || 0, putUpdatedAt);
           lastError = '';
           saveConfig({
             lastSyncAt: now,
             lastDirection: 'upload',
-            localUpdatedAt: putUpdatedAt,
+            localUpdatedAt: mergedLocalUpdatedAt,
             lastSyncedHash: localHash
           });
+          if (computeHash(collectLocalData(model)) !== localHash) {
+            pendingResync = true;
+          }
           return { ok: true, direction: 'upload', updatedAt: putUpdatedAt };
         }
 
         if (putRes.status === 409) {
-          const retryGet = await requestJson(stateUrl, {
-            method: 'GET',
-            headers: authHeaders
-          });
-          if (retryGet.networkError) {
-            lastError = retryGet.networkError;
-            return { ok: false, error: lastError };
+          let conflictRemote = isPlainObject(putBody) && isPlainObject(putBody.data) ? putBody : null;
+          if (!conflictRemote) {
+            const retryGet = await requestJson(stateUrl, {
+              method: 'GET',
+              headers: authHeaders
+            });
+            if (retryGet.networkError) {
+              lastError = retryGet.networkError;
+              return { ok: false, error: lastError };
+            }
+            if (!retryGet.res.ok || !isPlainObject(retryGet.body)) {
+              lastError = mapHttpError(retryGet.res.status, retryGet.body);
+              return { ok: false, error: lastError };
+            }
+            conflictRemote = retryGet.body;
           }
-          if (retryGet.res.ok && isPlainObject(retryGet.body)) {
-            const applied = await applyRemoteState(retryGet.body, localData, config, now, true);
-            if (!applied.ok) lastError = applied.error;
-            return applied;
+          if (computeHash(collectLocalData(model)) !== localHash) {
+            pendingResync = true;
+            saveConfig({ localUpdatedAt: Math.max(getConfig().localUpdatedAt || 0, getNow()) });
+            return { ok: false, skipped: true, reason: 'local_changed_during_sync' };
           }
-          lastError = mapHttpError(retryGet.res.status, retryGet.body);
-          return { ok: false, error: lastError };
+          const applied = await applyRemoteState(conflictRemote, localData, config, now, true);
+          if (!applied.ok) lastError = applied.error;
+          return applied;
         }
 
         lastError = mapHttpError(putRes.status, putBody);
         return { ok: false, error: lastError };
       } catch (_) {
-        lastError = '同步过程中发生异常，已保留本地数据';
+        lastError = '同步过程中发生异常，已恢复本地数据';
         return { ok: false, error: lastError };
       } finally {
         isSyncing = false;
         renderStatus();
+        if (pendingResync) {
+          pendingResync = false;
+          if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+          }
+          const latest = getConfig();
+          if (latest.enabled && isValidSyncCode(latest.code) && isOnline()) {
+            const scheduleResync = typeof queueMicrotask === 'function'
+              ? queueMicrotask
+              : fn => Promise.resolve().then(fn);
+            scheduleResync(() => {
+              void syncNow({ reason: 'pending-resync' });
+            });
+          }
+        }
       }
     }
 
@@ -643,10 +761,15 @@
       if (genBtn && !genBtn.dataset?.syncBound) {
         if (genBtn.dataset) genBtn.dataset.syncBound = 'true';
         genBtn.addEventListener('click', () => {
-          const code = generateSyncCode(32);
-          lastError = '';
-          if (codeEl) codeEl.value = code;
-          saveConfig({ code });
+          try {
+            const code = generateSyncCode(32);
+            lastError = '';
+            if (codeEl) codeEl.value = code;
+            saveConfig({ code });
+          } catch (err) {
+            lastError = err?.message || '无法生成安全同步码';
+            renderStatus();
+          }
         });
       }
 
@@ -655,9 +778,14 @@
         if (!endpointEl.dataset?.syncBound) {
           if (endpointEl.dataset) endpointEl.dataset.syncBound = 'true';
           const commitEndpoint = () => {
-            lastError = '';
-            const nextCfg = saveConfig({ endpoint: endpointEl.value });
-            endpointEl.value = nextCfg.endpoint;
+            try {
+              lastError = '';
+              const nextCfg = saveConfig({ endpoint: endpointEl.value });
+              endpointEl.value = nextCfg.endpoint;
+            } catch (err) {
+              lastError = err?.message || '同步服务地址无效';
+              renderStatus();
+            }
           };
           endpointEl.addEventListener('change', commitEndpoint);
           endpointEl.addEventListener('blur', commitEndpoint);
@@ -668,7 +796,15 @@
         if (nowBtn.dataset) nowBtn.dataset.syncBound = 'true';
         nowBtn.addEventListener('click', () => {
           if (codeEl) saveConfig({ code: codeEl.value.trim() });
-          if (endpointEl) saveConfig({ endpoint: endpointEl.value });
+          if (endpointEl) {
+            try {
+              saveConfig({ endpoint: endpointEl.value });
+            } catch (err) {
+              lastError = err?.message || '同步服务地址无效';
+              renderStatus();
+              return;
+            }
+          }
           void syncNow({ reason: 'manual' });
         });
       }
@@ -684,9 +820,16 @@
       const doc = getDoc();
 
       if (win && typeof win.addEventListener === 'function') {
-        win.addEventListener('zhongri-study-data-changed', () => {
+        win.addEventListener('zhongri-study-data-changed', event => {
           if (isApplyingRemote) return;
+          if (event?.detail?.reason === 'book-switch') return;
+          const cfg = getConfig();
+          if ((!cfg.enabled || !isValidSyncCode(cfg.code)) && !cfg.lastSyncedHash) return;
           saveConfig({ localUpdatedAt: getNow() });
+          if (isSyncing) {
+            pendingResync = true;
+            return;
+          }
           scheduleDebouncedPush();
         });
       }
@@ -737,6 +880,10 @@
       SYNC_FIELDS,
       generateSyncCode,
       isValidSyncCode,
+      normalizeEndpoint,
+      stableStringify,
+      computeHash,
+      isLocalDataEmpty,
       collectLocalData,
       validateRemoteData,
       decideSyncAction,

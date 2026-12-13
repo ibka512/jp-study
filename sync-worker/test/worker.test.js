@@ -40,14 +40,15 @@ test('GET /health returns {ok:true} with no-store', async () => {
   assert.deepEqual(await res.json(), { ok: true });
 });
 
-test('CORS preflight allows GitHub Pages, localhost, 127.0.0.1, and null origins; rejects evil origins', async () => {
+test('CORS allows GitHub Pages, localhost, 127.0.0.1, Capacitor origins; rejects null and evil origins on OPTIONS/GET/PUT', async () => {
   const allowedOrigins = [
     'https://ibka512.github.io',
+    'https://localhost',
+    'capacitor://localhost',
     'http://127.0.0.1:8080',
     'http://127.0.0.1',
     'http://localhost:3000',
-    'http://localhost',
-    'null'
+    'http://localhost'
   ];
 
   for (const origin of allowedOrigins) {
@@ -67,17 +68,22 @@ test('CORS preflight allows GitHub Pages, localhost, 127.0.0.1, and null origins
     assert.equal(res.headers.get('Cache-Control'), 'no-store');
   }
 
-  const denied = await worker.fetch(
-    new Request('https://sync.example/any/path', {
-      method: 'OPTIONS',
-      headers: { Origin: 'https://evil.example' }
-    }),
-    makeEnv()
-  );
-  assert.equal(denied.status, 403);
-  assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null);
-  assert.equal(denied.headers.get('Vary'), 'Origin');
-  assert.deepEqual(await denied.json(), { error: 'origin_not_allowed' });
+  for (const badOrigin of ['null', 'https://evil.example']) {
+    for (const method of ['OPTIONS', 'GET', 'PUT']) {
+      const denied = await worker.fetch(
+        authedRequest('https://sync.example/v1/state', {
+          method,
+          headers: { Origin: badOrigin },
+          ...(method === 'PUT' ? { body: JSON.stringify({ data: {}, updatedAt: 100, deviceId: 'd' }) } : {})
+        }),
+        makeEnv()
+      );
+      assert.equal(denied.status, 403, `Origin ${badOrigin} should be 403 on ${method}`);
+      assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null);
+      assert.equal(denied.headers.get('Vary'), 'Origin');
+      assert.deepEqual(await denied.json(), { error: 'origin_not_allowed' });
+    }
+  }
 });
 
 test('Auth failures return 401 and invalid sync codes return 400', async () => {
@@ -242,7 +248,15 @@ test('PUT /v1/state rejects invalid JSON, non-object data, and invalid updatedAt
     assert.deepEqual(await res.json(), { error: 'invalid_data' });
   }
 
-  const badTimestamps = [-1, 1.5, '100', null, undefined];
+  const badTimestamps = [
+    -1,
+    1.5,
+    '100',
+    null,
+    undefined,
+    Date.now() + 6 * 60 * 1000,
+    Number.MAX_SAFE_INTEGER
+  ];
   for (const updatedAt of badTimestamps) {
     const res = await worker.fetch(
       authedRequest('https://sync.example/v1/state', {
@@ -251,9 +265,19 @@ test('PUT /v1/state rejects invalid JSON, non-object data, and invalid updatedAt
       }),
       env
     );
-    assert.equal(res.status, 400);
+    assert.equal(res.status, 400, `Expected 400 for updatedAt=${updatedAt}`);
     assert.deepEqual(await res.json(), { error: 'invalid_updated_at' });
   }
+
+  const withinSkew = Date.now() + 2 * 60 * 1000;
+  const withinSkewRes = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'PUT',
+      body: JSON.stringify({ data: { stars: [] }, updatedAt: withinSkew, deviceId: 'd' })
+    }),
+    env
+  );
+  assert.equal(withinSkewRes.status, 200);
 
   const badDeviceId = await worker.fetch(
     authedRequest('https://sync.example/v1/state', {

@@ -108,12 +108,16 @@ test('alignWordToRoots & interlinear helpers: 分段进度、紧凑顿号截断�
     assert.equal(VT.formatInterlinearGloss('去、离开', { compact: true }), '去');
     assert.equal(VT.formatInterlinearGloss('禁止', { compact: true }), '禁止');
 
-    // 视口模式判定：<420px compact，>=4 段且 <390px compact-focus
+    // 视口模式判定：<420px compact，>=4 段且 <420px（含 390–419px）提前进 compact-focus
     assert.equal(typeof VT.resolveInterlinearMode, 'function');
     assert.equal(VT.resolveInterlinearMode({ segCount: 3, viewportWidth: 1280 }), 'full');
+    assert.equal(VT.resolveInterlinearMode({ segCount: 3, viewportWidth: 420 }), 'full');
+    assert.equal(VT.resolveInterlinearMode({ segCount: 3, viewportWidth: 419 }), 'compact');
     assert.equal(VT.resolveInterlinearMode({ segCount: 3, viewportWidth: 375 }), 'compact');
+    assert.equal(VT.resolveInterlinearMode({ segCount: 4, viewportWidth: 420 }), 'full');
+    assert.equal(VT.resolveInterlinearMode({ segCount: 4, viewportWidth: 419 }), 'compact-focus');
+    assert.equal(VT.resolveInterlinearMode({ segCount: 4, viewportWidth: 400 }), 'compact-focus');
     assert.equal(VT.resolveInterlinearMode({ segCount: 4, viewportWidth: 380 }), 'compact-focus');
-    assert.equal(VT.resolveInterlinearMode({ segCount: 4, viewportWidth: 400 }), 'compact');
 });
 
 // ---------------------------------------------------------------------------
@@ -178,13 +182,21 @@ test('style.css 与 index.html 满足方案二节奏契约、GPU 属性约束、
     assert.match(rmBlock, /4px/);
     assert.match(rmBlock, /vt-brace-rule/);
 
-    // <420px 移动端规则：单词 28px + max-width: 4.5em + text-overflow: ellipsis
-    const mobileBlocks = [...styleCss.matchAll(/@media\s*\(max-width:\s*4(?:19|20)(?:\.\d+)?px\)\s*\{[\s\S]*?\n\}/g)].map(m => m[0]);
+    // <420px 移动端规则：精确使用 max-width: 419px 与 JS <420 对齐，单词 28px + 旁注 13px + max-width: 4.5em + text-overflow: ellipsis
+    const mobileBlocks = [...styleCss.matchAll(/@media\s*\(max-width:\s*419px\)\s*\{[\s\S]*?\n\}/g)].map(m => m[0]);
     const mobileBlock = mobileBlocks.find(block => block.includes('.vt-gloss-label'));
-    assert.ok(mobileBlock, '缺少 <420px 移动端适配规则块');
+    assert.ok(mobileBlock, '缺少 @media (max-width: 419px) 移动端适配规则块（不得用 420px 产生 1px 偏差）');
     assert.match(mobileBlock, /font-size:\s*28px/);
+    assert.match(mobileBlock, /#w-word\.vt-interlinear\s+\.vt-gloss-label\s*\{[^}]*font-size:\s*13px/s, '<420px .vt-gloss-label 字号应降到 13px');
     assert.match(mobileBlock, /max-width:\s*4\.5em/);
     assert.match(mobileBlock, /text-overflow:\s*ellipsis/);
+
+    // 暗色模式：旁注前景色覆写，不再沿用写死的 #1a1714，也不用刺眼纯白
+    const darkGlossMatch = styleCss.match(/body\[data-theme="dark"\]\s+\.vt-gloss-label[^{]*\{([^}]+)\}/);
+    assert.ok(darkGlossMatch, '缺少暗色模式 body[data-theme="dark"] .vt-gloss-label 覆写规则');
+    assert.doesNotMatch(darkGlossMatch[1], /#1a1714/i, '暗色模式旁注不得混入写死的深墨 #1a1714');
+    assert.doesNotMatch(darkGlossMatch[1], /(?:#fff(?:fff)?\b|\bwhite\b)/i, '暗色模式旁注不得使用刺眼纯白');
+    assert.match(darkGlossMatch[1], /var\(--on-surface/, '暗色模式旁注应混入柔和的主题前景色 var(--on-surface)');
 });
 
 // ---------------------------------------------------------------------------
@@ -373,6 +385,7 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
     let nextTimerId = 1;
     const timers = new Map();
     const docListeners = new Map();
+    const winListeners = new Map();
 
     const flashCard = createMockElement('div', 'flash-card');
     const cardBody = createMockElement('div', '');
@@ -389,6 +402,7 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
     const btnNext = createMockElement('button', 'btn-next');
     const btnFinish = createMockElement('button', 'btn-finish');
     btnFinish.style.display = 'none';
+    const btnExitStudy = createMockElement('button', 'btn-exit-study');
 
     cardBody.appendChild(wordEl);
     cardBody.appendChild(statusRow);
@@ -400,6 +414,7 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
     rootTree.appendChild(flashCard);
     rootTree.appendChild(btnNext);
     rootTree.appendChild(btnFinish);
+    rootTree.appendChild(btnExitStudy);
 
     const findById = (node, id) => {
         if (node.id === id) return node;
@@ -408,6 +423,31 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
             if (hit) return hit;
         }
         return null;
+    };
+
+    const normalizeEvent = evt => {
+        const e = Object.assign({
+            defaultPrevented: false,
+            propagationStopped: false,
+            immediatePropagationStopped: false
+        }, evt);
+        const origPrevent = e.preventDefault;
+        e.preventDefault = function () {
+            this.defaultPrevented = true;
+            if (typeof origPrevent === 'function') origPrevent.call(this);
+        };
+        const origStop = e.stopPropagation;
+        e.stopPropagation = function () {
+            this.propagationStopped = true;
+            if (typeof origStop === 'function') origStop.call(this);
+        };
+        const origStopImm = e.stopImmediatePropagation;
+        e.stopImmediatePropagation = function () {
+            this.propagationStopped = true;
+            this.immediatePropagationStopped = true;
+            if (typeof origStopImm === 'function') origStopImm.call(this);
+        };
+        return e;
     };
 
     const documentMock = {
@@ -420,15 +460,31 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
             if (!docListeners.has(type)) docListeners.set(type, []);
             docListeners.get(type).push({ fn, capture: Boolean(opts && (opts === true || opts.capture)) });
         },
-        removeEventListener(type, fn) {
+        removeEventListener(type, fn, opts) {
             const list = docListeners.get(type);
             if (!list) return;
-            const idx = list.findIndex(item => item.fn === fn);
+            const capture = Boolean(opts && (opts === true || opts.capture));
+            const idx = list.findIndex(item => item.fn === fn && (opts === undefined || item.capture === capture));
             if (idx !== -1) list.splice(idx, 1);
         },
+        dispatchEvent(evt) {
+            const e = normalizeEvent(evt);
+            const list = (docListeners.get(e.type) || []).slice();
+            const captureList = list.filter(item => item.capture);
+            const bubbleList = list.filter(item => !item.capture);
+            for (const item of captureList) {
+                item.fn(e);
+                if (e.immediatePropagationStopped) return e;
+            }
+            if (e.propagationStopped) return e;
+            for (const item of bubbleList) {
+                item.fn(e);
+                if (e.immediatePropagationStopped) return e;
+            }
+            return e;
+        },
         dispatchDocEvent(evt) {
-            const list = (docListeners.get(evt.type) || []).slice();
-            list.forEach(item => item.fn(evt));
+            return this.dispatchEvent(evt);
         },
         head: { appendChild() {} }
     };
@@ -459,8 +515,25 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
             async del() {}
         },
         CustomEvent: class { constructor(type) { this.type = type; } },
-        addEventListener() {},
-        dispatchEvent() {},
+        addEventListener(type, fn) {
+            if (!winListeners.has(type)) winListeners.set(type, []);
+            winListeners.get(type).push(fn);
+        },
+        removeEventListener(type, fn) {
+            const list = winListeners.get(type);
+            if (!list) return;
+            const idx = list.indexOf(fn);
+            if (idx !== -1) list.splice(idx, 1);
+        },
+        dispatchEvent(evt) {
+            const e = normalizeEvent(evt);
+            const list = (winListeners.get(e.type) || []).slice();
+            for (const fn of list) {
+                fn(e);
+                if (e.immediatePropagationStopped) break;
+            }
+            return e;
+        },
         matchMedia: q => ({
             matches: Boolean(reducedMotion && String(q || '').includes('prefers-reduced-motion'))
         }),
@@ -505,21 +578,44 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
         nowMs = target;
     };
 
-    const typeKey = key => VisibleTypingUI.handleKeydown({
+    // 模拟 app.js 真实冒泡层学习区键盘分发，保证所有按键走 document 捕获 -> 冒泡全链路
+    documentMock.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            btnExitStudy.click();
+            return;
+        }
+        if (VisibleTypingUI.session) {
+            if (e.key === ' ' && VisibleTypingUI.handleSpace(e)) return;
+            if (VisibleTypingUI.handleKeydown(e)) return;
+        }
+        if (e.key === 'Enter' || e.key === 'ArrowRight') {
+            if (!btnNext.disabled && btnNext.style.display !== 'none') {
+                e.preventDefault();
+                btnNext.click();
+            }
+        }
+    });
+
+    const typeKey = key => documentMock.dispatchEvent({
+        type: 'keydown',
         key,
-        code: key === 'Backspace' ? 'Backspace' : (key.length === 1 && /[a-z]/i.test(key) ? `Key${key.toUpperCase()}` : ''),
-        preventDefault() {}
+        code: key === 'Backspace'
+            ? 'Backspace'
+            : (key === ' ' ? 'Space' : (key.length === 1 && /[a-z]/i.test(key) ? `Key${key.toUpperCase()}` : key))
     });
 
     return {
         VisibleTypingUI,
+        window: context,
         document: documentMock,
+        winListeners,
         flashCard,
         wordEl,
         rootsEl,
         meaningEl,
         statusRow,
         btnNext,
+        btnExitStudy,
         timers,
         hapticsLog,
         soundsLog,
@@ -761,13 +857,238 @@ test('跟打动效只认系统「减弱动态效果」，不受数据集 input=k
         '错误抖动不得再被全局 isMotionReduced 关闭'
     );
 
-    // 行为验证：键盘输入下渗墨态应真的落到 DOM 上
+    // 行为验证：经由 document 捕获链派发按键，dataset.input 被置为 keyboard 后渗墨态仍落到 DOM
     const h = createVisibleTypingHarness();
     h.VisibleTypingUI.attach({ _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去)-ban(禁止)-don(给予)' }, { mode: 'pendulum', displayMode: 'all' });
     h.typeKey('a');
+    assert.equal(h.document.documentElement.dataset.input, 'keyboard', 'typeKey 必须经由 document 捕获监听将 dataset.input 设为 keyboard');
     assert.equal(
         h.document.querySelectorAll('.is-ink-peak').length,
         1,
         '键盘输入后应立即出现段级渗墨态（此前被静默跳过）'
     );
+});
+
+test('P1-8: reducedMotion=true 时不出现 is-ink-peak 与 vt-shake，旁注仍正常显示', () => {
+    const h = createVisibleTypingHarness({}, { reducedMotion: true });
+    const word = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    h.VisibleTypingUI.attach(word, { mode: 'pendulum', displayMode: 'all' });
+
+    h.typeKey('a');
+    const cols = h.wordEl.querySelectorAll('.vt-seg-col');
+    const slots = h.wordEl.querySelectorAll('.vt-gloss-slot');
+    assert.equal(slots[0].textContent.trim(), '去、离开', 'reduced-motion 下旁注仍应显示');
+    assert.equal(cols[0].classList.contains('is-ink-peak'), false, 'reduced-motion 下不得出现 is-ink-peak');
+    assert.equal(cols[0].classList.contains('is-ink-fade'), false, 'reduced-motion 下不得出现 is-ink-fade');
+
+    h.typeKey('z');
+    assert.equal(h.wordEl.classList.contains('vt-shake'), false, 'reduced-motion 下拼错不得触发抖动');
+});
+
+test('P1-4: 整词打完后触发 cloze 重打（resetRoundState）会归零括线与完成态、清空 _stampedSegIndices 并重新播印章', () => {
+    const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    // 确认例句 cloze 点击与重复定时器两处统一调用 resetRoundState
+    assert.match(
+        appJs,
+        /w-example-box'\)\?\.addEventListener\('click'[\s\S]{0,450}?VisibleTypingUI\.resetRoundState\(/,
+        'w-example-box cloze 点击事件必须调用 VisibleTypingUI.resetRoundState'
+    );
+
+    const h = createVisibleTypingHarness();
+    const word = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    h.VisibleTypingUI.attach(word, { mode: 'pendulum', displayMode: 'all' });
+    for (const ch of 'abandon') h.typeKey(ch);
+
+    const braceWrap = h.document.getElementById('vt-brace-wrap');
+    assert.equal(braceWrap.classList.contains('is-complete'), true);
+    assert.equal(h.meaningEl.classList.contains('vt-meaning-lift'), true);
+    assert.equal(h.VisibleTypingUI._stampedSegIndices.size, 3);
+
+    // 触发 cloze 重打
+    assert.equal(typeof h.VisibleTypingUI.resetRoundState, 'function', '应提供 VisibleTypingUI.resetRoundState');
+    h.VisibleTypingUI.resetRoundState({ isRepeat: false });
+
+    assert.equal(braceWrap.classList.contains('is-complete'), false, '重打后括线 is-complete 必须归零');
+    assert.equal(h.meaningEl.classList.contains('vt-meaning-lift'), false, '重打后 #w-meaning.vt-meaning-lift 必须归零');
+    assert.equal(h.statusRow.classList.contains('vt-status-afterglow'), false, '重打后状态行余韵类必须归零');
+    assert.equal(h.VisibleTypingUI._stampedSegIndices.size, 0, '重打后 _stampedSegIndices 必须清空');
+    assert.equal(h.VisibleTypingUI._wordCompleteAnimated, false);
+
+    // 再敲同一段 'a' 应重新播印章与触感
+    const hapticsBefore = h.hapticsLog.filter(x => x === 'selection').length;
+    h.typeKey('a');
+    const cols = h.wordEl.querySelectorAll('.vt-seg-col');
+    const label0 = cols[0].querySelector('.vt-gloss-label');
+    assert.equal(cols[0].classList.contains('is-ink-peak'), true, 'cloze 重打同一段应重新进入渗墨态');
+    assert.equal(label0.classList.contains('is-entering'), true, 'cloze 重打同一段应重新播放落印动效');
+    assert.equal(h.hapticsLog.filter(x => x === 'selection').length, hapticsBefore + 1, 'cloze 重打同一段应重新触发 selection 触感');
+});
+
+test('P1-5: displayMode="word" 遮盖释义模式下不剧透旁注文本，旁注槽占位 28px 且进度线照常推进', () => {
+    const styleCss = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    assert.match(styleCss, /\.vt-gloss-slot\s*\{[^}]*height:\s*28px/s, '旁注槽应维持 28px 占位防跳动');
+
+    const word = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    const h = createVisibleTypingHarness();
+    const attached = h.VisibleTypingUI.attach(word, { mode: 'pendulum', displayMode: 'word' });
+    assert.equal(attached, true);
+    assert.equal(h.VisibleTypingUI.displayMode, 'word', 'attach() 必须记录 displayMode');
+
+    h.typeKey('a');
+    const cols = h.wordEl.querySelectorAll('.vt-seg-col');
+    const slots = h.wordEl.querySelectorAll('.vt-gloss-slot');
+    assert.equal(slots.length, 3, '旁注槽必须保持占位');
+    const label0 = slots[0].querySelector('.vt-gloss-label');
+    assert.ok(!label0 || label0.textContent.trim() === '', 'displayMode="word" 下不得输出 .vt-gloss-label 释义');
+    assert.equal(slots[0].textContent.trim(), '', 'displayMode="word" 下旁注槽文本必须为空');
+
+    const ruleFill0 = cols[0].querySelector('.vt-seg-rule-fill');
+    assert.ok(ruleFill0, '进度线节点必须存在');
+    assert.equal(ruleFill0.style.transform, 'scaleX(1)', '敲完第 0 段后进度线必须推至 scaleX(1)');
+
+    // compact-focus 模式在 displayMode="word" 下也不得在焦点槽泄露释义
+    const hFocus = createVisibleTypingHarness({}, { innerWidth: 375 });
+    const fourWord = {
+        _id: 'en_accommodate',
+        word: 'accommodate',
+        lang: 'en',
+        roots: 'ac(加强)-com(共同)-mod(模式)-ate(动词后缀)'
+    };
+    hFocus.VisibleTypingUI.attach(fourWord, { mode: 'pendulum', displayMode: 'word' });
+    for (const ch of 'ac') hFocus.typeKey(ch);
+    const focusEl = hFocus.document.getElementById('vt-gloss-focus');
+    assert.equal(focusEl ? focusEl.textContent.trim() : '', '', 'compact-focus 在 word 模式下不得泄露词根释义');
+});
+
+test('P2-3: formatInterlinearGloss 兼容 /、；、; 截断，连续 render 不重复写 statusRow.innerHTML 与 node.className，且无重复兜底', () => {
+    // 1. 分隔符截断兼容 /、；、;
+    assert.equal(VT.formatInterlinearGloss('去/离开', { compact: true }), '去');
+    assert.equal(VT.formatInterlinearGloss('去；离开', { compact: true }), '去');
+    assert.equal(VT.formatInterlinearGloss('去;离开', { compact: true }), '去');
+    assert.equal(VT.formatInterlinearGloss('去/离开', { compact: false }), '去/离开');
+
+    // 2. VisibleTypingUI 源码不再手写 typeof VISIBLE_TYPING.* === 'function' 兜底
+    const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    const vtStart = appJs.indexOf('const VisibleTypingUI = {');
+    const vtEnd = appJs.indexOf('const View = {', vtStart);
+    const vtBlock = appJs.slice(vtStart, vtEnd);
+    assert.doesNotMatch(
+        vtBlock,
+        /typeof\s+VISIBLE_TYPING\.[a-zA-Z0-9_]+\s*[!=]==?\s*'function'/,
+        'VisibleTypingUI 入口已守卫 VISIBLE_TYPING，不应再写重复 typeof 兜底'
+    );
+
+    // 3. 同一 snap 连续 render 两次不再写入 statusRow.innerHTML 与 .vt-char node.className
+    const h = createVisibleTypingHarness();
+    const word = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    h.VisibleTypingUI.attach(word, { mode: 'pendulum', displayMode: 'all' });
+
+    const origStatusDesc = Object.getOwnPropertyDescriptor(h.statusRow, 'innerHTML');
+    let statusWrites = 0;
+    Object.defineProperty(h.statusRow, 'innerHTML', {
+        get() { return origStatusDesc.get.call(this); },
+        set(val) { statusWrites++; return origStatusDesc.set.call(this, val); },
+        configurable: true
+    });
+
+    const firstCharNode = h.wordEl.querySelector('.vt-char');
+    const origClassDesc = Object.getOwnPropertyDescriptor(firstCharNode, 'className');
+    let classWrites = 0;
+    Object.defineProperty(firstCharNode, 'className', {
+        get() { return origClassDesc.get.call(this); },
+        set(val) { classWrites++; return origClassDesc.set.call(this, val); },
+        configurable: true
+    });
+
+    // 同一 snap 连续 render 两次，应 0 次写 innerHTML 与 0 次写 className
+    h.VisibleTypingUI.render();
+    h.VisibleTypingUI.render();
+    assert.equal(statusWrites, 0, '同一 snap 连续 render 不应重复写 statusRow.innerHTML');
+    assert.equal(classWrites, 0, '同一 snap 连续 render 不应重复写字符节点 className');
+});
+
+test('P2-5: 回放期间按 Space / Enter / Escape 跳过必须 preventDefault + stopPropagation 且不触发下一个词或退出', () => {
+    const word = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    for (const key of [' ', 'Enter', 'Escape']) {
+        const h = createVisibleTypingHarness({ typingRootReplay: 'true', autoNextOnTyped: 'false', spaceCooldownTime: '0' });
+        h.VisibleTypingUI.attach(word, { mode: 'pendulum', displayMode: 'all' });
+        for (const ch of 'abandon') h.typeKey(ch);
+        assert.equal(h.wordEl.classList.contains('vt-replaying'), true, `${key}: 应进入回放态`);
+
+        // 推进一点时间确保即便没有冷却，Space 也不应穿透到 handleSpace 翻页
+        h.advanceTimers(100);
+        const evt = h.document.dispatchEvent({
+            type: 'keydown',
+            key,
+            code: key === ' ' ? 'Space' : key
+        });
+        assert.equal(h.wordEl.classList.contains('vt-replaying'), false, `${key}: 应立即跳过回放`);
+        assert.equal(evt.defaultPrevented, true, `${key}: 跳过回放必须 preventDefault()`);
+        assert.equal(evt.propagationStopped, true, `${key}: 跳过回放必须 stopPropagation()`);
+        assert.equal(h.btnNext._clicked || 0, 0, `${key}: 跳过回放不得顺带触发下一个词`);
+        assert.equal(h.btnExitStudy._clicked || 0, 0, `${key}: 跳过回放不得顺带退出学习区`);
+    }
+});
+
+test('P1-6: 短列标记、跨越 420/390 断点防抖 resize 重排与 detach 解绑、compact-focus 原位回放刷新焦点槽', () => {
+    const fourWord = {
+        _id: 'en_accommodate',
+        word: 'accommodate',
+        lang: 'en',
+        roots: 'ac(加强)-com(共同)-mod(模式)-ate(动词后缀)'
+    };
+
+    // 1. 短列（1-2 字母段）标记 .is-short-seg；防抖 resize 跨越 420 断点时自动切到 compact-focus，detach 时解绑
+    const h = createVisibleTypingHarness({}, { innerWidth: 1280 });
+    h.VisibleTypingUI.attach(fourWord, { mode: 'pendulum', displayMode: 'all' });
+    const initialCols = h.wordEl.querySelectorAll('.vt-seg-col');
+    assert.equal(initialCols[0].classList.contains('is-short-seg'), true, '2 字母段 ac 应标记 is-short-seg 防撞');
+    assert.equal(initialCols[1].classList.contains('is-short-seg'), false, '3 字母段 com 不应标记 is-short-seg');
+    assert.equal(h.wordEl.classList.contains('vt-interlinear-focus'), false, '1280px 初始不应进入 compact-focus');
+    assert.equal((h.winListeners.get('resize') || []).length, 1, 'attach 后应注册 resize 监听');
+
+    // 先打完第 0 段，再缩小视口至 405px（390-419px 且 >=4 段 -> 提前进 compact-focus）
+    for (const ch of 'ac') h.typeKey(ch);
+    h.window.innerWidth = 405;
+    h.window.dispatchEvent({ type: 'resize' });
+    // 防抖未到期前尚未切换
+    assert.equal(h.wordEl.classList.contains('vt-interlinear-focus'), false, 'resize 应有防抖，不得同步立即重排');
+    h.advanceTimers(180);
+    assert.equal(h.wordEl.classList.contains('vt-interlinear-focus'), true, '跨越 420 断点（405px，4 段）防抖后应切入 compact-focus');
+    const focusAfterResize = h.document.getElementById('vt-gloss-focus');
+    assert.ok(focusAfterResize, '切入 compact-focus 后应创建 #vt-gloss-focus');
+    assert.equal(focusAfterResize.textContent.trim(), 'ac · 加强');
+
+    // 再拉回 500px，跨越 420 断点恢复 full
+    h.window.innerWidth = 500;
+    h.window.dispatchEvent({ type: 'resize' });
+    h.advanceTimers(180);
+    assert.equal(h.wordEl.classList.contains('vt-interlinear-focus'), false, '拉回 >=420px 应退出 compact-focus');
+    assert.equal(h.document.getElementById('vt-gloss-focus'), null, '退出 compact-focus 后应移除焦点槽');
+
+    // detach 时必须解绑 resize 监听且清空防抖定时器
+    h.window.innerWidth = 375;
+    h.window.dispatchEvent({ type: 'resize' });
+    h.VisibleTypingUI.detach();
+    assert.equal((h.winListeners.get('resize') || []).length, 0, 'detach 后必须解绑 resize 监听');
+    assert.equal(h.timers.size, 0, 'detach 后不得残留 resize 防抖定时器');
+
+    // 2. compact-focus 模式下原位回放（_playRootReplay）每段切换同步刷新 #vt-gloss-focus
+    const hReplay = createVisibleTypingHarness({ typingRootReplay: 'true', autoNextOnTyped: 'false' }, { innerWidth: 400 });
+    hReplay.VisibleTypingUI.attach(fourWord, { mode: 'pendulum', displayMode: 'all' });
+    assert.equal(hReplay.wordEl.classList.contains('vt-interlinear-focus'), true, '400px 4 段词应直接进入 compact-focus');
+    for (const ch of 'accommodate') hReplay.typeKey(ch);
+    assert.equal(hReplay.wordEl.classList.contains('vt-replaying'), true, '整词完成后应启动原位回放');
+
+    const focusEl = hReplay.document.getElementById('vt-gloss-focus');
+    assert.ok(focusEl, 'compact-focus 回放期间应存在 #vt-gloss-focus');
+    // 4 段词 buildRootReplaySteps 间隔：floor((1800-600-300)/3) = 300ms -> 0, 300, 600, 900
+    hReplay.advanceTimers(10);
+    assert.equal(focusEl.textContent.trim(), 'ac · 加强', '回放第 0 段时焦点槽应切回 ac · 加强');
+    hReplay.advanceTimers(300);
+    assert.equal(focusEl.textContent.trim(), 'com · 共同', '回放第 1 段时焦点槽应跟随切到 com · 共同');
+    hReplay.advanceTimers(300);
+    assert.equal(focusEl.textContent.trim(), 'mod · 模式', '回放第 2 段时焦点槽应跟随切到 mod · 模式');
+    hReplay.advanceTimers(300);
+    assert.equal(focusEl.textContent.trim(), 'ate · 动词后缀', '回放第 3 段时焦点槽应跟随切到 ate · 动词后缀');
 });

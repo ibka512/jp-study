@@ -37,10 +37,10 @@ test('学习单词卡片 #flash-card 自上而下顺序：单词 -> 词性/释�
         })
     );
 
-    assert.ok(pos['id="w-word"'] < pos['id="w-type"'], '单词应位于词性之前');
+    assert.ok(pos['id="w-word"'] < pos['id="w-meaning"'], '单词应位于中文释义之前');
+    assert.ok(pos['id="w-meaning"'] < pos['id="w-type"'], '中文释义应位于词性之前');
     assert.ok(pos['id="w-type"'] < pos['id="w-roots"'], '词性应位于词根之前');
-    assert.ok(pos['id="w-roots"'] < pos['id="w-meaning"'], '词根应位于中文释义之前');
-    assert.ok(pos['id="w-meaning"'] < pos['id="w-kana"'], '释义块（词性 + 中文释义）应整体位于音标/假名之前');
+    assert.ok(pos['id="w-roots"'] < pos['id="w-kana"'], '词根应位于音标/假名之前');
     assert.ok(pos['id="w-kana"'] < pos['id="vt-status-row"'], '音标/假名应位于跟打状态行之前');
     assert.ok(pos['id="vt-status-row"'] < pos['id="w-example-box"'], '跟打状态行应位于例句之前');
 });

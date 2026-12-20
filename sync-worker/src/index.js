@@ -9,6 +9,14 @@ const ALLOWED_EXACT_ORIGINS = new Set([
   'capacitor://localhost'
 ]);
 
+const STORAGE_RECORD_KEY = 'record';
+const SYNC_HASH_HEADER = 'X-Sync-Hash';
+// Token bucket per sync code: 30 burst capacity, 30 req/min sustained (1 token / 2s).
+// shortcut: in-memory DO bucket resets on DO eviction; acceptable for burst/abuse protection without extra storage writes.
+const RATE_LIMIT_CAPACITY = 30;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_REFILL_PER_MS = RATE_LIMIT_CAPACITY / RATE_LIMIT_WINDOW_MS;
+
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   return ALLOWED_EXACT_ORIGINS.has(origin) || LOCAL_ORIGIN_REGEX.test(origin);
@@ -29,14 +37,27 @@ function corsHeadersFor(request) {
   };
 }
 
-function jsonResponse(body, status = 200, corsHeaders = {}) {
+function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
-      ...corsHeaders
+      ...extraHeaders
     }
+  });
+}
+
+function withCorsHeaders(response, corsHeaders) {
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  for (const [key, value] of Object.entries(corsHeaders)) {
+    headers.set(key, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
   });
 }
 
@@ -63,51 +84,34 @@ function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-async function handleGetState(kv, key, corsHeaders) {
-  const raw = await kv.get(key);
-  if (raw === null || raw === undefined) {
-    return jsonResponse({ error: 'empty' }, 404, corsHeaders);
-  }
-  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  return jsonResponse(
-    {
-      data: parsed.data,
-      updatedAt: parsed.updatedAt,
-      deviceId: parsed.deviceId ?? ''
-    },
-    200,
-    corsHeaders
-  );
-}
-
-async function handlePutState(request, kv, key, corsHeaders) {
+async function parsePutPayload(request) {
   const contentLengthHeader = request.headers.get('Content-Length');
   if (contentLengthHeader !== null) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return jsonResponse({ error: 'payload_too_large' }, 413, corsHeaders);
+      return { ok: false, status: 413, error: 'payload_too_large' };
     }
   }
 
   const buffer = await request.arrayBuffer();
   if (buffer.byteLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'payload_too_large' }, 413, corsHeaders);
+    return { ok: false, status: 413, error: 'payload_too_large' };
   }
 
   let body;
   try {
     body = JSON.parse(new TextDecoder().decode(buffer));
   } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400, corsHeaders);
+    return { ok: false, status: 400, error: 'invalid_json' };
   }
 
   if (!isPlainObject(body)) {
-    return jsonResponse({ error: 'invalid_json' }, 400, corsHeaders);
+    return { ok: false, status: 400, error: 'invalid_json' };
   }
 
   const { data, updatedAt, deviceId } = body;
   if (!isPlainObject(data)) {
-    return jsonResponse({ error: 'invalid_data' }, 400, corsHeaders);
+    return { ok: false, status: 400, error: 'invalid_data' };
   }
   const maxAllowedUpdatedAt = Date.now() + MAX_FUTURE_SKEW_MS;
   if (
@@ -117,37 +121,147 @@ async function handlePutState(request, kv, key, corsHeaders) {
     updatedAt < 0 ||
     updatedAt > maxAllowedUpdatedAt
   ) {
-    return jsonResponse({ error: 'invalid_updated_at' }, 400, corsHeaders);
+    return { ok: false, status: 400, error: 'invalid_updated_at' };
   }
   if (deviceId !== undefined && typeof deviceId !== 'string') {
-    return jsonResponse({ error: 'invalid_device_id' }, 400, corsHeaders);
+    return { ok: false, status: 400, error: 'invalid_device_id' };
   }
   const cleanDeviceId = typeof deviceId === 'string' ? deviceId.slice(0, 128) : '';
+  return { ok: true, data, updatedAt, deviceId: cleanDeviceId };
+}
 
-  const existingRaw = await kv.get(key);
-  if (existingRaw !== null && existingRaw !== undefined) {
-    const stored = typeof existingRaw === 'string' ? JSON.parse(existingRaw) : existingRaw;
-    if (typeof stored?.updatedAt === 'number' && stored.updatedAt > updatedAt) {
-      return jsonResponse(
-        {
-          error: 'stale',
-          updatedAt: stored.updatedAt,
-          deviceId: stored.deviceId ?? '',
-          data: stored.data
-        },
-        409,
-        corsHeaders
-      );
-    }
+export class SyncRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this._queue = Promise.resolve();
+    this._tokens = RATE_LIMIT_CAPACITY;
+    this._lastRefillAt = null;
   }
 
-  const record = {
-    data,
-    updatedAt,
-    deviceId: cleanDeviceId
-  };
-  await kv.put(key, JSON.stringify(record));
-  return jsonResponse({ ok: true, updatedAt, deviceId: cleanDeviceId }, 200, corsHeaders);
+  _enqueue(task) {
+    const next = this._queue.then(task, task);
+    this._queue = next.catch(() => {});
+    return next;
+  }
+
+  _consumeRateLimit(now) {
+    if (this._lastRefillAt === null) {
+      this._lastRefillAt = now;
+    } else if (now > this._lastRefillAt) {
+      const elapsed = now - this._lastRefillAt;
+      this._tokens = Math.min(
+        RATE_LIMIT_CAPACITY,
+        this._tokens + elapsed * RATE_LIMIT_REFILL_PER_MS
+      );
+      this._lastRefillAt = now;
+    }
+    if (this._tokens < 1) {
+      const retryAfterSec = Math.max(
+        1,
+        Math.ceil((1 - this._tokens) / RATE_LIMIT_REFILL_PER_MS / 1000)
+      );
+      return { allowed: false, retryAfterSec };
+    }
+    this._tokens -= 1;
+    return { allowed: true, retryAfterSec: 0 };
+  }
+
+  async _loadRecord(kvKey) {
+    const stored = await this.state.storage.get(STORAGE_RECORD_KEY);
+    if (stored !== undefined && stored !== null) {
+      return typeof stored === 'string' ? JSON.parse(stored) : stored;
+    }
+
+    const kv = this.env?.ZHONGRI_SYNC;
+    if (!kv || !kvKey) return null;
+
+    const legacyRaw = await kv.get(kvKey);
+    if (legacyRaw === null || legacyRaw === undefined) return null;
+
+    const parsed = typeof legacyRaw === 'string' ? JSON.parse(legacyRaw) : legacyRaw;
+    const migrated = {
+      data: parsed.data,
+      updatedAt: parsed.updatedAt,
+      deviceId: parsed.deviceId ?? '',
+      version: Number.isInteger(parsed.version) && parsed.version >= 1 ? parsed.version : 1
+    };
+    await this.state.storage.put(STORAGE_RECORD_KEY, migrated);
+    return migrated;
+  }
+
+  async _handleGet(kvKey) {
+    const record = await this._loadRecord(kvKey);
+    if (!record) {
+      return jsonResponse({ error: 'empty' }, 404);
+    }
+    return jsonResponse(
+      {
+        data: record.data,
+        updatedAt: record.updatedAt,
+        deviceId: record.deviceId ?? ''
+      },
+      200
+    );
+  }
+
+  async _handlePut(request, kvKey) {
+    const parsedPayload = await parsePutPayload(request);
+    if (!parsedPayload.ok) {
+      return jsonResponse({ error: parsedPayload.error }, parsedPayload.status);
+    }
+
+    const { data, updatedAt, deviceId } = parsedPayload;
+    return this._enqueue(async () => {
+      const existing = await this._loadRecord(kvKey);
+      if (existing && typeof existing.updatedAt === 'number' && existing.updatedAt > updatedAt) {
+        return jsonResponse(
+          {
+            error: 'stale',
+            updatedAt: existing.updatedAt,
+            deviceId: existing.deviceId ?? '',
+            data: existing.data
+          },
+          409
+        );
+      }
+
+      const prevVersion =
+        Number.isInteger(existing?.version) && existing.version >= 1 ? existing.version : 0;
+      const record = {
+        data,
+        updatedAt,
+        deviceId,
+        version: prevVersion + 1
+      };
+      await this.state.storage.put(STORAGE_RECORD_KEY, record);
+      return jsonResponse({ ok: true, updatedAt, deviceId }, 200);
+    });
+  }
+
+  async fetch(request) {
+    try {
+      const rate = this._consumeRateLimit(Date.now());
+      if (!rate.allowed) {
+        return jsonResponse({ error: 'rate_limited' }, 429, {
+          'Retry-After': String(rate.retryAfterSec)
+        });
+      }
+
+      const hash = request.headers.get(SYNC_HASH_HEADER);
+      const kvKey = hash ? `state:${hash}` : null;
+
+      if (request.method === 'GET') {
+        return await this._enqueue(() => this._handleGet(kvKey));
+      }
+      if (request.method === 'PUT') {
+        return await this._handlePut(request, kvKey);
+      }
+      return jsonResponse({ error: 'method_not_allowed' }, 405);
+    } catch {
+      return jsonResponse({ error: 'internal_error' }, 500);
+    }
+  }
 }
 
 export default {
@@ -180,18 +294,32 @@ export default {
         return jsonResponse({ error: auth.error }, auth.status, corsHeaders);
       }
 
-      const kv = env?.ZHONGRI_SYNC;
-      if (!kv) {
-        return jsonResponse({ error: 'kv_not_configured' }, 500, corsHeaders);
+      const syncRoom = env?.SYNC_ROOM;
+      if (
+        !syncRoom ||
+        typeof syncRoom.idFromName !== 'function' ||
+        typeof syncRoom.get !== 'function'
+      ) {
+        return jsonResponse({ error: 'sync_room_not_configured' }, 500, corsHeaders);
       }
 
       const hash = await sha256Hex(auth.token);
-      const kvKey = `state:${hash}`;
+      const stub = syncRoom.get(syncRoom.idFromName(hash));
 
-      if (request.method === 'GET') {
-        return await handleGetState(kv, kvKey, corsHeaders);
+      const forwardHeaders = new Headers(request.headers);
+      forwardHeaders.delete('Authorization');
+      forwardHeaders.set(SYNC_HASH_HEADER, hash);
+      const doInit = {
+        method: request.method,
+        headers: forwardHeaders
+      };
+      if (request.method === 'PUT' && request.body) {
+        doInit.body = request.body;
+        doInit.duplex = 'half';
       }
-      return await handlePutState(request, kv, kvKey, corsHeaders);
+      const doRequest = new Request(request.url, doInit);
+      const doResponse = await stub.fetch(doRequest);
+      return withCorsHeaders(doResponse, corsHeaders);
     } catch {
       return jsonResponse({ error: 'internal_error' }, 500, corsHeaders);
     }

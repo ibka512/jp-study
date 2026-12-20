@@ -634,9 +634,11 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
               box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.fsrs-start-button:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-start-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 .fsrs-home-card.has-due .fsrs-start-button,
@@ -647,10 +649,12 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
   box-shadow: 0 2px 0 var(--primary-lip);
 }
 
-.fsrs-home-card.has-due .fsrs-start-button:hover,
-.fsrs-start-button.has-due:hover {
-  background: var(--primary-hover);
-  color: var(--on-primary);
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-home-card.has-due .fsrs-start-button:hover,
+  .fsrs-start-button.has-due:hover {
+    background: var(--primary-hover);
+    color: var(--on-primary);
+  }
 }
 
 .fsrs-home-card.has-due .fsrs-start-button:active,
@@ -756,9 +760,11 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
               background var(--dur-fast) var(--ease-out);
 }
 
-.bs-facade:hover {
-  border-color: var(--primary);
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .bs-facade:hover {
+    border-color: var(--primary);
+    background: var(--surface-container);
+  }
 }
 
 .bs-facade-text {
@@ -832,9 +838,11 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
   background: var(--seal);
 }
 
-.home-mode-featured:hover {
-  background: var(--hero-hover);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .home-mode-featured:hover {
+    background: var(--hero-hover);
+    border-color: transparent;
+  }
 }
 
 .home-mode-featured:active {
@@ -854,10 +862,12 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
   transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
-.home-mode-card:not(.home-mode-featured):hover .home-mode-icon {
-  color: var(--primary);
-  border-color: var(--primary);
-  background: var(--primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .home-mode-card:not(.home-mode-featured):hover .home-mode-icon {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
 }
 
 .home-mode-featured .home-mode-icon {
@@ -922,8 +932,10 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
   transition: background var(--dur-fast) var(--ease-out);
 }
 
-.home-filter-card button:hover {
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .home-filter-card button:hover {
+    background: var(--surface-subtle);
+  }
 }
 
 .home-filter-card .ft-main {
@@ -1578,8 +1590,10 @@ body[data-theme="dark"] .fsrs-home-card.has-due {
   transition: filter var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-#btn-start-wrongbook:hover {
-  filter: brightness(0.95);
+@media (hover: hover) and (pointer: fine) {
+  #btn-start-wrongbook:hover {
+    filter: brightness(0.95);
+  }
 }
 
 #btn-start-wrongbook:active {
@@ -1779,10 +1793,12 @@ body[data-theme="dark"] .wb-card {
   opacity: 1;
 }
 
-.wb-c-star:hover,
-.wb-c-speaker:hover {
-  background: var(--surface-subtle);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .wb-c-star:hover,
+  .wb-c-speaker:hover {
+    background: var(--surface-subtle);
+    color: var(--primary);
+  }
 }
 
 .wb-c-star.active {
@@ -2014,8 +2030,10 @@ body[data-theme="dark"] .batch-bar {
   }
 }
 
-.batch-action-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+@media (hover: hover) and (pointer: fine) {
+  .batch-action-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 
 .batch-action-btn .material-symbols-rounded {
@@ -2027,8 +2045,10 @@ body[data-theme="dark"] .batch-bar {
   color: #fca5a5;
 }
 
-.batch-action-danger:hover:not(:disabled) {
-  background: rgba(200, 62, 50, 0.42);
+@media (hover: hover) and (pointer: fine) {
+  .batch-action-danger:hover:not(:disabled) {
+    background: rgba(200, 62, 50, 0.42);
+  }
 }
 
 .batch-action-done {
@@ -2036,8 +2056,10 @@ body[data-theme="dark"] .batch-bar {
   color: var(--on-primary);
 }
 
-.batch-action-done:hover:not(:disabled) {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .batch-action-done:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
 }
 
 /* ==========================================================================
@@ -2092,9 +2114,11 @@ body[data-theme="dark"] .batch-bar {
   color: var(--on-surface);
 }
 
-.sh-btn:hover {
-  border-color: var(--outline-strong);
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .sh-btn:hover {
+    border-color: var(--outline-strong);
+    background: var(--surface-subtle);
+  }
 }
 
 .sh-progress {
@@ -2420,6 +2444,11 @@ body[data-theme="dark"] .batch-bar {
   width: 100%;
 }
 
+/* 日语闪卡假名紧贴汉字下方，不改 DOM 顺序且不影响 #detail-overlay */
+body[data-lang="ja"] #flash-card .info-row-group > #w-kana {
+  order: -1;
+}
+
 .kana-row {
   display: inline-flex;
   align-items: center;
@@ -2685,9 +2714,11 @@ body[data-theme="dark"] .batch-bar {
   flex-shrink: 0;
 }
 
-.example-delete-btn:hover {
-  background: var(--accent-red-soft);
-  color: var(--accent-red);
+@media (hover: hover) and (pointer: fine) {
+  .example-delete-btn:hover {
+    background: var(--accent-red-soft);
+    color: var(--accent-red);
+  }
 }
 
 /* Choice Buttons (Dual Track / Memory Test) */
@@ -2719,14 +2750,18 @@ body[data-theme="dark"] .batch-bar {
               box-shadow var(--dur-fast) ease;
 }
 
-.dt-choice-btn:hover {
-  border-color: var(--primary);
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .dt-choice-btn:hover {
+    border-color: var(--primary);
+    background: var(--surface-subtle);
+  }
 }
 
-.dt-choice-btn:hover .choice-label {
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .dt-choice-btn:hover .choice-label {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 .dt-choice-btn:active {
@@ -2874,9 +2909,11 @@ body[data-theme="dark"] .batch-bar {
   transition: transform 70ms ease, background 70ms ease, border-color 70ms ease, box-shadow 70ms ease;
 }
 
-.qwerty-key:hover {
-  border-color: var(--primary);
-  background: var(--surface-elevated);
+@media (hover: hover) and (pointer: fine) {
+  .qwerty-key:hover {
+    border-color: var(--primary);
+    background: var(--surface-elevated);
+  }
 }
 
 .qwerty-key:active {
@@ -2929,9 +2966,11 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   border-color: rgba(13, 25, 36, 0.32);
 }
 
-.qwerty-key-confirm:hover {
-  background: var(--primary-hover);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .qwerty-key-confirm:hover {
+    background: var(--primary-hover);
+    border-color: transparent;
+  }
 }
 
 .qwerty-key-confirm:active {
@@ -2956,10 +2995,12 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
-.spell-hint-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .spell-hint-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-subtle);
+  }
 }
 
 /* Study Action Capsules */
@@ -2995,9 +3036,11 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
               box-shadow var(--dur-fast) ease;
 }
 
-.btn-action:hover:not(:disabled) {
-  background: var(--surface-subtle);
-  border-color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .btn-action:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: var(--primary);
+  }
 }
 
 .btn-action:active:not(:disabled) {
@@ -3013,10 +3056,12 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   box-shadow: 0 2px 0 var(--primary-lip);
 }
 
-#btn-next:hover,
-#btn-finish:hover {
-  background: var(--primary-hover);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  #btn-next:hover,
+  #btn-finish:hover {
+    background: var(--primary-hover);
+    border-color: transparent;
+  }
 }
 
 #btn-next:active,
@@ -3031,9 +3076,11 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   box-shadow: 0 2px 0 rgba(200, 62, 50, 0.18);
 }
 
-.btn-ft-red:hover:not(:disabled) {
-  border-color: var(--accent-red);
-  background: var(--accent-red-soft);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ft-red:hover:not(:disabled) {
+    border-color: var(--accent-red);
+    background: var(--accent-red-soft);
+  }
 }
 
 .btn-ft-orange {
@@ -3043,9 +3090,11 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   box-shadow: 0 2px 0 rgba(183, 121, 31, 0.18);
 }
 
-.btn-ft-orange:hover:not(:disabled) {
-  border-color: var(--accent-orange);
-  background: var(--accent-orange-soft);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ft-orange:hover:not(:disabled) {
+    border-color: var(--accent-orange);
+    background: var(--accent-orange-soft);
+  }
 }
 
 .btn-ft-green {
@@ -3055,10 +3104,12 @@ body[data-theme="dark"] .qwerty-key-confirm .kbd-hint {
   box-shadow: 0 2px 0 var(--accent-green-lip);
 }
 
-.btn-ft-green:hover:not(:disabled) {
-  background: var(--accent-green);
-  border-color: transparent;
-  filter: brightness(0.94);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ft-green:hover:not(:disabled) {
+    background: var(--accent-green);
+    border-color: transparent;
+    filter: brightness(0.94);
+  }
 }
 
 .btn-ft-green:active:not(:disabled) {
@@ -3119,8 +3170,10 @@ body[data-theme="dark"] .btn-ft-green .kbd-hint {
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.fsrs-reveal-button:hover {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-reveal-button:hover {
+    background: var(--primary-hover);
+  }
 }
 
 .fsrs-reveal-button:active {
@@ -3179,22 +3232,30 @@ body[data-theme="dark"] .fsrs-reveal-button .kbd-hint {
 }
 
 .fsrs-rating-btn[data-rating="again"] { border-color: rgba(200, 62, 50, 0.35); }
-.fsrs-rating-btn[data-rating="again"]:hover { background: var(--accent-red-soft); border-color: var(--accent-red); }
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-rating-btn[data-rating="again"]:hover { background: var(--accent-red-soft); border-color: var(--accent-red); }
+}
 .fsrs-rating-btn[data-rating="again"] strong,
 .fsrs-rating-btn[data-rating="again"] em { color: var(--accent-red); }
 
 .fsrs-rating-btn[data-rating="hard"] { border-color: rgba(183, 121, 31, 0.35); }
-.fsrs-rating-btn[data-rating="hard"]:hover { background: var(--accent-orange-soft); border-color: var(--accent-orange); }
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-rating-btn[data-rating="hard"]:hover { background: var(--accent-orange-soft); border-color: var(--accent-orange); }
+}
 .fsrs-rating-btn[data-rating="hard"] strong,
 .fsrs-rating-btn[data-rating="hard"] em { color: var(--accent-orange); }
 
 .fsrs-rating-btn[data-rating="good"] { border-color: rgba(34, 122, 75, 0.38); }
-.fsrs-rating-btn[data-rating="good"]:hover { background: var(--accent-green-soft); border-color: var(--accent-green); }
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-rating-btn[data-rating="good"]:hover { background: var(--accent-green-soft); border-color: var(--accent-green); }
+}
 .fsrs-rating-btn[data-rating="good"] strong,
 .fsrs-rating-btn[data-rating="good"] em { color: var(--accent-green); }
 
 .fsrs-rating-btn[data-rating="easy"] { border-color: var(--primary); }
-.fsrs-rating-btn[data-rating="easy"]:hover { background: var(--primary-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .fsrs-rating-btn[data-rating="easy"]:hover { background: var(--primary-soft); }
+}
 .fsrs-rating-btn[data-rating="easy"] strong,
 .fsrs-rating-btn[data-rating="easy"] em { color: var(--primary); }
 
@@ -3582,9 +3643,11 @@ body[data-theme="dark"] .book-card::before {
   justify-content: center;
 }
 
-.settings-back-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .settings-back-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 .settings-section-header span {
@@ -3655,9 +3718,11 @@ body[data-theme="dark"] .book-card::before {
   }
 }
 
-.palette-card:hover {
-  border-color: var(--outline-strong);
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .palette-card:hover {
+    border-color: var(--outline-strong);
+    background: var(--surface-container);
+  }
 }
 
 .palette-card:active {
@@ -3832,9 +3897,11 @@ body[data-theme="dark"] .book-card::before {
   white-space: nowrap;
 }
 
-.btn-setting-action:hover {
-  background: var(--primary);
-  color: var(--on-primary);
+@media (hover: hover) and (pointer: fine) {
+  .btn-setting-action:hover {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
 }
 
 .settings-note-card {
@@ -3925,8 +3992,10 @@ body[data-theme="dark"] .book-card::before {
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-#btn-import:hover {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  #btn-import:hover {
+    background: var(--primary-hover);
+  }
 }
 
 #btn-import:active {
@@ -4183,8 +4252,10 @@ body[data-theme="dark"] .book-card::before {
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.root-review-entry-button:hover {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-entry-button:hover {
+    background: var(--primary-hover);
+  }
 }
 
 .root-review-entry-button:active {
@@ -4274,10 +4345,12 @@ body[data-theme="dark"] .book-card::before {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.recycle-item-actions button:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .recycle-item-actions button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-subtle);
+  }
 }
 
 .recycle-clear-btn {
@@ -4312,6 +4385,7 @@ body[data-theme="dark"] .book-card::before {
 
 .cloud-sync-input-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-top: 8px;
@@ -4331,7 +4405,7 @@ body[data-theme="dark"] .book-card::before {
 }
 
 .cloud-sync-input-row .cloud-sync-input {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
   margin-top: 0;
 }
@@ -4401,9 +4475,11 @@ body[data-theme="dark"] .book-card::before {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
-.native-reminder-toggle:hover,
-.native-reminder-mini-toggle:hover {
-  border-color: var(--outline-strong);
+@media (hover: hover) and (pointer: fine) {
+  .native-reminder-toggle:hover,
+  .native-reminder-mini-toggle:hover {
+    border-color: var(--outline-strong);
+  }
 }
 
 .native-reminder-toggle strong,
@@ -4617,8 +4693,10 @@ body[data-theme="dark"] .native-mini-switch.is-dragging.is-drag-on::after {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.native-reminder-weekdays label:hover span {
-  border-color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .native-reminder-weekdays label:hover span {
+    border-color: var(--primary);
+  }
 }
 
 .native-reminder-weekdays input:focus-visible + span {
@@ -4722,9 +4800,11 @@ body[data-theme="dark"] .native-mini-switch.is-dragging.is-drag-on::after {
   background: var(--surface-container);
 }
 
-.danger-zone #btn-reset:hover {
-  background: var(--accent-red-soft);
-  border-color: var(--accent-red);
+@media (hover: hover) and (pointer: fine) {
+  .danger-zone #btn-reset:hover {
+    background: var(--accent-red-soft);
+    border-color: var(--accent-red);
+  }
 }
 
 /* ==========================================================================
@@ -5630,9 +5710,11 @@ body[data-theme="dark"] .modal-overlay {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
-.group-range-option:hover {
-  border-color: var(--primary);
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .group-range-option:hover {
+    border-color: var(--primary);
+    background: var(--surface-container);
+  }
 }
 
 .group-range-option:active {
@@ -5748,9 +5830,11 @@ body[data-lang="en"] .vs-blur-row {
   color: var(--text-muted);
 }
 
-.sheet-cancel-ghost:hover {
-  border-color: transparent;
-  color: var(--on-surface);
+@media (hover: hover) and (pointer: fine) {
+  .sheet-cancel-ghost:hover {
+    border-color: transparent;
+    color: var(--on-surface);
+  }
 }
 
 /* Centered Dialogs (Hardcover Confirm, Prompt, Edit) */
@@ -5847,8 +5931,10 @@ body[data-lang="en"] .vs-blur-row {
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-#prompt-confirm:hover {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  #prompt-confirm:hover {
+    background: var(--primary-hover);
+  }
 }
 
 #prompt-confirm:active {
@@ -5984,10 +6070,12 @@ body[data-theme="dark"] .edit-actions {
   transform: scale(0.94);
 }
 
-#detail-close:hover {
-  background: var(--surface-hover);
-  color: var(--on-surface);
-  border-color: var(--outline-strong);
+@media (hover: hover) and (pointer: fine) {
+  #detail-close:hover {
+    background: var(--surface-hover);
+    color: var(--on-surface);
+    border-color: var(--outline-strong);
+  }
 }
 
 .dt-star-btn {
@@ -6005,10 +6093,12 @@ body[data-theme="dark"] .edit-actions {
   transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
-.dt-star-btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--outline-strong);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .dt-star-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--outline-strong);
+    color: var(--primary);
+  }
 }
 
 .dt-star-btn.active {
@@ -6035,10 +6125,12 @@ body[data-theme="dark"] .edit-actions {
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.detail-nav-btn:hover {
-  background: var(--surface-subtle);
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .detail-nav-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 .detail-nav-btn:active {
@@ -6215,8 +6307,10 @@ body[data-theme="dark"] .edit-actions {
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.root-review-complete button:hover:not(.btn-outline) {
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-complete button:hover:not(.btn-outline) {
+    background: var(--primary-hover);
+  }
 }
 
 .root-review-complete button:active:not(.btn-outline) {
@@ -6336,9 +6430,11 @@ body[data-theme="dark"] .edit-actions {
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.phonetic-speaker:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .phonetic-speaker:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 .speaker-loading {
@@ -6437,9 +6533,11 @@ body[data-theme="dark"] .edit-actions {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 
-.root-review-nav-btn:hover:not(:disabled) {
-  border-color: var(--primary);
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-nav-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--surface-subtle);
+  }
 }
 
 .root-review-nav-btn:active:not(:disabled) {
@@ -6462,8 +6560,10 @@ body[data-theme="dark"] .edit-actions {
   transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 
-.root-review-decision-btn:hover {
-  background: var(--surface-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-decision-btn:hover {
+    background: var(--surface-subtle);
+  }
 }
 
 .root-review-decision-btn:active {
@@ -6471,12 +6571,16 @@ body[data-theme="dark"] .edit-actions {
   box-shadow: 0 1px 0 var(--outline);
 }
 
-.root-review-decision-btn.hide-choice:hover {
-  border-color: var(--accent-red);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-decision-btn.hide-choice:hover {
+    border-color: var(--accent-red);
+  }
 }
 
-.root-review-decision-btn.accept-choice:hover {
-  border-color: var(--accent-green);
+@media (hover: hover) and (pointer: fine) {
+  .root-review-decision-btn.accept-choice:hover {
+    border-color: var(--accent-green);
+  }
 }
 
 .root-review-decision-btn strong { display: block; font-size: 0.88rem; }
@@ -8118,8 +8222,10 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.vt-example-target:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .vt-example-target:hover {
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
 }
 
 .vt-example-target.is-cloze {

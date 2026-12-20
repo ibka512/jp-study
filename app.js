@@ -1368,7 +1368,8 @@ let previousFocusElement = null;
 const syncModalAccessibility = (overlay, isOpen) => {
     if (!overlay) return;
 
-    overlay.setAttribute('role', 'dialog');
+    const isSplitPane = isOpen && overlay.classList.contains('is-split-pane');
+    overlay.setAttribute('role', isSplitPane ? 'complementary' : 'dialog');
 
     if (!overlay.hasAttribute('aria-labelledby') &&
         !overlay.hasAttribute('aria-label')) {
@@ -1396,7 +1397,11 @@ const syncModalAccessibility = (overlay, isOpen) => {
     if (isOpen) {
         overlay.removeAttribute('inert');
         overlay.setAttribute('aria-hidden', 'false');
-        overlay.setAttribute('aria-modal', 'true');
+        if (isSplitPane) {
+            overlay.removeAttribute('aria-modal');
+        } else {
+            overlay.setAttribute('aria-modal', 'true');
+        }
     } else {
         /*
          * 关闭的抽屉仍保留在 DOM 中以支持动画和快速复用。
@@ -3078,9 +3083,11 @@ const EditorialWorkspace = {
             const isSplit = detailOverlay.classList.contains('is-split-pane');
             if (!eligible && isSplit) {
                 this.clearDetailSplit();
+                syncModalAccessibility(detailOverlay, true);
                 document.body.classList.add('modal-open');
             } else if (eligible && !isSplit) {
                 this.applyDetailSplitState(Model.state.activeDetailIdx);
+                syncModalAccessibility(detailOverlay, true);
                 const hasBlockingModal = Array.from(document.querySelectorAll('.modal-overlay.active'))
                     .some(node => !node.classList.contains('is-split-pane'));
                 document.body.classList.toggle('modal-open', hasBlockingModal);
@@ -12694,26 +12701,30 @@ if (testVibrateBtn) {
     document.addEventListener('keydown', (e) => {
 
         
-        const activeModal = [...document.querySelectorAll('.modal-overlay.active, #root-review-overlay.active')]
+        const pickTopOverlay = (selector) => [...document.querySelectorAll(selector)]
             .reduce((top, modal) => {
                 const z = Number.parseInt(getComputedStyle(modal).zIndex, 10) || 0;
                 const topZ = top ? Number.parseInt(getComputedStyle(top).zIndex, 10) || 0 : 0;
                 return !top || z >= topZ ? modal : top;
             }, null);
 
-        if (e.key === 'Escape' && activeModal) {
-            if (activeModal.id === 'root-review-overlay') return;
-            e.preventDefault();
-            const close = activeModal.querySelector(
-                '[data-sheet-close], #prompt-cancel, #dialog-cancel, #btn-cancel-edit, #btn-cancel-move, #detail-close, #btn-summary-home'
-            );
-            if (close) close.click();
-            else window.toggleModal(activeModal.id, false);
-            return;
+        if (e.key === 'Escape') {
+            const dismissTarget = pickTopOverlay('.modal-overlay.active, #root-review-overlay.active');
+            if (dismissTarget) {
+                if (dismissTarget.id === 'root-review-overlay') return;
+                e.preventDefault();
+                const close = dismissTarget.querySelector(
+                    '[data-sheet-close], #prompt-cancel, #dialog-cancel, #btn-cancel-edit, #btn-cancel-move, #detail-close, #btn-summary-home'
+                );
+                if (close) close.click();
+                else window.toggleModal(dismissTarget.id, false);
+                return;
+            }
         }
 
         // 🟢 WCAG 焦点陷阱 (Focus Trap) - 必须置于最顶层防线之前
         if (e.key === 'Tab') {
+            const activeModal = pickTopOverlay('.modal-overlay.active:not(.is-split-pane), #root-review-overlay.active');
             if (activeModal) {
                 // 筛选出弹窗内所有物理可见的、可聚焦的元素
                 let focusable = Array.from(activeModal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))

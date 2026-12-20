@@ -578,9 +578,11 @@ html {
   min-width: 32px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-  background-clip: content-box;
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: content-box;
+  }
 }
 
 ::-webkit-scrollbar-thumb:active {
@@ -1145,11 +1147,13 @@ body[data-theme="dark"] .tactile-slider.is-dragging.is-drag-on::after {
               border-color var(--dur-fast) var(--ease-out);
 }
 
-.speaker-icon:hover,
-.star-btn:hover {
-  background: var(--surface-subtle);
-  color: var(--primary);
-  border-color: var(--outline-strong);
+@media (hover: hover) and (pointer: fine) {
+  .speaker-icon:hover,
+  .star-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--primary);
+    border-color: var(--outline-strong);
+  }
 }
 
 .speaker-icon:active,

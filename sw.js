@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v13';
+const CACHE_NAME = 'zhongri-wordbank-tw-v14';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
@@ -11,8 +11,8 @@ const LOCAL_ASSETS = [
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
   './vendor/zh-ming-subset.woff2?v=2',
-  './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v35',
+  './ui-system.css?v=modern-v21',
+  './style.css?v=modern-v36',
   './vendor/idb-keyval.umd.js',
   './data.js',
   './english-data.js',
@@ -30,8 +30,8 @@ const LOCAL_ASSETS = [
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v1',
-  './app.js?v=modern-v34',
+  './sync-client.js?v=sync-v2',
+  './app.js?v=modern-v35',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js',
   './wordbanks/ja-001.js',
@@ -67,8 +67,8 @@ const NETWORK_FIRST_ASSETS = new Set([
   './manifest.json',
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
-  './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v35',
+  './ui-system.css?v=modern-v21',
+  './style.css?v=modern-v36',
   './vendor/idb-keyval.umd.js',
   './wordbank-loader.js',
   './release-info.js',
@@ -83,8 +83,8 @@ const NETWORK_FIRST_ASSETS = new Set([
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v1',
-  './app.js?v=modern-v34',
+  './sync-client.js?v=sync-v2',
+  './app.js?v=modern-v35',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
   // @sync-shell-assets:network-first:end

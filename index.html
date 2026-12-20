@@ -75,8 +75,8 @@
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/material-symbols.css">
 <link rel="stylesheet" href="vendor/zh-ming.css?v=2">
-<link rel="stylesheet" href="ui-system.css?v=modern-v20">
-<link rel="stylesheet" href="style.css?v=modern-v35">
+<link rel="stylesheet" href="ui-system.css?v=modern-v21">
+<link rel="stylesheet" href="style.css?v=modern-v36">
 </head>
 <body>
 <script>
@@ -995,7 +995,9 @@
               <label for="setting-cloud-sync-code" class="setting-title">同步码</label>
               <div class="setting-desc">32–128 位字母、数字、- 或 _，多设备填同一个同步码即可配对</div>
               <div class="cloud-sync-input-row">
-                <input type="text" id="setting-cloud-sync-code" class="cloud-sync-input" placeholder="点击右侧随机生成，或粘贴已有同步码" autocomplete="off" spellcheck="false">
+                <input type="password" id="setting-cloud-sync-code" class="cloud-sync-input" placeholder="点击右侧随机生成，或粘贴已有同步码" autocomplete="off" spellcheck="false">
+                <button type="button" id="btn-cloud-sync-toggle-code" class="btn-setting-action" aria-label="显示同步码" aria-pressed="false">显示</button>
+                <button type="button" id="btn-cloud-sync-copy" class="btn-setting-action" aria-label="复制同步码">复制</button>
                 <button type="button" id="btn-cloud-sync-generate" class="btn-setting-action">随机生成</button>
               </div>
             </div>
@@ -1654,8 +1656,8 @@
   </div>
 </div>
 
-<script src="sync-client.js?v=sync-v1"></script>
-<script src="app.js?v=modern-v34"></script>
+<script src="sync-client.js?v=sync-v2"></script>
+<script src="app.js?v=modern-v35"></script>
 <script src="native-app.js?v=smart-reminder-v1"></script>
 <script src="root-review.js"></script>
 </body>

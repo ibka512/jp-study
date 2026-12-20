@@ -625,8 +625,7 @@
           return applied;
         }
 
-        const putUpdatedAt = Math.max(now, config.localUpdatedAt || 0);
-        const putResult = await requestJson(stateUrl, {
+        const buildPutRequest = (ts) => ({
           method: 'PUT',
           headers: {
             ...authHeaders,
@@ -634,13 +633,30 @@
           },
           body: JSON.stringify({
             data: localData,
-            updatedAt: putUpdatedAt,
+            updatedAt: ts,
             deviceId: config.deviceId
           })
         });
+
+        let putUpdatedAt = Math.max(now, config.localUpdatedAt || 0);
+        let putResult = await requestJson(stateUrl, buildPutRequest(putUpdatedAt));
         if (putResult.networkError) {
           lastError = putResult.networkError;
           return { ok: false, error: lastError };
+        }
+
+        if (
+          putResult.res.status === 400 &&
+          putResult.body?.error === 'invalid_updated_at' &&
+          (config.localUpdatedAt || 0) > now
+        ) {
+          saveConfig({ localUpdatedAt: now });
+          putUpdatedAt = now;
+          putResult = await requestJson(stateUrl, buildPutRequest(putUpdatedAt));
+          if (putResult.networkError) {
+            lastError = putResult.networkError;
+            return { ok: false, error: lastError };
+          }
         }
 
         const { res: putRes, body: putBody } = putResult;
@@ -735,6 +751,8 @@
 
       const enabledEl = doc.getElementById('setting-cloud-sync-enabled');
       const codeEl = doc.getElementById('setting-cloud-sync-code');
+      const toggleCodeBtn = doc.getElementById('btn-cloud-sync-toggle-code');
+      const copyBtn = doc.getElementById('btn-cloud-sync-copy');
       const genBtn = doc.getElementById('btn-cloud-sync-generate');
       const endpointEl = doc.getElementById('setting-cloud-sync-endpoint');
       const nowBtn = doc.getElementById('btn-cloud-sync-now');
@@ -762,6 +780,58 @@
           codeEl.addEventListener('change', commitCode);
           codeEl.addEventListener('blur', commitCode);
         }
+      }
+
+      if (toggleCodeBtn && codeEl && !toggleCodeBtn.dataset?.syncBound) {
+        if (toggleCodeBtn.dataset) toggleCodeBtn.dataset.syncBound = 'true';
+        toggleCodeBtn.addEventListener('click', () => {
+          const reveal = codeEl.type !== 'text';
+          codeEl.type = reveal ? 'text' : 'password';
+          toggleCodeBtn.textContent = reveal ? '隐藏' : '显示';
+          toggleCodeBtn.setAttribute('aria-label', reveal ? '隐藏同步码' : '显示同步码');
+          toggleCodeBtn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+        });
+      }
+
+      if (copyBtn && !copyBtn.dataset?.syncBound) {
+        if (copyBtn.dataset) copyBtn.dataset.syncBound = 'true';
+        copyBtn.addEventListener('click', async () => {
+          const win = getWin();
+          const code = (codeEl ? codeEl.value : getConfig().code || '').trim();
+          if (!code) {
+            try { win?.showToast?.('请先填写或生成同步码'); } catch (_) {}
+            return;
+          }
+          let copiedOk = false;
+          const clipboard = getNav()?.clipboard;
+          if (clipboard && typeof clipboard.writeText === 'function') {
+            try {
+              await clipboard.writeText(code);
+              copiedOk = true;
+            } catch (_) {}
+          }
+          if (!copiedOk && doc && typeof doc.createElement === 'function' && doc.body && typeof doc.execCommand === 'function') {
+            let temp = null;
+            try {
+              temp = doc.createElement('textarea');
+              temp.value = code;
+              temp.setAttribute('readonly', '');
+              temp.style.position = 'fixed';
+              temp.style.opacity = '0';
+              temp.style.pointerEvents = 'none';
+              doc.body.appendChild(temp);
+              temp.select();
+              copiedOk = doc.execCommand('copy') === true;
+            } catch (_) {
+              copiedOk = false;
+            } finally {
+              if (temp && temp.parentNode) temp.parentNode.removeChild(temp);
+            }
+          }
+          try {
+            win?.showToast?.(copiedOk ? '同步码已复制' : '复制失败，请点击“显示”后手动复制');
+          } catch (_) {}
+        });
       }
 
       if (genBtn && !genBtn.dataset?.syncBound) {

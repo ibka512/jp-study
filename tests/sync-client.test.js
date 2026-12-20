@@ -1324,3 +1324,208 @@ test('P0-2 (c): saving same normalized code/endpoint or toggling enabled does no
     assert.equal(afterEnable.lastDirection, baseline.lastDirection);
     assert.equal(afterEnable.localUpdatedAt, baseline.localUpdatedAt);
 });
+
+test('P1-2: stale future localUpdatedAt (+24h) recovers on 400 invalid_updated_at, retries once with now, and never loops', async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const FIVE_MIN_MS = 5 * 60 * 1000;
+    let now = 1_700_000_000_000;
+
+    // Case 1: worker enforces +5min ceiling; client with localUpdatedAt = now + 24h self-heals & succeeds
+    const storage1 = createMockStorage();
+    const { model: model1 } = createFakeModel({ stars: ['local-s1'] });
+    const putTimestamps1 = [];
+    let serverRecord = null;
+    const client1 = ZhongriSync.createSyncClient({
+        model: model1,
+        localStorage: storage1,
+        now: () => now,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            if (method === 'GET') {
+                return serverRecord
+                    ? createJsonResponse(200, serverRecord)
+                    : createJsonResponse(404, { error: 'empty' });
+            }
+            const body = JSON.parse(init.body);
+            putTimestamps1.push(body.updatedAt);
+            if (body.updatedAt > now + FIVE_MIN_MS) {
+                return createJsonResponse(400, { error: 'invalid_updated_at' });
+            }
+            serverRecord = { data: body.data, updatedAt: body.updatedAt, deviceId: body.deviceId };
+            return createJsonResponse(200, { ok: true, updatedAt: body.updatedAt });
+        }
+    });
+
+    client1.saveConfig({ enabled: true, code: VALID_CODE });
+    client1.saveConfig({ localUpdatedAt: now + DAY_MS });
+    const firstRes = await client1.syncNow();
+    assert.equal(firstRes.ok, true, '400 invalid_updated_at 后应重置 localUpdatedAt 并立即重试成功');
+    assert.equal(firstRes.direction, 'upload');
+    assert.deepEqual(putTimestamps1, [now + DAY_MS, now], '应先发旧时间戳遭 400，再以 now 重试一次 PUT');
+    assert.ok(client1.getConfig().localUpdatedAt <= now, 'syncNow 后 localUpdatedAt 必须纠正到 <= now');
+    assert.equal(client1.getConfig().localUpdatedAt, now);
+
+    // Second sync after another local edit uploads directly with updatedAt ≈ now in a single PUT
+    now += 1000;
+    model1.stars.push('local-s2');
+    const secondRes = await client1.syncNow();
+    assert.equal(secondRes.ok, true);
+    assert.equal(secondRes.direction, 'upload');
+    assert.equal(secondRes.updatedAt, now);
+    assert.deepEqual(putTimestamps1, [now - 1000 + DAY_MS, now - 1000, now]);
+
+    // Case 2: server always rejects with 400 invalid_updated_at (device clock still ahead) -> retries at most once, no infinite loop
+    const storage2 = createMockStorage();
+    const { model: model2 } = createFakeModel({ stars: ['local-s3'] });
+    const putTimestamps2 = [];
+    const client2 = ZhongriSync.createSyncClient({
+        model: model2,
+        localStorage: storage2,
+        now: () => now,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            if (method === 'GET') return createJsonResponse(404, { error: 'empty' });
+            const body = JSON.parse(init.body);
+            putTimestamps2.push(body.updatedAt);
+            return createJsonResponse(400, { error: 'invalid_updated_at' });
+        }
+    });
+    client2.saveConfig({ enabled: true, code: VALID_CODE });
+    client2.saveConfig({ localUpdatedAt: now + DAY_MS });
+    const failRes = await client2.syncNow();
+    assert.equal(failRes.ok, false);
+    assert.match(failRes.error, /设备时间异常/);
+    assert.equal(putTimestamps2.length, 2, '持续 400 时最多重试一次，绝不死循环');
+    assert.ok(client2.getConfig().localUpdatedAt <= now, '即便重试仍失败，localUpdatedAt 也应被纠正到 <= now');
+});
+
+test('P1-6 (UI): index.html sync code input defaults to password with toggle/copy buttons and bindUI handles them safely', async () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+
+    const inputMatch = html.match(/<input\b[^>]*id="setting-cloud-sync-code"[^>]*>/);
+    assert.ok(inputMatch, 'index.html 应包含 #setting-cloud-sync-code 输入框');
+    assert.match(inputMatch[0], /\btype="password"/, '同步码框默认必须为 type="password"');
+
+    const toggleBtnMatch = html.match(/<button\b[^>]*id="btn-cloud-sync-toggle-code"[^>]*>[\s\S]*?<\/button>/);
+    assert.ok(toggleBtnMatch, 'index.html 应包含显示/隐藏按钮 #btn-cloud-sync-toggle-code');
+    assert.match(toggleBtnMatch[0], /\bclass="[^"]*\bbtn-setting-action\b[^"]*"/);
+    assert.match(toggleBtnMatch[0], /\baria-label="[^"]+"/);
+    assert.match(toggleBtnMatch[0], /\baria-pressed="false"/);
+
+    const copyBtnMatch = html.match(/<button\b[^>]*id="btn-cloud-sync-copy"[^>]*>[\s\S]*?<\/button>/);
+    assert.ok(copyBtnMatch, 'index.html 应包含复制按钮 #btn-cloud-sync-copy');
+    assert.match(copyBtnMatch[0], /\bclass="[^"]*\bbtn-setting-action\b[^"]*"/);
+    assert.match(copyBtnMatch[0], /\baria-label="[^"]+"/);
+
+    // Behavioral verification via bindUI
+    function makeEl(initial = {}) {
+        const listeners = {};
+        const attrs = { ...(initial.attrs || {}) };
+        return {
+            dataset: {},
+            type: initial.type || '',
+            value: initial.value || '',
+            checked: Boolean(initial.checked),
+            disabled: false,
+            textContent: initial.textContent || '',
+            addEventListener(type, fn) {
+                if (!listeners[type]) listeners[type] = [];
+                listeners[type].push(fn);
+            },
+            async click() {
+                for (const fn of listeners.click || []) await fn();
+            },
+            setAttribute(k, v) { attrs[k] = String(v); },
+            getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+            attrs,
+            listeners
+        };
+    }
+
+    const storage = createMockStorage();
+    let setItemCount = 0;
+    const origSetItem = storage.setItem;
+    storage.setItem = (k, v) => {
+        setItemCount++;
+        return origSetItem(k, v);
+    };
+
+    const codeEl = makeEl({ type: 'password' });
+    const toggleBtn = makeEl({ textContent: '显示', attrs: { 'aria-label': '显示同步码', 'aria-pressed': 'false' } });
+    const copyBtn = makeEl({ textContent: '复制', attrs: { 'aria-label': '复制同步码' } });
+    const genBtn = makeEl({ textContent: '随机生成' });
+    const statusEl = makeEl();
+    const elements = {
+        'setting-cloud-sync-code': codeEl,
+        'btn-cloud-sync-toggle-code': toggleBtn,
+        'btn-cloud-sync-copy': copyBtn,
+        'btn-cloud-sync-generate': genBtn,
+        'cloud-sync-status': statusEl
+    };
+    const toasts = [];
+    const copied = [];
+    let clipboardShouldFail = false;
+
+    const client = ZhongriSync.createSyncClient({
+        localStorage: storage,
+        window: { showToast: msg => toasts.push(msg) },
+        document: { getElementById: id => elements[id] || null },
+        navigator: {
+            onLine: true,
+            clipboard: {
+                async writeText(text) {
+                    if (clipboardShouldFail) throw new Error('denied');
+                    copied.push(text);
+                }
+            }
+        }
+    });
+
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    client.bindUI();
+    assert.equal(codeEl.value, VALID_CODE);
+    assert.equal(codeEl.type, 'password');
+
+    const writesBeforeToggle = setItemCount;
+    await toggleBtn.click();
+    assert.equal(codeEl.type, 'text', '点击显示后 input.type 应变为 text');
+    assert.equal(codeEl.value, VALID_CODE, '显隐切换不得改值');
+    assert.equal(toggleBtn.getAttribute('aria-pressed'), 'true');
+    assert.match(toggleBtn.getAttribute('aria-label'), /隐藏/);
+    assert.equal(setItemCount, writesBeforeToggle, '显隐切换不得触发 saveConfig');
+
+    await toggleBtn.click();
+    assert.equal(codeEl.type, 'password', '再次点击后 input.type 应恢复为 password');
+    assert.equal(codeEl.value, VALID_CODE);
+    assert.equal(toggleBtn.getAttribute('aria-pressed'), 'false');
+    assert.match(toggleBtn.getAttribute('aria-label'), /显示/);
+    assert.equal(setItemCount, writesBeforeToggle, '再次切换不得触发 saveConfig');
+
+    // Copy succeeds without modifying value or triggering saveConfig
+    await copyBtn.click();
+    assert.deepEqual(copied, [VALID_CODE]);
+    assert.equal(codeEl.value, VALID_CODE);
+    assert.equal(codeEl.type, 'password');
+    assert.equal(setItemCount, writesBeforeToggle, '复制不得触发 saveConfig');
+    assert.ok(toasts.some(m => m.includes('已复制')));
+
+    // Copy failure degrades gracefully with toast and never mutates value
+    clipboardShouldFail = true;
+    await copyBtn.click();
+    assert.equal(codeEl.value, VALID_CODE);
+    assert.equal(setItemCount, writesBeforeToggle);
+    assert.ok(toasts.some(m => m.includes('复制失败')));
+
+    // Empty code copy prompts user and skips clipboard
+    clipboardShouldFail = false;
+    codeEl.value = '';
+    const copiedBeforeEmpty = copied.length;
+    await copyBtn.click();
+    assert.equal(copied.length, copiedBeforeEmpty);
+    assert.ok(toasts.some(m => m.includes('同步码')));
+
+    // Existing generate button still works
+    await genBtn.click();
+    assert.equal(ZhongriSync.isValidSyncCode(codeEl.value), true);
+    assert.equal(client.getConfig().code, codeEl.value);
+});

@@ -328,3 +328,45 @@ test('WCAG 2.1.1 & 2.4.1: 跳至主内容链接与自定义可点击组件（bs-
         '.dt-ex-jp 必须支持 Enter / Space 键盘触发朗读'
     );
 });
+
+test('UI-1 WCAG 2.1.2 & 4.1.2: 分栏详情 .is-split-pane 不声明模态对话框且不启用 Tab 焦点陷阱，Escape 仍可关闭', () => {
+    const syncFnMatch = appJs.match(/const syncModalAccessibility = \(overlay, isOpen\) => \{[\s\S]*?\n\};/);
+    assert.ok(syncFnMatch, '应存在 syncModalAccessibility 定义');
+    const syncFnBody = syncFnMatch[0];
+
+    assert.match(
+        syncFnBody,
+        /overlay\.classList\.contains\('is-split-pane'\)/,
+        'syncModalAccessibility 必须区分 .is-split-pane 非模态分栏'
+    );
+    assert.match(
+        syncFnBody,
+        /setAttribute\('role',\s*isSplitPane\s*\?\s*'complementary'\s*:\s*'dialog'\)/,
+        '分栏详情打开时 role 应为 complementary，常规弹窗保持 dialog'
+    );
+    assert.match(
+        syncFnBody,
+        /if\s*\(isSplitPane\)\s*\{[\s\S]*?overlay\.removeAttribute\('aria-modal'\)/,
+        '分栏详情打开时必须移除 aria-modal，避免读屏屏蔽主栏内容'
+    );
+    assert.match(
+        syncFnBody,
+        /overlay\.setAttribute\('aria-modal',\s*'true'\)/,
+        '非分栏真模态弹窗打开时仍必须设置 aria-modal="true"'
+    );
+
+    const keydownStart = appJs.indexOf('Physical Keyboard Integration');
+    assert.notEqual(keydownStart, -1, '应存在全局 keydown 处理器');
+    const keydownChunk = appJs.slice(keydownStart, keydownStart + 2600);
+
+    assert.match(
+        keydownChunk,
+        /if\s*\(e\.key === 'Escape'\)[\s\S]*?\.modal-overlay\.active,\s*#root-review-overlay\.active/,
+        'Escape 仍须能够关闭包含分栏在内的 .modal-overlay.active'
+    );
+    assert.match(
+        keydownChunk,
+        /if\s*\(e\.key === 'Tab'\)[\s\S]*?activeModal[\s\S]*?\.modal-overlay\.active:not\(\.is-split-pane\)/,
+        'Tab 焦点陷阱的 activeModal 查询必须排除 .is-split-pane'
+    );
+});

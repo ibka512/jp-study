@@ -439,7 +439,7 @@ const Nav = {
                 let titleData = e.currentTarget.getAttribute('data-title');
                 this.switchTab(targetId, titleData, e.currentTarget);
             });
-            
+
             // 2. 保留 click 用于兼容：拦截真实的物理抬手点击(防重复执行)，但放行代码级别的虚拟点击(如使用电脑键盘左右方向键切换 Tab)
             item.addEventListener('click', (e) => {
                 // 触摸/鼠标已在 pointerdown 中响应；键盘生成的 click
@@ -463,9 +463,9 @@ const Nav = {
             Model.state.batchMode = false;
             Model.state.manageMode = false;
             Model.state.selectedSet.clear();
-            
-            View.updateWordbankUI(); 
-            Model.state.renderedStartIndex = -1; 
+
+            View.updateWordbankUI();
+            Model.state.renderedStartIndex = -1;
         }
 
         const nav = document.getElementById('bottom-nav');
@@ -502,11 +502,11 @@ const Nav = {
             el.classList.add('hidden');
             el.classList.remove('active');
         });
-        
+
         let targetEl = document.getElementById(targetId);
         if (targetEl) {
             targetEl.classList.remove('hidden');
-            void targetEl.offsetWidth; 
+            void targetEl.offsetWidth;
             targetEl.classList.add('active');
             if (changed && !isMotionReduced() && typeof targetEl.animate === 'function') {
                 const isVertical = nav && window.getComputedStyle(nav).flexDirection === 'column';
@@ -539,9 +539,9 @@ const Nav = {
                 View.renderVirtualGrid();
             }
         }
-        
+
         ZhongriHooks.emit('nav:switch', { targetId, titleData, navItemEl });
-        window.dispatchEvent(new Event('scroll')); 
+        window.dispatchEvent(new Event('scroll'));
     }
 };
 

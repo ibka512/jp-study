@@ -1338,15 +1338,15 @@ const normalizeWordEntry = (
 window.createStarParticles = (el) => {
     let rect = el.getBoundingClientRect();
     for (let i = 0; i < 5; i++) {
-        let p = document.createElement('div'); 
+        let p = document.createElement('div');
         p.className = 'star-particle';
-        p.style.left = (rect.left + rect.width / 2) + 'px'; 
+        p.style.left = (rect.left + rect.width / 2) + 'px';
         p.style.top = (rect.top + rect.height / 2) + 'px';
-        let angle = Math.random() * Math.PI * 2; 
+        let angle = Math.random() * Math.PI * 2;
         let dist = 25 + Math.random() * 25;
-        p.style.setProperty('--tx', Math.cos(angle) * dist + 'px'); 
+        p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
         p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-        document.body.appendChild(p); 
+        document.body.appendChild(p);
         setTimeout(() => p.remove(), 400);
     }
 };
@@ -1437,19 +1437,19 @@ window.toggleModal = (id, show) => {
         if (typeof HorizontalScrollAdapter !== 'undefined') {
             HorizontalScrollAdapter.refreshIn(el);
         }
-        
+
         // 2. 焦点入场：延迟等待 CSS 动画生效后，自动聚焦弹窗内第一个可交互元素（右侧分栏预览不抢焦点，保持左侧词库可顺畅滚动）
         if (!el.classList.contains('is-split-pane')) {
             setTimeout(() => {
                 let focusable = Array.from(el.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
                                      .filter(node => node.offsetParent !== null);
-                
+
                 if (el.classList.contains('active') && focusable.length > 0 && !el.contains(document.activeElement)) {
                     focusable[0].focus();
                 }
             }, 100);
         }
-        
+
     } else {
         el.classList.remove('active');
         syncModalAccessibility(el, false);
@@ -1459,14 +1459,14 @@ window.toggleModal = (id, show) => {
         if (id === 'cmd-palette-overlay' && typeof EditorialWorkspace !== 'undefined') {
             EditorialWorkspace._cmdOpen = false;
         }
-        
+
         // 3. 焦点归还：当所有弹窗都关闭时，将焦点还给触发弹窗的原元素
         if (document.querySelectorAll('.modal-overlay.active').length === 0 && previousFocusElement) {
             previousFocusElement.focus();
             previousFocusElement = null;
         }
     }
-    
+
     const hasBlockingModal = Array.from(document.querySelectorAll('.modal-overlay.active'))
         .some(node => !node.classList.contains('is-split-pane'));
     document.body.classList.toggle('modal-open', hasBlockingModal);
@@ -2301,10 +2301,10 @@ const RomajiEngine = {
         }
     },
     getDisplayText() { return this.raw + (this.buffer ? `<span class="pending-romaji">${this.buffer}</span>` : ''); },
-    getFinalText() { 
+    getFinalText() {
         let finalBuf = this.buffer;
         if (finalBuf === 'n') finalBuf = this.mode === 'hiragana' ? 'ん' : 'ン';
-        return this.raw + finalBuf; 
+        return this.raw + finalBuf;
     }
 };
 
@@ -2384,7 +2384,7 @@ const Model = {
     ftState: 'A', ftHint: null, ftShowKanaHint: false,
         comboCount: 0,
     maxProgressSeen: 0, uniqueWordCount: 0, initialQueueLength: 0,
-    batchMode: false, manageMode: false, selectedSet: new Set(), activeDetailIdx: 0, detailArray: [], moveTargetIdx: -1, 
+    batchMode: false, manageMode: false, selectedSet: new Set(), activeDetailIdx: 0, detailArray: [], moveTargetIdx: -1,
     isAnimating: false, filteredDb: [], renderedStartIndex: -1, renderedEndIndex: -1, currentLangMode: 'ja'
   },
 
@@ -3813,7 +3813,7 @@ const Model = {
               : null;
       }).filter(Boolean);
   },
-  
+
   checkFilter(w, filterName) {
       const hooked = ZhongriHooks.query('model:check-filter', {
           word: w,
@@ -4197,7 +4197,7 @@ const Model = {
           this.writeStorageValue('mtWordClears_v3', this.mtWordClears)
       ]));
   },
-  
+
     updateFilteredDb(searchQuery, currentFilter) {
       this.state.filteredDb = this.db.map((w, idx) => ({w, idx})).filter(item => {
           if ((item.w.lang || 'ja') !== Model.state.currentLangMode) return false;
@@ -4314,7 +4314,7 @@ const Hardware = {
           osc.start(now); osc.stop(now + 0.05);
         } else if (type === 'success') {
           osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(783.99, now + 0.2); osc.frequency.setValueAtTime(1046.50, now + 0.3);
-          gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.2, now + 0.05); gain.gain.linearRampToValueAtTime(0, now + 0.6);   
+          gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.2, now + 0.05); gain.gain.linearRampToValueAtTime(0, now + 0.6);
           osc.start(now); osc.stop(now + 0.6);
         } else if (type === 'error') {
           osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
@@ -4346,10 +4346,10 @@ const Hardware = {
           let now = this.audioCtx.currentTime;
           this.chargeOsc.type = 'sine';
           this.chargeOsc.frequency.setValueAtTime(100, now);
-          this.chargeOsc.frequency.exponentialRampToValueAtTime(800, now + 1.5); 
+          this.chargeOsc.frequency.exponentialRampToValueAtTime(800, now + 1.5);
           this.chargeGain.gain.setValueAtTime(0, now);
-          this.chargeGain.gain.linearRampToValueAtTime(0.2, now + 0.2); 
-          this.chargeGain.gain.linearRampToValueAtTime(0.5, now + 1.5); 
+          this.chargeGain.gain.linearRampToValueAtTime(0.2, now + 0.2);
+          this.chargeGain.gain.linearRampToValueAtTime(0.5, now + 1.5);
           this.chargeOsc.start(now);
       } catch(e) {}
   },
@@ -4374,13 +4374,13 @@ const Hardware = {
           let osc2 = this.audioCtx.createOscillator(); let gain2 = this.audioCtx.createGain();
           osc1.connect(gain1); gain1.connect(this.audioCtx.destination);
           osc2.connect(gain2); gain2.connect(this.audioCtx.destination);
-          
+
           let now = this.audioCtx.currentTime;
-          osc1.type = 'sine'; osc1.frequency.setValueAtTime(880, now); 
+          osc1.type = 'sine'; osc1.frequency.setValueAtTime(880, now);
           gain1.gain.setValueAtTime(0, now); gain1.gain.linearRampToValueAtTime(0.3, now + 0.02); gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
           osc1.start(now); osc1.stop(now + 0.3);
-          
-          osc2.type = 'sine'; osc2.frequency.setValueAtTime(659.25, now + 0.15); 
+
+          osc2.type = 'sine'; osc2.frequency.setValueAtTime(659.25, now + 0.15);
           gain2.gain.setValueAtTime(0, now + 0.15); gain2.gain.linearRampToValueAtTime(0.3, now + 0.17); gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
           osc2.start(now + 0.15); osc2.stop(now + 0.6);
       } catch(e) {}
@@ -4425,17 +4425,17 @@ stopAllAudio() {
 isSpeechUnlocked: false,
       unlockSpeech() {
 
-    try { 
+    try {
         if (!window.speechSynthesis) return;
         if (!this.jaVoiceCache) {
             let voices = window.speechSynthesis.getVoices();
             this.jaVoiceCache = voices.find(v => v.lang.includes('ja') || v.lang.includes('JP'));
         }
         if (this.isSpeechUnlocked) return;
-        let unlock = new SpeechSynthesisUtterance(''); 
-        unlock.volume = 0; 
-        window.speechSynthesis.speak(unlock); 
-        this.isSpeechUnlocked = true; 
+        let unlock = new SpeechSynthesisUtterance('');
+        unlock.volume = 0;
+        window.speechSynthesis.speak(unlock);
+        this.isSpeechUnlocked = true;
     } catch(e) {}
 },
 getSpeechRate(isSentence = false, engine = 'azure') {
@@ -4464,7 +4464,7 @@ fallbackLocalTTS(text, isSentence = false, onComplete = null, lang = 'ja-JP', ex
         let msg = new SpeechSynthesisUtterance(text);
         msg.lang = lang;
         msg.rate = this.getSpeechRate(isSentence, 'local');
-        
+
         let voices = window.speechSynthesis.getVoices();
         if (lang === 'en-US') {
             if (!this.enVoiceCache) this.enVoiceCache = voices.find(v => v.lang.includes('en') && (v.lang.includes('US') || v.lang.includes('GB')));
@@ -4476,12 +4476,12 @@ fallbackLocalTTS(text, isSentence = false, onComplete = null, lang = 'ja-JP', ex
             if (!this.jaVoiceCache) this.jaVoiceCache = voices.find(v => v.lang.includes('ja') || v.lang.includes('JP'));
             if (this.jaVoiceCache) msg.voice = this.jaVoiceCache;
         }
-        
+
         if (onComplete) {
             msg.onend = () => { if (this._audioEpoch === targetEpoch) onComplete(); };
             msg.onerror = () => { if (this._audioEpoch === targetEpoch) onComplete(); };
         }
-        
+
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.speak(msg);
     }, 50);
@@ -4549,7 +4549,7 @@ async speakText(text, btnEl = null, lang = 'ja', opts = {}) {
       const onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       this.clearCurrentAudio();
-            
+
       let iconEl = null; let originalIcon = '';
       if (btnEl) {
           btnEl.classList.add('speaker-loading');
@@ -5636,7 +5636,7 @@ const View = {
           }, index * 40);
       });
   },
-  
+
   showPage(pageId) {
       let studyArea = this.getEl('study-area');
       let bottomNav = this.getEl('bottom-nav');
@@ -5654,7 +5654,7 @@ const View = {
           if(globalHeader) globalHeader.style.transform = 'translateY(0)';
       }
   },
-  
+
   COLOR_PALETTES: Object.freeze({
     washi: Object.freeze({
       label: '和纸朱印',
@@ -5758,11 +5758,11 @@ const View = {
     transition.finished?.catch(() => {});
 
   },
-  
+
       renderRoots(rootsStr, maskText = false, maskMean = false, options = {}) {
       if (!rootsStr) return '';
       const interactive = Boolean(options && options.interactive && !maskText && !maskMean);
-      let maskFixed = "■■■"; 
+      let maskFixed = "■■■";
       return rootsStr.split('-').map((part, index) => {
           let match = part.match(/(.+?)\((.+?)\)/);
           const rawToken = match ? match[1] : part;
@@ -5872,10 +5872,10 @@ const View = {
       this.syncMaskedVisuals();
       let rootsEl = this.getEl('w-roots');
       if (!rootsEl || rootsEl.style.display === 'none') return;
-      
+
       let wWord = this.getEl('w-word');
       let wMean = this.getEl('w-meaning');
-      
+
       let wordVis = wWord && wWord.style.display !== 'none' && !wWord.innerText.includes('■');
       let meanVis = wMean && wMean.style.display !== 'none' && !wMean.innerText.includes('■');
 
@@ -6060,12 +6060,12 @@ const View = {
           badge.classList.remove('active', 'tier-2', 'tier-3');
           return;
       }
-      
+
       let count = Model.state.comboCount;
       if (count > 0) {
           badge.innerText = `Combo x${count}`;
           badge.className = 'combo-badge active';
-          void badge.offsetWidth; 
+          void badge.offsetWidth;
           badge.classList.add('combo-pop');
 
           if (count >= 10) badge.classList.add('tier-3');
@@ -6074,14 +6074,14 @@ const View = {
           badge.className = 'combo-badge';
       }
   },
-  
+
   updatePixelMatrix() {
     let c = this.getEl('pixel-matrix');
     let mode = Model.state.mode;
-    
+
     let totalPixels = 10;
     let displayCurrent = 0;
-    
+
     if (mode === 'memory-test') {
         let total = Model.state.mtBaseQueue.length;
         totalPixels = total;
@@ -6099,7 +6099,7 @@ const View = {
         totalPixels = 10;
         let ratio = Model.state.initialQueueLength ? (Model.state.currentIndex / Model.state.initialQueueLength) : 0;
         let currentProgress = Math.floor(ratio * 10);
-        
+
         if (currentProgress > Model.state.maxProgressSeen) {
             Model.state.maxProgressSeen = currentProgress;
         }
@@ -6117,7 +6117,7 @@ const View = {
             displayCurrent = Math.floor((Model.state.currentIndex / total) * 10);
         }
     }
-    
+
     if (displayCurrent > totalPixels) displayCurrent = totalPixels;
 
     let baseCount = Model.state.studyQueue.length;
@@ -6126,7 +6126,7 @@ const View = {
     } else if (mode === 'rote-learning' || mode === 'pendulum' || mode === 'dual-track') {
         baseCount = Model.state.uniqueWordCount;
     }
-    
+
     if (baseCount > 100 || mode === 'rote-learning' || mode === 'memory-test' || mode === 'fsrs-review') {
         c.classList.add('matrix-legacy');
     } else {
@@ -6142,7 +6142,7 @@ const View = {
     while (c.children.length < totalPixels) { let p = document.createElement('div'); p.className = 'pixel'; c.appendChild(p); }
 
     while (c.children.length > totalPixels) { c.removeChild(c.lastChild); }
-    
+
     Array.from(c.children).forEach((p, i) => {
       p.className = (i < displayCurrent) ? 'pixel filled' : (i === displayCurrent ? 'pixel current' : 'pixel');
     });
@@ -6735,7 +6735,7 @@ const View = {
         const clearBtn = this.getEl('wb-search-clear');
         if (clearBtn) clearBtn.hidden = !searchInput.value.trim();
     }
-    
+
     let modeSel = this.getEl('next-display-mode');
     if (modeSel) {
         const isEnglishBook = Model.state.currentLangMode === 'en';
@@ -6748,9 +6748,9 @@ const View = {
 
     this.updateWordbankManagementUI();
 
-    let selFilter = this.getEl('wb-folder-filter'); 
+    let selFilter = this.getEl('wb-folder-filter');
     let currentVal = selFilter.value;
-    selFilter.innerHTML = ''; 
+    selFilter.innerHTML = '';
     selFilter.add(new Option('查看所有词汇', 'all'));
     selFilter.add(new Option('收藏词汇', 'virtual_starred'));
     selFilter.add(new Option('完全通关词汇', 'virtual_cleared'));
@@ -6759,12 +6759,12 @@ const View = {
     selFilter.add(new Option(Model.state.currentLangMode === 'en' ? '专项图鉴: 听力掌握(红)' : '专项图鉴: 读音了解(红)', 'virtual_know_kana'));
     selFilter.add(new Option('专项图鉴: 释义了解(白)', 'virtual_know_meaning'));
 
-    
-    Model.folders.forEach(f => { 
+
+    Model.folders.forEach(f => {
       if ((Model.folderLangs[f] || 'ja') !== Model.state.currentLangMode) return;
-      selFilter.add(new Option(f, f)); 
+      selFilter.add(new Option(f, f));
     });
-    
+
     let lastFolder = localStorage.getItem('lastSelectedFolder') || currentVal;
     if(Array.from(selFilter.options).some(opt => opt.value === lastFolder)) {
         selFilter.value = lastFolder;
@@ -6870,11 +6870,11 @@ const View = {
     this.renderStudyScope();
 
     let clearedWordsCount = 0, kanjiCount = 0, kanaCount = 0, meaningCount = 0;
-    
+
     // Build word → lang lookup for accurate counting
     const wordLangMap = {};
     Model.db.forEach(w => { wordLangMap[Model.getWordId(w)] = w.lang || 'ja'; });
-    
+
 Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         if (st && typeof st === 'object') {
             if (!Object.prototype.hasOwnProperty.call(wordLangMap, wordKey)) return;
@@ -6913,7 +6913,7 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
             greetSubEl.innerText = `${langName} · ${totalWordsCount} 词`;
         }
     }
-    
+
     setTimeout(() => {
         if (this.getEl('mastery-bar')) this.getEl('mastery-bar').style.width = `${masteryPercent}%`;
 
@@ -6929,7 +6929,7 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         setSubProgress('prog-bar-kanji', pKanji);
         setSubProgress('prog-bar-kana', pKana);
         setSubProgress('prog-bar-meaning', pMeaning);
-        
+
         if (this.getEl('prog-txt-kanji')) this.getEl('prog-txt-kanji').innerHTML = `${kanjiCount} <span style="font-size:0.85em; opacity:0.6;">(${pKanji}%)</span>`;
         if (this.getEl('prog-txt-kana')) this.getEl('prog-txt-kana').innerHTML = `${kanaCount} <span style="font-size:0.85em; opacity:0.6;">(${pKana}%)</span>`;
         if (this.getEl('prog-txt-meaning')) this.getEl('prog-txt-meaning').innerHTML = `${meaningCount} <span style="font-size:0.85em; opacity:0.6;">(${pMeaning}%)</span>`;
@@ -6950,7 +6950,7 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         displaySel.options[0].text = isEn ? '专攻英文拼写 (点亮黄杠)' : '专攻汉字辨认 (点亮黄杠)';
         displaySel.options[1].text = isEn ? '专攻假名辨认' : '专攻假名辨认 (点亮红杠)';
         displaySel.options[2].text = isEn ? '专攻听力辨音 (点亮红杠)' : '专攻听力辨音 (点亮红杠)';
-        
+
         // 英语模式下直接隐藏用不到的“专攻假名”选项
         displaySel.options[1].style.display = isEn ? 'none' : '';
     }
@@ -7107,7 +7107,7 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
     this.getEl('w-kana').lang = wordLanguage;
 
     let mode = this.getEl('next-display-mode').value;
-    
+
     let isMemTest = (Model.state.mode === 'memory-test');
     let isRote = (Model.state.mode === 'rote-learning');
     let isFilterTest = (Model.state.mode === 'filter-test');
@@ -7118,10 +7118,10 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         Model.state.studyQueue,
         Model.state.currentIndex
     );
-    if (isFirstAppearance) { 
-        forceRoteFull = true; 
-        mode = 'all'; 
-        Model.state.mtStep = 1; 
+    if (isFirstAppearance) {
+        forceRoteFull = true;
+        mode = 'all';
+        Model.state.mtStep = 1;
     }
 }
 
@@ -7142,9 +7142,9 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
     } else {
         this.getEl('progress-text').innerText = `${Model.state.currentIndex + 1} / ${Model.state.studyQueue.length}`;
     }
-    
+
     if (Model.state.mode === 'pendulum' || Model.state.mode === 'dual-track' || isMemTest || isRote || isFilterTest) {
-        this.updatePixelMatrix(); 
+        this.updatePixelMatrix();
     }
 
     let card = this.getEl('flash-card');
@@ -7152,8 +7152,8 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
     this.applyCardVisuals(card, visuals);
     const flashWmLayer = card.querySelector('.watermark-layer');
     if (flashWmLayer) flashWmLayer.style.background = visuals.bg;
-    this.getEl('flash-watermark').innerHTML = visuals.wm; 
-    
+    this.getEl('flash-watermark').innerHTML = visuals.wm;
+
     card.classList.remove(
     'anim-slide-next',
     'anim-slide-prev',
@@ -7170,7 +7170,7 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
     'shimmering'
 );
 void card.offsetWidth;
-    
+
     // 提取公共无障碍播报逻辑，自动过滤掉非纯文本的假名修饰符
     const triggerSRAnnouncement = () => {
         let announcer = document.getElementById('sr-announcer');
@@ -7257,7 +7257,7 @@ void card.offsetWidth;
     VisibleTypingUI.detach();
     VisibleTypingUI.setTemporaryPeek(false);
     const isEnglish = w.lang === 'en';
-    
+
     // 动态修改提示按钮的文案
     let hintBtn = this.getEl('btn-mt-show-hint');
     if (hintBtn) {
@@ -7276,7 +7276,7 @@ void card.offsetWidth;
 
 
     let mask = (str) => '■'.repeat(Array.from(str || '').length);
-    let maskFixed = "■■■"; 
+    let maskFixed = "■■■";
 
     if (isFsrsReview) {
         const item =
@@ -7351,7 +7351,7 @@ void card.offsetWidth;
     if (isEnglish && isDtSpell) {
         showWord = false;
     }
-    
+
         if (isRote && mode !== 'all' && !forceRoteFull) {
         if (mode === 'word') {
             if (isEnglish) {
@@ -7422,7 +7422,7 @@ void card.offsetWidth;
             wWordEl.style.fontSize = '';
         }
     }
- 
+
 
     const isEnglishRoteSpell =
         isEnglish &&
@@ -7455,8 +7455,8 @@ void card.offsetWidth;
             hideEnglishPhonetic ? 'none' : 'block';
     }
     this.getEl('w-meaning').innerText = (!showMeaning && !isMemTest) ? mask(w.meaning) : w.meaning;
-    this.getEl('w-type').innerHTML = visuals.tagsHTML; 
-    
+    this.getEl('w-type').innerHTML = visuals.tagsHTML;
+
     let rootsEl = this.getEl('w-roots');
     if (rootsEl) {
         let showRootsPref = localStorage.getItem('showRoots') !== 'false';
@@ -7497,7 +7497,7 @@ void card.offsetWidth;
 
         this.getEl('w-meaning').style.display = 'block';
     }
-    
+
     const isEnglishRoteTraining = isEnglish && isRote && !forceRoteFull;
     let hideSpeaker =
         isDtSpell ||
@@ -7505,7 +7505,7 @@ void card.offsetWidth;
         isEnglishRoteTraining ||
         (isRote && !isEnglish && mode !== 'kana' && mode !== 'all' && !forceRoteFull);
     this.getEl('btn-speaker').style.display = hideSpeaker ? 'none' : 'inline-flex';
-    
+
     let displayTrigger = this.getEl('btn-display-mode-trigger');
     if (displayTrigger) displayTrigger.style.display = (Model.state.mode === 'dual-track' || isMemTest) ? 'none' : 'inline-flex';
 
@@ -7523,7 +7523,7 @@ void card.offsetWidth;
                     el.removeAttribute('aria-hidden');
                 }
             });
-            
+
             let rEl = this.getEl('w-roots');
             if (rEl) {
                 rEl.className = 'roots-row'; // 容器本身不模糊，针对内部精细模糊
@@ -7575,7 +7575,7 @@ void card.offsetWidth;
     this.getEl('dt-choice-area')?.classList.add('hidden');
     this.getEl('mt-spell-area')?.classList.add('hidden');
     this.getEl('mt-choice-area')?.classList.add('hidden');
-    
+
     if (Model.state.mode === 'pendulum' || (isRote && (forceRoteFull || mode === 'all'))) {
       this.getEl('capsule-pendulum').classList.remove('hidden');
       this.getEl('btn-prev').disabled = Model.state.currentIndex === 0;
@@ -7592,7 +7592,7 @@ void card.offsetWidth;
           this.renderMemoryTestUI(w, mode);
       }
     }
-    
+
     VisibleTypingUI.displayPolicy.setPhase(`${Model.state.mode}:${Model.state.currentIndex}:${mode}`, Model.state.mode, mode, isEnglish);
     VisibleTypingUI._peeking = false;
     const vtAttached = VisibleTypingUI.attach(w, {
@@ -7619,7 +7619,7 @@ void card.offsetWidth;
     renderExampleBox(exString, boxId, mode = 'normal', targetWordObj = null) {
     let exBox = this.getEl(boxId);
     if (!exBox) return;
-    
+
     if (!exString || typeof exString !== 'string') {
         exBox.style.display = 'none';
         exBox.innerHTML = '';
@@ -7639,13 +7639,13 @@ void card.offsetWidth;
     }
 
     let htmlStr = processedStr.split('||').map(blk => {
-        let parts = blk.split('/'); 
-        let jpPart = parts[0] ? parts[0].trim() : "暂无例句"; 
+        let parts = blk.split('/');
+        let jpPart = parts[0] ? parts[0].trim() : "暂无例句";
         let cnPart = parts[1] ? parts[1].trim() : "";
-        
+
         let pureJpText = jpPart.replace(/\$/g, '').replace(/\\overset\{[^\}]+\}\{([^\}]+)\}/g, '$1');
         let safeJpPart = escapeHTML(jpPart).replace(/\\＆/g, '\\&');
-        
+
         safeJpPart = safeJpPart.replace(/\$\\overset\{([^\}]+)\}\{([^\}]+)\}\$/g, '<ruby>$2<rt>$1</rt></ruby>');
 
         if (mode === 'normal' && targetWordObj && targetWordObj.word && !safeJpPart.includes('<ruby>')) {
@@ -7663,17 +7663,17 @@ void card.offsetWidth;
         const wordLang = targetWordObj?.lang === 'en' ? 'en' : 'ja';
         let jpBoxHTML = `<div class="dt-ex-jp" role="button" tabindex="0" aria-label="朗读例句" data-speak="${escapeHTML(pureJpText)}"><span class="material-symbols-rounded ex-speaker" aria-hidden="true">volume_up</span><span class="example-text" lang="${wordLang}">${safeJpPart}</span></div>`;
 
-        if (mode === 'choice' && cnPart) { 
-            return `<div class="ex-item">${jpBoxHTML}<div class="dt-ex-cn hidden-translation" data-text="${safeCnPart}"><span class="material-symbols-rounded" style="font-size:1.1rem;">lock</span> 答对选项后解密</div></div>`; 
+        if (mode === 'choice' && cnPart) {
+            return `<div class="ex-item">${jpBoxHTML}<div class="dt-ex-cn hidden-translation" data-text="${safeCnPart}"><span class="material-symbols-rounded" style="font-size:1.1rem;">lock</span> 答对选项后解密</div></div>`;
         }
         return `<div class="ex-item">${jpBoxHTML}<div class="dt-ex-cn revealed-translation">${safeCnPart}</div></div>`;
 
     }).join('');
-    
-    if (!htmlStr.replace(/<[^>]*>/g, '').trim()) { 
-        exBox.style.display = 'none'; 
-        exBox.innerHTML = ''; 
-        return; 
+
+    if (!htmlStr.replace(/<[^>]*>/g, '').trim()) {
+        exBox.style.display = 'none';
+        exBox.innerHTML = '';
+        return;
     }
 
     exBox.innerHTML = htmlStr;
@@ -7707,20 +7707,20 @@ void card.offsetWidth;
           }
           choices.sort(() => Math.random() - 0.5);
           let cb = this.getEl('dt-choice-buttons'); cb.innerHTML = '';
-          choices.forEach((c, idx) => { 
-              let btn = document.createElement('div'); btn.className = 'dt-choice-btn'; 
+          choices.forEach((c, idx) => {
+              let btn = document.createElement('div'); btn.className = 'dt-choice-btn';
               btn.setAttribute('tabindex', '0');
               btn.setAttribute('role', 'button');
               let label = String.fromCharCode(65 + idx); // 生成 A, B, C, D
               let labelSpan = document.createElement('span'); labelSpan.className = 'choice-label'; labelSpan.innerText = label + '.';
               let textSpan = document.createElement('span'); textSpan.innerText = c.text;
               btn.appendChild(labelSpan); btn.appendChild(textSpan);
-              btn.onpointerdown = (e) => { e.preventDefault(); Controller.handleDtChoiceClick(btn, c.correct); }; 
-              cb.appendChild(btn); 
+              btn.onpointerdown = (e) => { e.preventDefault(); Controller.handleDtChoiceClick(btn, c.correct); };
+              cb.appendChild(btn);
           });
       }
   },
-  
+
   setEnglishCardWord(wObj, masked = false, visible = true) {
       const wordEl = this.getEl('w-word');
       if (!wordEl) return;
@@ -8339,8 +8339,8 @@ void card.offsetWidth;
 
     renderQwertyKeyboard(containerId, inputEl, wObj, displayMode) {
       let kb = this.getEl(containerId);
-      kb.innerHTML = ''; 
-      Model.state.spellFailCount = 0; 
+      kb.innerHTML = '';
+      Model.state.spellFailCount = 0;
 
       let hintWrap = document.createElement('div');
       hintWrap.id = containerId + '-hint-wrap';
@@ -8363,7 +8363,7 @@ void card.offsetWidth;
           hintWrap.classList.add('show', 'is-root-scaffold');
           hintBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:1.1rem;">visibility</span> 词根结构提示';
       } else {
-          hintBtn.innerHTML = isEnglishKb 
+          hintBtn.innerHTML = isEnglishKb
               ? '<span class="material-symbols-rounded" style="font-size:1.1rem;">visibility</span> 查看首字母提示'
               : '<span class="material-symbols-rounded" style="font-size:1.1rem;">visibility</span> 查看假名提示';
       }
@@ -8412,7 +8412,7 @@ void card.offsetWidth;
                   wKana.classList.add('hint-pop-anim');
               }
           }
-          hintWrap.classList.remove('show'); 
+          hintWrap.classList.remove('show');
       };
       hintWrap.appendChild(hintBtn);
       kb.appendChild(hintWrap);
@@ -8448,12 +8448,12 @@ void card.offsetWidth;
               else if (key === 'Space') { btn.innerHTML = '<span>空格</span><span class="kbd-hint">Space</span>'; btn.className = 'qwerty-key qwerty-key-space'; }
               else if (key === 'Enter') { btn.innerHTML = '<span>确认</span><span class="kbd-hint">Enter</span>'; btn.className = 'qwerty-key qwerty-key-confirm'; }
               else btn.innerText = key;
-              
+
               btn.setAttribute('tabindex', '0');
               btn.setAttribute('role', 'button');
-              
-              btn.onpointerdown = (e) => { 
-                  e.preventDefault(); 
+
+              btn.onpointerdown = (e) => {
+                  e.preventDefault();
                   inputEl.classList.remove('error-state', 'shake-anim');
                   if (key === 'Kana') { RomajiEngine.toggleMode(); btn.innerText = RomajiEngine.mode === 'hiragana' ? 'あ/ア' : 'ア/あ'; return; }
                   if (key === 'Enter') { Controller.handleSpellConfirm(inputEl, wObj, displayMode); return; }
@@ -8481,7 +8481,7 @@ void card.offsetWidth;
       let searchInputEl = this.getEl('wb-search-input');
       let searchQuery = searchInputEl ? searchInputEl.value.trim().toLowerCase() : '';
       let currentFilter = this.getEl('wb-folder-filter').value;
-      
+
       Model.updateFilteredDb(searchQuery, currentFilter);
       const resultCount = Model.state.filteredDb.length;
       const countEl = this.getEl('wb-result-count');
@@ -8506,7 +8506,7 @@ void card.offsetWidth;
   },
 
   renderVirtualGrid() {
-    const grid = this.getEl('wb-grid'); 
+    const grid = this.getEl('wb-grid');
     const container = this.getEl('wb-grid-container');
     if(!grid || !container) return false;
 
@@ -8573,8 +8573,8 @@ void card.offsetWidth;
     }
 
     const blurMode =
-        this.getEl('wb-blur-select').value; 
-    
+        this.getEl('wb-blur-select').value;
+
     const filteredData = Model.state.filteredDb;
 
     if (filteredData.length === 0) {
@@ -8593,10 +8593,10 @@ void card.offsetWidth;
 
     const viewportHeight = window.innerHeight;
     const bufferRows = 10;
-    
+
     let startRow = Math.floor(relativeScrollY / rowHeight) - bufferRows;
     startRow = Math.max(0, startRow);
-    
+
     let visibleRows = Math.ceil(viewportHeight / rowHeight) + (bufferRows * 2);
     let endRow = startRow + visibleRows;
     endRow = Math.min(totalRows, endRow);
@@ -8616,7 +8616,7 @@ void card.offsetWidth;
     grid.style.paddingBottom = `${paddingBottom}px`;
 
     let slice = filteredData.slice(startIndex, endIndex);
-    
+
     Array.from(grid.children).forEach(child => {
         if (!child.classList.contains('wb-card')) {
             grid.removeChild(child);
@@ -8639,7 +8639,7 @@ void card.offsetWidth;
 
 
     slice.forEach((item, index) => {
-      let w = item.w, idx = item.idx; 
+      let w = item.w, idx = item.idx;
       let contentHTML = '';
       let renderFingerprint = '';
       let bgStyle = '';
@@ -8836,20 +8836,20 @@ void card.offsetWidth;
           else if ((keyStr === ' ' || keyStr === 'Space') && k.dataset.key === 'Space') match = true;
           else if (keyStr === 'Enter' && text.includes('Enter')) match = true;
           else if (text === keyStr) match = true;
-          
+
           if (match) {
               let isDark = document.body.getAttribute('data-theme') === 'dark';
-              k.style.transition = 'none'; 
+              k.style.transition = 'none';
               k.style.transform = 'scale(0.92) translateY(2px)';
               k.style.background = isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(139, 121, 103, 0.15)';
               k.style.boxShadow = '0 0 0 transparent';
-              
+
               if(keyStr === 'Enter') {
                   k.style.background = isDark ? 'rgba(164, 199, 182, 0.25)' : 'rgba(74, 99, 85, 0.9)';
               }
-              
+
               setTimeout(() => {
-                  k.style.transition = 'all 0.1s'; 
+                  k.style.transition = 'all 0.1s';
                   k.style.transform = '';
                   k.style.background = '';
                   k.style.boxShadow = '';
@@ -8879,34 +8879,34 @@ const Controller = {
   },
   pendingWordDraft: null,
   async init() {
-    BottomSheet.init(); 
+    BottomSheet.init();
     Nav.init();
     SliderMotion.init();
     EditorialWorkspace.init();
-    await Model.init(); 
+    await Model.init();
     Model.state.currentLangMode = localStorage.getItem('langMode') || 'ja';
     document.body.setAttribute('data-lang', Model.state.currentLangMode);
-    
+
     // 渲染书架
     document.querySelectorAll('.book-card').forEach(b => b.classList.remove('active'));
     let activeBook = document.querySelector(`.book-card[data-lang="${Model.state.currentLangMode}"]`);
     if (activeBook) activeBook.classList.add('active');
 
-    Hardware.init(); 
-    View.renderDashboard(); 
-    View.updateWordbankUI(); 
+    Hardware.init();
+    View.renderDashboard();
+    View.updateWordbankUI();
     this.bindEvents();
     this.initializeImportPanel();
     await this.updateRestorePointUI();
     this.setupVirtualScroll();
     this.setupHeaderScrollShadow();
-    
+
     if(localStorage.getItem('theme') === 'dark') {
         document.body.setAttribute('data-theme', 'dark');
     }
     View.applyColorPalette(SETTINGS_STORE.get('colorPalette'), { persist: false });
-    
-    let autoSpeak = localStorage.getItem('autoSpeak') !== 'false'; 
+
+    let autoSpeak = localStorage.getItem('autoSpeak') !== 'false';
     let autoSpeakCheck = View.getEl('setting-auto-speak');
     if(autoSpeakCheck) autoSpeakCheck.checked = autoSpeak;
 
@@ -8925,12 +8925,12 @@ const Controller = {
     if (hapticsCompatRow && HAPTICS.getDiagnostics?.().isNative) {
         hapticsCompatRow.hidden = true;
     }
-    
-    let showRoots = localStorage.getItem('showRoots') !== 'false'; 
+
+    let showRoots = localStorage.getItem('showRoots') !== 'false';
     let showRootsCheckEl = View.getEl('setting-show-roots');
     if(showRootsCheckEl) showRootsCheckEl.checked = showRoots;
 
-    
+
 
     let darkBtnStyle = localStorage.getItem('darkBtnStyle') === 'translucent';
     let darkBtnCheck = View.getEl('setting-dark-btn');
@@ -9011,7 +9011,7 @@ const Controller = {
     let ttsSelect = View.getEl('setting-tts-engine');
     if(ttsSelect) {
         ttsSelect.value = savedTTS;
-        ttsSelect.dispatchEvent(new Event('facade-update')); 
+        ttsSelect.dispatchEvent(new Event('facade-update'));
     }
 
     let savedTTSRate = localStorage.getItem('ttsRate') || '1';
@@ -9224,20 +9224,20 @@ setupVirtualScroll() {
   },
 
   bindEvents() {
-    document.querySelectorAll('.modal-overlay').forEach(ov => { 
-        ov.addEventListener('click', (e) => { 
+    document.querySelectorAll('.modal-overlay').forEach(ov => {
+        ov.addEventListener('click', (e) => {
             if(e.target === ov) {
                 Hardware.vibrate(10);
-                window.toggleModal(ov.id, false); 
+                window.toggleModal(ov.id, false);
                 if (ov.id === 'detail-overlay' && document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer(); }
             }
-        }); 
+        });
     });
-    
-    document.querySelectorAll('.theme-toggle-btn').forEach(btn => { 
-        btn.addEventListener('click', (e) => { Hardware.playSound('click', { haptic: 'toggle' }); View.toggleTheme(e); }); 
+
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { Hardware.playSound('click', { haptic: 'toggle' }); View.toggleTheme(e); });
     });
-    
+
     View.getEl('btn-exit-study').addEventListener('click', () => {
         Hardware.haptic('sheetClose');
         Hardware.stopAllAudio();
@@ -9378,7 +9378,7 @@ setupVirtualScroll() {
     View.getEl('btn-start-dual-track').addEventListener('click', () => { Hardware.unlockSpeech(); this.startPendulum('dual-track'); });
     View.getEl('btn-start-rote-learning').addEventListener('click', () => { Hardware.unlockSpeech(); this.startPendulum('rote-learning'); });
     View.getEl('btn-start-memory-test').addEventListener('click', () => { Hardware.unlockSpeech(); this.startPendulum('memory-test'); });
-    
+
     View.getEl('btn-start-filter-test').addEventListener('click', () => { Hardware.unlockSpeech(); this.startFilterTest(); });
     View.getEl('btn-start-fsrs-review')?.addEventListener('click', () => { Hardware.unlockSpeech(); this.startFsrsReview(); });
     View.getEl('fsrs-reveal-answer')?.addEventListener('click', () => this.revealFsrsAnswer());
@@ -9394,21 +9394,21 @@ setupVirtualScroll() {
     View.getEl('btn-test-display-trigger').addEventListener('click', () => { Hardware.haptic('sheetOpen'); BottomSheet.open(View.getEl('test-display-select'), document.createElement('span')); });
 
     View.getEl('ft-forget').addEventListener('click', () => { Hardware.playSound('error', { haptic: 'error' }); this.processFilterTestResult(false); });
-    View.getEl('ft-blur').addEventListener('click', () => { 
+    View.getEl('ft-blur').addEventListener('click', () => {
         Hardware.playSound('click', { haptic: 'hint' });
-        let currentDisplay = View.getEl('test-display-select').value || 'kana'; 
-        
+        let currentDisplay = View.getEl('test-display-select').value || 'kana';
+
         let poolMap = {
-            'word': ['kana', 'audio'],       
-            'kana': ['word', 'meaning'],     
-            'meaning': ['kana', 'audio'],    
-            'audio': ['meaning']             
+            'word': ['kana', 'audio'],
+            'kana': ['word', 'meaning'],
+            'meaning': ['kana', 'audio'],
+            'audio': ['meaning']
         };
-        
+
         let pool = poolMap[currentDisplay] || ['word', 'kana', 'meaning', 'audio'].filter(x => x !== currentDisplay);
-        Model.state.ftHint = pool[Math.floor(Math.random() * pool.length)]; 
-        Model.state.ftState = 'B'; 
-        View.renderStudyCard('none'); 
+        Model.state.ftHint = pool[Math.floor(Math.random() * pool.length)];
+        Model.state.ftState = 'B';
+        View.renderStudyCard('none');
     });
     View.getEl('ft-know').addEventListener('click', () => {
         Hardware.playSound('click', { haptic: 'cardFlip' });
@@ -9426,7 +9426,7 @@ setupVirtualScroll() {
     View.getEl('btn-prev').addEventListener('click', () => { if(Model.state.isAnimating) return; Hardware.unlockSpeech(); if(Model.state.currentIndex > 0) { Model.state.currentIndex--; Hardware.playSound('click', { haptic: 'cardFlip' }); View.renderStudyCard('prev'); } });
     View.getEl('btn-next').addEventListener('click', () => { if(Model.state.isAnimating) return; Hardware.unlockSpeech(); if(Model.state.currentIndex < Model.state.studyQueue.length-1) { Model.state.currentIndex++; Hardware.playSound('click', { haptic: 'cardFlip' }); View.renderStudyCard('next'); } });
     View.getEl('btn-finish').addEventListener('click', () => this.finishPendulum());
-    
+
     /* ---------- Unified Non-Modal Popover Manager (P0) ---------- */
     const PopoverManager = (() => {
         const entries = [];
@@ -9587,7 +9587,7 @@ setupVirtualScroll() {
             Hardware.vibrate(10);
             let w = Model.db[Model.state.studyQueue[Model.state.currentIndex]];
             const isEnglish = w && w.lang === 'en';
-            
+
             if (isEnglish) {
                 // 英语模式：提取纯英文例句部分并朗读
                 if (w.example) {
@@ -10045,11 +10045,11 @@ if (testVibrateBtn) {
         lpBtn.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     }
 
-    ['next-display-mode', 'wb-col-select', 'wb-blur-select'].forEach(id => { 
+    ['next-display-mode', 'wb-col-select', 'wb-blur-select'].forEach(id => {
         let el = View.getEl(id);
         if (el) {
-            el.addEventListener('change', (e) => { 
-                Hardware.playSound('click'); 
+            el.addEventListener('change', (e) => {
+                Hardware.playSound('click');
                 Hardware.vibrate(10);
                 if(id === 'next-display-mode') {
                     const storageKey = Model.state.mode === 'rote-learning' ? 'roteDisplayMode' : 'displayMode';
@@ -10058,22 +10058,22 @@ if (testVibrateBtn) {
                     View.renderStudyCard('none');
                 } else if(id.includes('wb')) {
                     if (Model.state.batchMode) Controller.toggleBatchMode();
-                    View.resetWordbankRenderer(); 
-                } 
+                    View.resetWordbankRenderer();
+                }
             });
         }
     });
-    
+
     let folderFilter = View.getEl('wb-folder-filter');
     if (folderFilter) {
-        folderFilter.addEventListener('change', () => { 
-            Hardware.playSound('click'); 
+        folderFilter.addEventListener('change', () => {
+            Hardware.playSound('click');
             Hardware.vibrate(10);
             if (Model.state.batchMode) Controller.toggleBatchMode();
-            View.resetWordbankRenderer(); 
+            View.resetWordbankRenderer();
         });
     }
-    
+
 
     View.getEl('btn-speaker').addEventListener('click', (e) => { Hardware.vibrate(10); Hardware.unlockSpeech(); let w = Model.db[Model.state.studyQueue[Model.state.currentIndex]]; Hardware.speakWord(w, e.currentTarget); });
     View.getEl('star-btn').addEventListener('click', (e) => {
@@ -10141,7 +10141,7 @@ if (testVibrateBtn) {
         });
     }
 
-        document.addEventListener('click', (e) => { 
+        document.addEventListener('click', (e) => {
         let target = e.target.closest('.blur-target, .wb-blur-trigger');
 
         if (
@@ -10193,11 +10193,11 @@ if (testVibrateBtn) {
             Hardware.playSound('click', { haptic: 'cardFlip' });
         }
 
-        let exJp = e.target.closest('.dt-ex-jp'); 
-        if (exJp) { 
-            let textToSpeak = exJp.getAttribute('data-speak'); 
-            if (textToSpeak) { 
-                Hardware.unlockSpeech(); 
+        let exJp = e.target.closest('.dt-ex-jp');
+        if (exJp) {
+            let textToSpeak = exJp.getAttribute('data-speak');
+            if (textToSpeak) {
+                Hardware.unlockSpeech();
                 let currentIdx = -1;
                 if (document.getElementById('detail-overlay').classList.contains('active')) {
                     currentIdx = Model.state.detailArray[Model.state.activeDetailIdx];
@@ -10206,9 +10206,9 @@ if (testVibrateBtn) {
                 }
                 const wEx = currentIdx > -1 ? Model.db[currentIdx] : null;
                 let lang = (wEx && wEx.lang === 'en') ? 'en' : 'ja';
-                Hardware.speakText(textToSpeak, exJp.querySelector('.ex-speaker') || exJp, lang); 
-                Hardware.haptic('tap'); 
-            } 
+                Hardware.speakText(textToSpeak, exJp.querySelector('.ex-speaker') || exJp, lang);
+                Hardware.haptic('tap');
+            }
         }
 
         // 音标喇叭发音监听
@@ -10698,7 +10698,7 @@ if (testVibrateBtn) {
     // 🚀 实体键盘盲操接管中枢 (Physical Keyboard Integration)
     document.addEventListener('keydown', (e) => {
 
-        
+
         const pickTopOverlay = (selector) => [...document.querySelectorAll(selector)]
             .reduce((top, modal) => {
                 const z = Number.parseInt(getComputedStyle(modal).zIndex, 10) || 0;
@@ -10745,7 +10745,7 @@ if (testVibrateBtn) {
                     }
                 } else {
                     // 如果弹窗内没有任何可交互元素，彻底锁死 Tab 键
-                    e.preventDefault(); 
+                    e.preventDefault();
                 }
                 return; // 阻断后续所有针对主界面的快捷键逻辑
             }
@@ -10753,22 +10753,22 @@ if (testVibrateBtn) {
 
         // 🔒 第一层防线：如果用户正在输入框里打字，静默所有快捷键 (放行 Escape)
         if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT' || document.activeElement.isContentEditable)) {
-            if (e.key !== 'Escape') return; 
+            if (e.key !== 'Escape') return;
         }
-        
+
         // 🟢 WCAG 伪按钮 (role="button") 回车触发与空格拦截机制
         let activeEl = document.activeElement;
         if (activeEl && activeEl.getAttribute('role') === 'button' && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault(); // 关键：阻止空格键引起页面默认向下滚动
-            
+
             // 规范：Enter 键在按下时立即触发
             if (e.key === 'Enter') {
-                activeEl.click(); 
+                activeEl.click();
                 activeEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 0 }));
             }
             return; // 拦截事件，防止触发下方的全局空格发音等快捷键
         }
-        
+
         let key = e.key;
         let keyLower = key.toLowerCase();
 
@@ -10787,15 +10787,15 @@ if (testVibrateBtn) {
         let bsOverlay = View.getEl('bs-overlay');
         let groupOverlay = View.getEl('group-select-overlay');
         let moveOverlay = View.getEl('move-overlay');
-        let activeOverlay = bsOverlay.classList.contains('active') ? bsOverlay : 
-                            (groupOverlay.classList.contains('active') ? groupOverlay : 
+        let activeOverlay = bsOverlay.classList.contains('active') ? bsOverlay :
+                            (groupOverlay.classList.contains('active') ? groupOverlay :
                             (moveOverlay.classList.contains('active') ? moveOverlay : null));
 
         if (activeOverlay) {
             let options = Array.from(activeOverlay.querySelectorAll('.bs-option'));
             if (options.length === 0) return;
             let currentIdx = options.findIndex(o => o.classList.contains('selected'));
-            
+
             // 上下键切换高亮项
             if (key === 'ArrowDown' || key === 'ArrowUp') {
                 e.preventDefault();
@@ -10825,12 +10825,12 @@ if (testVibrateBtn) {
             if (key === 'ArrowLeft') { e.preventDefault(); View.getEl('detail-prev').click(); return; }
             if (key === 'ArrowRight') { e.preventDefault(); View.getEl('detail-next').click(); return; }
             // 顺手加个空格发音，体验更好
-            if (key === ' ') { 
-                e.preventDefault(); 
-                let realIdx = Model.state.detailArray[Model.state.activeDetailIdx]; 
-                let w = Model.db[realIdx]; 
-                if (w) { Hardware.unlockSpeech(); Hardware.speakWord(w); Hardware.vibrate(10); } 
-                return; 
+            if (key === ' ') {
+                e.preventDefault();
+                let realIdx = Model.state.detailArray[Model.state.activeDetailIdx];
+                let w = Model.db[realIdx];
+                if (w) { Hardware.unlockSpeech(); Hardware.speakWord(w); Hardware.vibrate(10); }
+                return;
             }
         }
 
@@ -10860,12 +10860,12 @@ if (testVibrateBtn) {
             if (keyLower === 'f') { e.preventDefault(); View.getEl('btn-test-range-trigger').click(); return; }
             if (keyLower === 'g') { e.preventDefault(); View.getEl('btn-test-display-trigger').click(); return; }
             if (keyLower === 't' || (e.ctrlKey && keyLower === 't')) { e.preventDefault(); View.toggleTheme(); return; }
-            
+
             // 长按空格打卡 (通过捕获 keydown 并忽略系统的按键连击)
             if (key === ' ') {
                 e.preventDefault();
                 let lpBtn = View.getEl('btn-long-press');
-                if (lpBtn && !e.repeat) { 
+                if (lpBtn && !e.repeat) {
                     lpBtn.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 0 }));
                 }
                 return;
@@ -10891,7 +10891,7 @@ if (testVibrateBtn) {
             let mtChoiceArea = View.getEl('mt-choice-area');
             const dtVisible = dtUi && !dtUi.classList.contains('hidden');
             const mtVisible = mtUi && !mtUi.classList.contains('hidden');
-            
+
             // 🔒 模式状态识别（必须同时校验父容器可见，防止残留状态误拦截）
             let isSpelling = (dtVisible && !dtSpellArea.classList.contains('hidden')) || (mtVisible && !mtSpellArea.classList.contains('hidden'));
             let isChoice = (dtVisible && !dtChoiceArea.classList.contains('hidden')) || (mtVisible && !mtChoiceArea.classList.contains('hidden'));
@@ -10911,9 +10911,9 @@ if (testVibrateBtn) {
                 const isEnglishSpelling = wObj?.lang === 'en';
                 const isAllowedEnglishKey = isEnglishSpelling && (key === ' ' || key === '’' || key === '‘');
                 if (/^[a-zA-Z]$/.test(key) || key === '-' || key === "'" || key === 'Backspace' || key === 'Enter' || isAllowedEnglishKey) {
-                    e.preventDefault(); 
+                    e.preventDefault();
                     activeInputEl.classList.remove('error-state', 'shake-anim');
-                    
+
                     if (key === 'Enter') {
                         Controller.handleSpellConfirm(activeInputEl, wObj, displayMode);
                         View.simulateKeyPress('Enter');
@@ -10977,7 +10977,7 @@ if (testVibrateBtn) {
                 let btnFinish = View.getEl('btn-finish');
                 let ftKnow = View.getEl('ft-know');
                 let ftCorrect = View.getEl('ft-correct');
-                
+
                 if (!View.getEl('capsule-filter-test').classList.contains('hidden') && ftKnow) {
                     e.preventDefault(); ftKnow.click(); return;
                 }
@@ -10996,7 +10996,7 @@ if (testVibrateBtn) {
                 let btnPrev = View.getEl('btn-prev');
                 let ftForget = View.getEl('ft-forget');
                 let ftWrong = View.getEl('ft-wrong');
-                
+
                 if (!View.getEl('capsule-filter-test').classList.contains('hidden') && ftForget) {
                     e.preventDefault(); ftForget.click(); return;
                 }
@@ -11014,7 +11014,7 @@ if (testVibrateBtn) {
                 if (!View.getEl('capsule-filter-test').classList.contains('hidden') && ftBlur && window.getComputedStyle(ftBlur).display !== 'none') {
                     e.preventDefault(); ftBlur.click(); return;
                 }
-            } 
+            }
             // 5. 空格键：万能揭晓/发音
             else if (key === ' ') {
                 e.preventDefault();
@@ -12265,7 +12265,7 @@ if (testVibrateBtn) {
 
     localStorage.setItem('lastCustomGroupVal', groupKey);
     localStorage.setItem('lastCustomGroupTxt', groupLabel);
-    Hardware.playSound('click'); 
+    Hardware.playSound('click');
     Model.state.mode = launchMode; Model.state.currentIndex = 0; Model.state.dtWordAppearanceMap = {}; Model.state.mtStep = 1; Model.state.currentWordFailed = false; Model.state.comboCount = 0; Model.state.maxProgressSeen = 0; Model.state.uniqueWordCount = sourceWords.length;
     this.beginStudySession({ mode: launchMode, label: groupLabel, totalWords: sourceWords.length, groupKey });
     if (launchMode === 'memory-test') {
@@ -12431,9 +12431,9 @@ if (testVibrateBtn) {
               Nav.switchTab('tab-settings', 'settings|应用设置', document.querySelector('[data-target="tab-settings"]'));
           });
       }
-      Hardware.playSound('click'); 
+      Hardware.playSound('click');
       Model.state.studySessionId = (Model.state.studySessionId || 0) + 1; Model.state.isAnimating = false; Model.state.isWrongBookPractice = false; Model.state.mode = 'filter-test'; Model.state.currentIndex = 0; Model.state.ftState = 'A'; Model.state.ftHint = null; Model.state.ftShowKanaHint = false; Model.state.maxProgressSeen = 0;
-      
+
       const rawQueue =
           sourceWords.map(x => x.i);
 
@@ -12445,7 +12445,7 @@ if (testVibrateBtn) {
           totalWords: Model.state.studyQueue.length,
           groupKey: ''
       });
-      
+
       View.updateComboBadge(); View.showPage('study-area'); let c = View.getEl('pixel-matrix'); c.innerHTML=''; View.renderStudyCard('none'); Hardware.haptic('confirm');
   },
 
@@ -12871,20 +12871,20 @@ if (testVibrateBtn) {
           Hardware.playSound('success', { haptic: isComboMilestone ? 'combo' : 'correct' });
           View.playStudyFeedback('correct');
           View.updateComboBadge();
-          
+
           let wMeaning = View.getEl('w-meaning');
           if(wMeaning) { wMeaning.style.display = 'block'; View.syncRootsDisplay(); }
 
-          document.getElementById('w-example-box').querySelectorAll('.dt-ex-cn.hidden-translation').forEach(el => { 
-    el.style.transform = 'rotateX(90deg)'; el.style.opacity = '0'; 
-    setTimeout(() => { 
-        el.innerText = el.dataset.text; 
-        el.className = 'dt-ex-cn revealed-translation'; 
-        el.style.transform = 'rotateX(-90deg)'; 
-        void el.offsetWidth; 
-        el.style.transform = 'rotateX(0)'; 
-        el.style.opacity = '1'; 
-    }, 150); 
+          document.getElementById('w-example-box').querySelectorAll('.dt-ex-cn.hidden-translation').forEach(el => {
+    el.style.transform = 'rotateX(90deg)'; el.style.opacity = '0';
+    setTimeout(() => {
+        el.innerText = el.dataset.text;
+        el.className = 'dt-ex-cn revealed-translation';
+        el.style.transform = 'rotateX(-90deg)';
+        void el.offsetWidth;
+        el.style.transform = 'rotateX(0)';
+        el.style.opacity = '1';
+    }, 150);
 });
           const sessionId = Model.state.studySessionId || 0;
           document.querySelectorAll('.dt-choice-btn').forEach(b => b.style.pointerEvents = 'none');
@@ -12892,17 +12892,17 @@ if (testVibrateBtn) {
               if ((Model.state.studySessionId || 0) !== sessionId) return;
               this.dtAdvanceNext();
           }, 600);
-      } else { 
+      } else {
           Hardware.playSound('error');
           Hardware.vibrate(50);
           View.playStudyFeedback('wrong');
 
           btn.classList.remove('shake-anim', 'wrong');
           requestAnimationFrame(() => {
-              void btn.offsetWidth; 
-              btn.classList.add('shake-anim', 'wrong'); 
+              void btn.offsetWidth;
+              btn.classList.add('shake-anim', 'wrong');
           });
-          Model.state.comboCount = Math.max(0, Model.state.comboCount - 3); View.updateComboBadge(); 
+          Model.state.comboCount = Math.max(0, Model.state.comboCount - 3); View.updateComboBadge();
       }
 
       ZhongriHooks.emit('study:dt-choice', {
@@ -13040,20 +13040,20 @@ if (testVibrateBtn) {
   },
 
   dtAdvanceNext() { Model.state.currentIndex++; if (Model.state.currentIndex >= Model.state.studyQueue.length) { this.finishPendulum(); } else { View.renderStudyCard('next'); } },
-  mtAdvanceNext() { 
+  mtAdvanceNext() {
       if (Model.state.mode === 'memory-test') {
           if (Model.state.currentWordFailed) { let failedIdx = Model.state.studyQueue.shift(); Model.state.studyQueue.push(failedIdx); } else { Model.state.studyQueue.shift(); }
-          Model.state.currentWordFailed = false; Model.state.mtStep = 1; Model.state.currentIndex = 0; 
+          Model.state.currentWordFailed = false; Model.state.mtStep = 1; Model.state.currentIndex = 0;
           if (Model.state.studyQueue.length === 0) {
               // 日语 3 轮 / 英语 3 轮（听力杠替代读音杠）
-              if (Model.state.mtRound < 3) { 
-                  Model.state.mtRound++; 
-                  Model.state.studyQueue = [...Model.state.mtBaseQueue].sort(() => Math.random() - 0.5); 
+              if (Model.state.mtRound < 3) {
+                  Model.state.mtRound++;
+                  Model.state.studyQueue = [...Model.state.mtBaseQueue].sort(() => Math.random() - 0.5);
                   Hardware.playSound('success', { haptic: 'success' });
-                  showToast(`第 ${Model.state.mtRound - 1} 轮清空！硬核进阶`); 
-                  setTimeout(() => View.renderStudyCard('next'), 500); 
-              } 
-              else { 
+                  showToast(`第 ${Model.state.mtRound - 1} 轮清空！硬核进阶`);
+                  setTimeout(() => View.renderStudyCard('next'), 500);
+              }
+              else {
     Model.state.mtBaseQueue.forEach(idx => {
         const word = Model.db[idx];
         const clearState = Model.ensureClearState(word);
@@ -13066,8 +13066,8 @@ if (testVibrateBtn) {
         clearState.kana = true;
         clearState.meaning = true;
     });
-    Model.saveClears(); 
-    this.finishPendulum(); 
+    Model.saveClears();
+    this.finishPendulum();
 }
           } else { View.renderStudyCard('next'); }
       } else { if (Model.state.currentWordFailed) { let failedIdx = Model.state.studyQueue[Model.state.currentIndex]; Model.state.studyQueue.push(failedIdx); Model.state.currentWordFailed = false; } Model.state.currentIndex++; Model.state.mtStep = 1; if (Model.state.currentIndex >= Model.state.studyQueue.length) this.finishPendulum(); else View.renderStudyCard('next'); }
@@ -13148,9 +13148,9 @@ if (testVibrateBtn) {
       View.updateWordbankUI();
       View.resetWordbankRenderer();
   },
-  createFolder() { 
-    Hardware.vibrate(20); 
-    showPrompt("请输入新文件夹名称", "", (name) => { 
+  createFolder() {
+    Hardware.vibrate(20);
+    showPrompt("请输入新文件夹名称", "", (name) => {
       const folderName = normalizeFolderName(name);
       if (!isValidFolderName(folderName)) {
           return showToast('文件夹名称不能包含 <、>、| 或控制字符，且最多 80 个字符');
@@ -13159,10 +13159,10 @@ if (testVibrateBtn) {
       const lang = Model.state.currentLangMode; // 强绑定为当前所处语言
       Model.folders.push(folderName);
       Model.folderLangs[folderName] = lang;
-      Model.saveFolders(); 
+      Model.saveFolders();
       Model.saveFolderLangs();
-      View.updateWordbankUI(); 
-    }); 
+      View.updateWordbankUI();
+    });
   },
   deleteFolder() {
       Hardware.vibrate(20);
@@ -13312,10 +13312,10 @@ if (testVibrateBtn) {
           { confirmLabel: '删除文件夹', danger: true }
       );
   },
-    openMoveModal(idx) { 
-      if (idx === -2 && Model.state.selectedSet.size === 0) return showToast("未选词"); 
-      Model.state.moveTargetIdx = idx; 
-      
+    openMoveModal(idx) {
+      if (idx === -2 && Model.state.selectedSet.size === 0) return showToast("未选词");
+      Model.state.moveTargetIdx = idx;
+
       const container = View.getEl('move-folder-list');
       container.innerHTML = '';
 
@@ -13354,7 +13354,7 @@ if (testVibrateBtn) {
               folderNameElement.textContent = folderName;
 
               item.append(icon, folderNameElement);
-          
+
           item.onclick = () => {
               Hardware.playSound('success');
               Hardware.vibrate(40);
@@ -13369,8 +13369,8 @@ if (testVibrateBtn) {
           empty.textContent = '当前词书还没有可用文件夹';
           container.appendChild(empty);
       }
-      
-      window.toggleModal('move-overlay', true); 
+
+      window.toggleModal('move-overlay', true);
   },
 
   executeMove(destFolder) {
@@ -13390,15 +13390,15 @@ if (testVibrateBtn) {
           return;
       }
 
-      if (Model.state.moveTargetIdx === -2) { 
-          Model.state.selectedSet.forEach(idx => Model.db[idx].folder = destFolder); 
-          this.toggleBatchMode(); 
-      } else { 
-          Model.db[Model.state.moveTargetIdx].folder = destFolder; 
+      if (Model.state.moveTargetIdx === -2) {
+          Model.state.selectedSet.forEach(idx => Model.db[idx].folder = destFolder);
+          this.toggleBatchMode();
+      } else {
+          Model.db[Model.state.moveTargetIdx].folder = destFolder;
       }
-      Model.saveDB(); 
-      window.toggleModal('move-overlay', false); 
-      View.resetWordbankRenderer(); 
+      Model.saveDB();
+      window.toggleModal('move-overlay', false);
+      View.resetWordbankRenderer();
       showToast(`已移至 ${destFolder}`);
   },
 
@@ -14225,19 +14225,19 @@ if (testVibrateBtn) {
           await Model.saveAllUserData();
       }, '应用已恢复初始状态', true);
   },
-  
-  openDetailModal(idx) { 
+
+  openDetailModal(idx) {
       Model.state.detailArray = Model.state.filteredDb.map(item => item.idx);
-      Model.state.activeDetailIdx = Model.state.detailArray.indexOf(idx); 
-      
+      Model.state.activeDetailIdx = Model.state.detailArray.indexOf(idx);
+
       if (Model.state.activeDetailIdx === -1) {
           Model.state.detailArray = [idx];
           Model.state.activeDetailIdx = 0;
       }
 
       EditorialWorkspace.applyDetailSplitState(idx);
-      window.toggleModal('detail-overlay', true); 
-      this.renderDetailCard('none', true); 
+      window.toggleModal('detail-overlay', true);
+      this.renderDetailCard('none', true);
   },
 
   bindDetailCardSwipe() {
@@ -14341,13 +14341,13 @@ if (testVibrateBtn) {
           if (wasH) resetWrapper(true);
       });
   },
-  
-  navDetail(dir) { 
-      Model.state.activeDetailIdx += dir; 
-      let max = Model.state.detailArray.length; 
-      if (Model.state.activeDetailIdx < 0) Model.state.activeDetailIdx = max - 1; 
-      if (Model.state.activeDetailIdx >= max) Model.state.activeDetailIdx = 0; 
-      
+
+  navDetail(dir) {
+      Model.state.activeDetailIdx += dir;
+      let max = Model.state.detailArray.length;
+      if (Model.state.activeDetailIdx < 0) Model.state.activeDetailIdx = max - 1;
+      if (Model.state.activeDetailIdx >= max) Model.state.activeDetailIdx = 0;
+
       let realIdx = Model.state.detailArray[Model.state.activeDetailIdx];
       let w = Model.db[realIdx];
       if (!w) {
@@ -14359,14 +14359,14 @@ if (testVibrateBtn) {
           showToast("单词不存在，已关闭详情");
           return;
       }
-      
+
       Hardware.playSound('click', { haptic: 'cardFlip' });
-      this.renderDetailCard(dir > 0 ? 'next' : 'prev', true); 
+      this.renderDetailCard(dir > 0 ? 'next' : 'prev', true);
   },
-  
-  renderDetailCard(anim, triggerTTS = false) { 
-      let realIdx = Model.state.detailArray[Model.state.activeDetailIdx]; 
-      let w = Model.db[realIdx]; 
+
+  renderDetailCard(anim, triggerTTS = false) {
+      let realIdx = Model.state.detailArray[Model.state.activeDetailIdx];
+      let w = Model.db[realIdx];
       if (!w) {
           window.toggleModal('detail-overlay', false);
           return;
@@ -14403,22 +14403,22 @@ if (testVibrateBtn) {
       }
   },
 
-      updateDetailContent(w, triggerTTS = false) {  
-      let visuals = View.getCardVisuals(w.type, w.lang); 
+      updateDetailContent(w, triggerTTS = false) {
+      let visuals = View.getCardVisuals(w.type, w.lang);
       const detailCard = View.getEl('detail-card-container');
       View.applyCardVisuals(detailCard, visuals);
       const dtWmLayer = detailCard?.querySelector('.watermark-layer');
-      if (dtWmLayer) dtWmLayer.style.background = visuals.bg; 
- 
-      View.getEl('dt-watermark').innerHTML = visuals.wm; 
-      
+      if (dtWmLayer) dtWmLayer.style.background = visuals.bg;
+
+      View.getEl('dt-watermark').innerHTML = visuals.wm;
+
       let dtWordEl = View.getEl('dt-word');
-      dtWordEl.innerText = w.word; 
+      dtWordEl.innerText = w.word;
       let dtLen = Array.from(w.word || '').length;
       const isEnDetail = w.lang === 'en';
       dtWordEl.lang = isEnDetail ? 'en' : 'ja';
       View.getEl('dt-kana').lang = dtWordEl.lang;
-      
+
       if (isEnDetail) {
           if (dtLen >= 14) dtWordEl.style.fontSize = '1.8rem';
           else if (dtLen >= 11) dtWordEl.style.fontSize = '2.2rem';
@@ -14450,7 +14450,7 @@ if (testVibrateBtn) {
               ? 'flex'
               : 'none';
       }
-      View.getEl('dt-type').innerHTML = visuals.tagsHTML; 
+      View.getEl('dt-type').innerHTML = visuals.tagsHTML;
       let rootsEl = View.getEl('dt-roots');
       let showRootsPref = localStorage.getItem('showRoots') !== 'false';
       if (rootsEl) {
@@ -14547,13 +14547,13 @@ if (testVibrateBtn) {
           'dt-example-box',
           'normal',
           w
-      ); 
+      );
       let st = Model.getClearState(w);
       if (typeof st === 'number') st = { kanji: false, kana: false, meaning: false };
-      let badge = View.getEl('dt-hanko-badge'); 
-      if (badge) { 
-          badge.style.display = 'flex'; 
-          badge.className = 'card-tri-bar'; 
+      let badge = View.getEl('dt-hanko-badge');
+      if (badge) {
+          badge.style.display = 'flex';
+          badge.className = 'card-tri-bar';
           badge.style.transform = 'scale(1.5)';
           badge.style.transformOrigin = 'top left';
           badge.innerHTML = `
@@ -14561,19 +14561,19 @@ if (testVibrateBtn) {
             <div class="tri-bar-segment bar-r ${st.kana ? 'active' : ''}"></div>
             <div class="tri-bar-segment bar-w ${st.meaning ? 'active' : ''}"></div>
           `;
-      } 
-      let isStarred = Model.isStarred(w); 
-      let starBtn = View.getEl('dt-star-btn'); let starIcon = View.getEl('dt-star-icon'); 
-      if (starBtn && starIcon) { 
-          if (isStarred) { starBtn.classList.add('active'); starIcon.style.fontVariationSettings = "'FILL' 1"; } 
-          else { starBtn.classList.remove('active'); starIcon.style.fontVariationSettings = "'FILL' 0"; } 
+      }
+      let isStarred = Model.isStarred(w);
+      let starBtn = View.getEl('dt-star-btn'); let starIcon = View.getEl('dt-star-icon');
+      if (starBtn && starIcon) {
+          if (isStarred) { starBtn.classList.add('active'); starIcon.style.fontVariationSettings = "'FILL' 1"; }
+          else { starBtn.classList.remove('active'); starIcon.style.fontVariationSettings = "'FILL' 0"; }
           starBtn.setAttribute('aria-pressed', String(isStarred));
           starBtn.setAttribute(
               'aria-label',
               isStarred ? '取消收藏' : '收藏单词'
           );
-      } 
-      if (triggerTTS && localStorage.getItem('autoSpeak') !== 'false') { Hardware.speakWord(w); } 
+      }
+      if (triggerTTS && localStorage.getItem('autoSpeak') !== 'false') { Hardware.speakWord(w); }
       ZhongriHooks.emit('detail:updated', { word: w, triggerTTS });
   },
 

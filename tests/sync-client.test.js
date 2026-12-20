@@ -1093,3 +1093,234 @@ test('P1-3: mid-flight local star during suspended GET or PUT is not overwritten
     assert.equal(putsB.length, 2, 'PUT 在途改动后应补发第二次 PUT');
     assert.ok(putsB[1].body.data.stars.includes('during-put-star'));
 });
+
+test('P0-2 (a): switching sync code A -> B resets sync metadata and forces first-pair confirm instead of silent PUT or false noop', async () => {
+    const CODE_B = 'ZyXwVuTsRqPoNmLkJiHgFeDcBa987654';
+    const remoteStateB = {
+        updatedAt: 4000,
+        deviceId: 'device-b',
+        data: {
+            userWords: [],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['cloud-b-star'],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+
+    const localStorage = createMockStorage();
+    const { model } = createFakeModel({ stars: ['local-a-star'] });
+    const confirmPrompts = [];
+    let confirmAnswer = false;
+    let now = 5000;
+    const requests = [];
+
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        window: {
+            confirm(msg) {
+                confirmPrompts.push(msg);
+                return confirmAnswer;
+            },
+            showToast() {}
+        },
+        now: () => now,
+        fetch: async (_url, init = {}) => {
+            const method = init.method || 'GET';
+            const auth = init.headers?.Authorization || '';
+            requests.push({ method, auth });
+            if (auth === `Bearer ${VALID_CODE}`) {
+                if (method === 'GET') return createJsonResponse(404, { error: 'empty' });
+                return createJsonResponse(200, { ok: true, updatedAt: now });
+            }
+            if (auth === `Bearer ${CODE_B}`) {
+                if (method === 'GET') return createJsonResponse(200, remoteStateB);
+                return createJsonResponse(200, { ok: true, updatedAt: now });
+            }
+            throw new Error(`Unexpected auth: ${auth}`);
+        }
+    });
+
+    // Step 1: Sync with code A
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const uploadA = await client.syncNow();
+    assert.equal(uploadA.ok, true);
+    assert.equal(uploadA.direction, 'upload');
+    assert.ok(client.getConfig().lastSyncedHash, '同步码 A 上传后应记录 lastSyncedHash');
+
+    // Modify local data after syncing with A (previously caused silent PUT overwrite on B)
+    now = 6000;
+    model.stars.push('local-after-a');
+    client.saveConfig({ localUpdatedAt: now });
+
+    // Step 2: Switch to code B -> must reset sync metadata
+    const switchedCfg = client.saveConfig({ code: CODE_B });
+    assert.equal(switchedCfg.lastSyncedHash, '', '更换同步码后 lastSyncedHash 必须归空');
+    assert.equal(switchedCfg.lastSyncAt, null, '更换同步码后 lastSyncAt 必须重置为 null');
+    assert.equal(switchedCfg.lastDirection, '', '更换同步码后 lastDirection 必须归空');
+    assert.equal(switchedCfg.localUpdatedAt, 0, '更换同步码后 localUpdatedAt 必须重置为 0');
+
+    // Step 3: Next sync against code B must prompt first-pair confirm, never silent PUT
+    now = 7000;
+    confirmAnswer = false;
+    const cancelRes = await client.syncNow();
+    assert.equal(cancelRes.ok, false);
+    assert.equal(cancelRes.cancelled, true);
+    assert.equal(confirmPrompts.length, 1);
+    assert.match(confirmPrompts[0], /本地有数据，云端也有数据，用云端覆盖本地/);
+    assert.equal(
+        requests.filter(r => r.auth === `Bearer ${CODE_B}` && r.method === 'PUT').length,
+        0,
+        '切换到同步码 B 后不得静默 PUT 覆盖云端'
+    );
+
+    // Step 4: Confirming downloads code B's cloud state without any PUT
+    confirmAnswer = true;
+    const downloadRes = await client.syncNow();
+    assert.equal(downloadRes.ok, true);
+    assert.equal(downloadRes.direction, 'download');
+    assert.deepEqual(model.stars, ['cloud-b-star']);
+    assert.equal(
+        requests.filter(r => r.auth === `Bearer ${CODE_B}` && r.method === 'PUT').length,
+        0
+    );
+});
+
+test('P0-2 (b): changing sync endpoint resets sync metadata and forces first-pair confirm', async () => {
+    const NEW_ENDPOINT = 'https://custom-sync.example.com';
+    const remoteState = {
+        updatedAt: 3000,
+        deviceId: 'other-server-dev',
+        data: {
+            userWords: [],
+            wordOverrides: {},
+            folders: ['默认词库'],
+            folderLangs: { 默认词库: 'ja' },
+            stars: ['new-endpoint-star'],
+            records: [],
+            mtGroupClears: {},
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+
+    const localStorage = createMockStorage();
+    const { model } = createFakeModel({ stars: ['local-star'] });
+    const confirmPrompts = [];
+    const requests = [];
+    let now = 5000;
+
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        window: {
+            confirm(msg) {
+                confirmPrompts.push(msg);
+                return false;
+            },
+            showToast() {}
+        },
+        now: () => now,
+        fetch: async (url, init = {}) => {
+            const method = init.method || 'GET';
+            requests.push({ url, method });
+            if (url.startsWith(ZhongriSync.DEFAULT_ENDPOINT)) {
+                if (method === 'GET') return createJsonResponse(404, { error: 'empty' });
+                return createJsonResponse(200, { ok: true, updatedAt: now });
+            }
+            if (url.startsWith(NEW_ENDPOINT)) {
+                if (method === 'GET') return createJsonResponse(200, remoteState);
+                return createJsonResponse(200, { ok: true, updatedAt: now });
+            }
+            throw new Error(`Unexpected url: ${url}`);
+        }
+    });
+
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const firstUpload = await client.syncNow();
+    assert.equal(firstUpload.ok, true);
+    assert.ok(client.getConfig().lastSyncedHash);
+
+    // Switch to a different endpoint (with trailing slash to verify normalized comparison)
+    const nextCfg = client.saveConfig({ endpoint: `${NEW_ENDPOINT}/` });
+    assert.equal(nextCfg.endpoint, NEW_ENDPOINT);
+    assert.equal(nextCfg.lastSyncedHash, '');
+    assert.equal(nextCfg.lastSyncAt, null);
+    assert.equal(nextCfg.lastDirection, '');
+    assert.equal(nextCfg.localUpdatedAt, 0);
+
+    // Next sync against new endpoint triggers first-pair confirm (no false noop, no silent PUT)
+    now = 8000;
+    const res = await client.syncNow();
+    assert.equal(res.ok, false);
+    assert.equal(res.cancelled, true);
+    assert.equal(confirmPrompts.length, 1);
+    assert.equal(
+        requests.filter(r => r.url.startsWith(NEW_ENDPOINT) && r.method === 'PUT').length,
+        0
+    );
+});
+
+test('P0-2 (c): saving same normalized code/endpoint or toggling enabled does not reset sync metadata', async () => {
+    const localStorage = createMockStorage();
+    const { model } = createFakeModel({ stars: ['keep-hash-star'] });
+
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        now: () => 5000,
+        fetch: async (_url, init = {}) => {
+            if ((init.method || 'GET') === 'GET') return createJsonResponse(404, { error: 'empty' });
+            return createJsonResponse(200, { ok: true, updatedAt: 5000 });
+        }
+    });
+
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const uploadRes = await client.syncNow();
+    assert.equal(uploadRes.ok, true);
+    const baseline = client.getConfig();
+    assert.ok(baseline.lastSyncedHash);
+    assert.equal(baseline.lastSyncAt, 5000);
+    assert.equal(baseline.lastDirection, 'upload');
+    assert.equal(baseline.localUpdatedAt, 5000);
+
+    // Same code with surrounding whitespace
+    const afterSameCode = client.saveConfig({ code: `  ${VALID_CODE}  ` });
+    assert.equal(afterSameCode.lastSyncedHash, baseline.lastSyncedHash);
+    assert.equal(afterSameCode.lastSyncAt, baseline.lastSyncAt);
+    assert.equal(afterSameCode.lastDirection, baseline.lastDirection);
+    assert.equal(afterSameCode.localUpdatedAt, baseline.localUpdatedAt);
+
+    // Same endpoint with trailing slashes or empty string (normalizes to DEFAULT_ENDPOINT)
+    const afterSameEndpointSlash = client.saveConfig({ endpoint: `${ZhongriSync.DEFAULT_ENDPOINT}///` });
+    assert.equal(afterSameEndpointSlash.lastSyncedHash, baseline.lastSyncedHash);
+    assert.equal(afterSameEndpointSlash.lastSyncAt, baseline.lastSyncAt);
+    assert.equal(afterSameEndpointSlash.lastDirection, baseline.lastDirection);
+    assert.equal(afterSameEndpointSlash.localUpdatedAt, baseline.localUpdatedAt);
+
+    const afterDefaultEndpoint = client.saveConfig({ endpoint: '' });
+    assert.equal(afterDefaultEndpoint.lastSyncedHash, baseline.lastSyncedHash);
+    assert.equal(afterDefaultEndpoint.lastSyncAt, baseline.lastSyncAt);
+    assert.equal(afterDefaultEndpoint.lastDirection, baseline.lastDirection);
+    assert.equal(afterDefaultEndpoint.localUpdatedAt, baseline.localUpdatedAt);
+
+    // Toggling enabled off and back on
+    const afterDisable = client.saveConfig({ enabled: false });
+    assert.equal(afterDisable.lastSyncedHash, baseline.lastSyncedHash);
+    assert.equal(afterDisable.lastSyncAt, baseline.lastSyncAt);
+    assert.equal(afterDisable.lastDirection, baseline.lastDirection);
+    assert.equal(afterDisable.localUpdatedAt, baseline.localUpdatedAt);
+
+    const afterEnable = client.saveConfig({ enabled: true });
+    assert.equal(afterEnable.lastSyncedHash, baseline.lastSyncedHash);
+    assert.equal(afterEnable.lastSyncAt, baseline.lastSyncAt);
+    assert.equal(afterEnable.lastDirection, baseline.lastDirection);
+    assert.equal(afterEnable.localUpdatedAt, baseline.localUpdatedAt);
+});

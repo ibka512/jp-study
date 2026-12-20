@@ -4,6 +4,7 @@ const SYNC_CODE_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
 const LOCAL_ORIGIN_REGEX = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/;
 const ALLOWED_EXACT_ORIGINS = new Set([
   'https://ibka512.github.io',
+  'https://ibka4536.loc.cc',
   'https://localhost',
   'capacitor://localhost'
 ]);

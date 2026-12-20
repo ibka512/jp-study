@@ -314,6 +314,12 @@
       next.enabled = next.enabled === true;
       next.code = typeof next.code === 'string' ? next.code.trim() : '';
       next.endpoint = normalizeEndpoint(next.endpoint);
+      if (next.code !== current.code || next.endpoint !== current.endpoint) {
+        next.lastSyncedHash = '';
+        next.lastSyncAt = null;
+        next.lastDirection = '';
+        next.localUpdatedAt = 0;
+      }
       if (!next.deviceId) next.deviceId = generateDeviceId();
       try {
         getStorage()?.setItem?.(CONFIG_STORAGE_KEY, JSON.stringify(next));

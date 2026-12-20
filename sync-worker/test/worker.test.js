@@ -345,3 +345,68 @@ test('Unknown routes, wrong methods, and internal errors return JSON (never HTML
   assert.equal(errRes.headers.get('Cache-Control'), 'no-store');
   assert.deepEqual(await errRes.json(), { error: 'internal_error' });
 });
+
+test('P0-1: CORS allows custom CNAME domain https://ibka4536.loc.cc on OPTIONS/GET/PUT and still rejects unknown origins', async () => {
+  const customOrigin = 'https://ibka4536.loc.cc';
+  const kv = createFakeKV();
+  const env = makeEnv(kv);
+
+  const preflightRes = await worker.fetch(
+    new Request('https://sync.example/v1/state', {
+      method: 'OPTIONS',
+      headers: { Origin: customOrigin }
+    }),
+    env
+  );
+  assert.equal(preflightRes.status, 200);
+  assert.equal(preflightRes.headers.get('Access-Control-Allow-Origin'), customOrigin);
+  assert.equal(preflightRes.headers.get('Vary'), 'Origin');
+  assert.equal(preflightRes.headers.get('Access-Control-Allow-Headers'), 'Authorization, Content-Type');
+  assert.equal(preflightRes.headers.get('Access-Control-Allow-Methods'), 'GET, PUT, OPTIONS');
+  assert.equal(preflightRes.headers.get('Access-Control-Max-Age'), '86400');
+
+  const payload = {
+    data: { stars: ['cname-star'] },
+    updatedAt: 1700000000000,
+    deviceId: 'dev-cname'
+  };
+  const putRes = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Origin: customOrigin },
+      body: JSON.stringify(payload)
+    }),
+    env
+  );
+  assert.equal(putRes.status, 200);
+  assert.equal(putRes.headers.get('Access-Control-Allow-Origin'), customOrigin);
+  assert.deepEqual(await putRes.json(), { ok: true, updatedAt: 1700000000000, deviceId: 'dev-cname' });
+
+  const getRes = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'GET',
+      headers: { Origin: customOrigin }
+    }),
+    env
+  );
+  assert.equal(getRes.status, 200);
+  assert.equal(getRes.headers.get('Access-Control-Allow-Origin'), customOrigin);
+  assert.deepEqual(await getRes.json(), payload);
+
+  for (const badOrigin of ['http://ibka4536.loc.cc', 'https://ibka4536.loc.cc.evil.example', 'https://untrusted.example']) {
+    for (const method of ['OPTIONS', 'GET', 'PUT']) {
+      const denied = await worker.fetch(
+        authedRequest('https://sync.example/v1/state', {
+          method,
+          headers: { Origin: badOrigin },
+          ...(method === 'PUT' ? { body: JSON.stringify(payload) } : {})
+        }),
+        env
+      );
+      assert.equal(denied.status, 403, `Origin ${badOrigin} should be 403 on ${method}`);
+      assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null);
+      assert.equal(denied.headers.get('Vary'), 'Origin');
+      assert.deepEqual(await denied.json(), { error: 'origin_not_allowed' });
+    }
+  }
+});

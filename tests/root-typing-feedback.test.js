@@ -125,7 +125,7 @@ test('alignWordToRoots & interlinear helpers: 分段进度、紧凑顿号截断�
 // ---------------------------------------------------------------------------
 
 test('旧架构节点已净删：全库源码不存在 vt-root-caption / vt-root-strip / vt-root-replay 创建或样式代码', () => {
-    const sourceFiles = ['app.js', 'wrongbook-trash.js', 'style.css', 'index.html', 'visible-typing-core.js'];
+    const sourceFiles = ['app.js', 'ui-motion.js', 'wrongbook-trash.js', 'style.css', 'index.html', 'visible-typing-core.js'];
     for (const rel of sourceFiles) {
         const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
         assert.doesNotMatch(content, /vt-root-caption/, `${rel} 不得残留 vt-root-caption`);
@@ -548,7 +548,7 @@ function createVisibleTypingHarness(localPrefs = {}, { innerWidth = 1280, reduce
         'core-utils.js', 'settings-store.js', 'study-card-viewmodel.js',
         'visible-typing-core.js', 'haptics.js', 'rote-learning-core.js',
         'vendor/ts-fsrs.umd.js', 'fsrs-scheduler.js', 'notification-planner.js',
-        'root-family-notes-data.js', 'wordbanks/word-sets.js', 'app.js', 'wrongbook-trash.js'
+        'root-family-notes-data.js', 'wordbanks/word-sets.js', 'app.js', 'ui-motion.js', 'wrongbook-trash.js'
     ]) {
         vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), context, { filename: file });
     }

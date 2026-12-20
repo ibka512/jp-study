@@ -10,6 +10,7 @@ const uiCss = fs.readFileSync(path.join(ROOT, 'ui-system.css'), 'utf8');
 const styleCss = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const uiMotionJs = fs.readFileSync(path.join(ROOT, 'ui-motion.js'), 'utf8');
 
 // ---------------------------------------------------------------------------
 // CSS 令牌解析与 WCAG 2.1 / 2.2 相对亮度对比度计算
@@ -311,7 +312,7 @@ test('WCAG 2.1.1 & 2.4.1: 跳至主内容链接与自定义可点击组件（bs-
 
     // 2.1.1 Keyboard: bs-facade
     assert.match(
-        appJs,
+        uiMotionJs,
         /facade\.addEventListener\('keydown',\s*\(e\)\s*=>\s*\{[\s\S]*?e\.key === 'Enter' \|\| e\.key === ' '[\s\S]*?openSheet\(\);/,
         '.bs-facade 必须支持 Enter / Space 键盘打开底部选择器'
     );

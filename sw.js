@@ -32,6 +32,7 @@ const LOCAL_ASSETS = [
   './wordbanks/word-sets.js',
   './sync-client.js?v=sync-v2',
   './app.js?v=modern-v35',
+  './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js',
@@ -86,6 +87,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './wordbanks/word-sets.js',
   './sync-client.js?v=sync-v2',
   './app.js?v=modern-v35',
+  './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'

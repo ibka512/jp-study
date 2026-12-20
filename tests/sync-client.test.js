@@ -164,7 +164,7 @@ function loadAppSyncFirst(storage = createStorage(), opts = {}) {
         'haptics.js', 'rote-learning-core.js',
         'vendor/ts-fsrs.umd.js', 'fsrs-scheduler.js', 'notification-planner.js',
         'root-family-notes-data.js', 'wordbanks/word-sets.js',
-        'sync-client.js', 'app.js', 'wrongbook-trash.js'
+        'sync-client.js', 'app.js', 'ui-motion.js', 'wrongbook-trash.js'
     ]) {
         run(file);
     }

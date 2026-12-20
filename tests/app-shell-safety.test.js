@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const app = fs.readFileSync('app.js', 'utf8');
+const uiMotion = fs.readFileSync('ui-motion.js', 'utf8');
 const wrongbookTrash = fs.readFileSync('wrongbook-trash.js', 'utf8');
-const appSources = `${app}\n${wrongbookTrash}`;
+const appSources = `${app}\n${uiMotion}\n${wrongbookTrash}`;
 const index = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const styles = fs.readFileSync('style.css', 'utf8');

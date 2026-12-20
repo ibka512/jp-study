@@ -322,6 +322,36 @@ class GenerateRootBridgesResumeAndRetryTests(unittest.TestCase):
             self.assertEqual(report["failures"][0]["word"], "absolute")
             self.assertGreaterEqual(report["summary"]["validation_rejections"], 3)
 
+    def test_gateway_runtime_error_is_recorded_not_fatal(self):
+        words = [
+            {
+                "_id": "en-1",
+                "word": "absolute",
+                "level": "CET-4",
+                "meaning": "绝对的；完全的",
+                "roots": "ab(离去)-solute(松开)",
+            }
+        ]
+
+        class FlakyClient:
+            def __init__(self):
+                self.gen_calls = 0
+
+            def generate(self, batch):
+                self.gen_calls += 1
+                raise RuntimeError("网关请求连续失败：Expecting ',' delimiter")
+
+            def review(self, batch, proposals):
+                raise AssertionError("review 不应在 generate 抛错后被调用")
+
+        with tempfile.TemporaryDirectory() as td:
+            out_prefix = Path(td) / "err-test"
+            client = FlakyClient()
+            report = gen.run_pipeline(words, client=client, out_prefix=out_prefix, batch_size=5)
+            self.assertEqual(client.gen_calls, 3)
+            self.assertEqual(len(report["failures"]), 1)
+            self.assertIn("网关响应异常", "；".join(report["failures"][0]["reasons"]))
+
     def test_gateway_key_loaded_from_env_or_config_without_leaking(self):
         with tempfile.TemporaryDirectory() as td:
             cfg = Path(td) / "config.json"

@@ -82,30 +82,25 @@ function createSimpleEl(id = '') {
     return el;
 }
 
-test('wordbanks/root-bridges.js 导出 10 词样张且 roots 与实库逐字一致', () => {
+test('wordbanks/root-bridges.js 覆盖全部带 roots 的英语词条，且每条 roots 快照与实库逐字一致', () => {
     const bridges = require('../wordbanks/root-bridges.js');
-    const sampleDoc = JSON.parse(
-        fs.readFileSync(path.join(ROOT, 'out/proposal-roots-bridge-samples.json'), 'utf8')
-    );
-    assert.equal(Object.keys(bridges).length, 10, '样张阶段应包含 10 个词条');
-
     const { words } = loadRealEnglishWordsWithBridges();
+    const withRoots = words.filter(w => String(w.roots || '').trim());
     const byWord = new Map(words.map(w => [String(w.word).toLowerCase(), w]));
 
-    for (const sample of sampleDoc.samples) {
-        const key = sample.word.toLowerCase();
-        const entry = bridges[key];
-        assert.ok(entry, `缺少样张词条 ${key}`);
-        assert.equal(entry.kind, sample.bridgeKind);
-        assert.equal(entry.roots, sample.roots);
-        if (sample.bridgeKind === 'derived') {
-            assert.equal(entry.bridge || '', '');
-        } else {
-            assert.equal(entry.bridge, sample.bridge);
-        }
+    assert.equal(Object.keys(bridges).length, withRoots.length, '每个带 roots 的词都应有语义桥条目');
+    assert.ok(withRoots.length > 1000, '英语带 roots 词条应覆盖四六级全部带根词');
+
+    for (const [key, entry] of Object.entries(bridges)) {
+        assert.ok(['derived', 'extended', 'opaque'].includes(entry.kind), `${key} kind 合法`);
         const realWord = byWord.get(key);
         assert.ok(realWord, `词库中缺少 ${key}`);
         assert.equal(realWord.roots, entry.roots, `${key} 的 roots 快照必须与当前词库逐字一致`);
+        if (entry.kind === 'derived') {
+            assert.equal(entry.bridge || '', '', `${key} derived 不应带桥接句`);
+        } else {
+            assert.ok(String(entry.bridge || '').trim(), `${key} ${entry.kind} 应带桥接句`);
+        }
     }
 });
 

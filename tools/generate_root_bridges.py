@@ -578,8 +578,14 @@ def run_pipeline(
         for attempt in range(max_retries + 1):
             if not active:
                 break
-            proposals = client.generate(active)
-            reviewed = client.review(active, proposals) if proposals else {}
+            batch_error_msg = ""
+            try:
+                proposals = client.generate(active)
+                reviewed = client.review(active, proposals) if proposals else {}
+            except RuntimeError as exc:
+                batch_error_msg = clean_text(str(exc)) or "网关调用失败"
+                proposals = {}
+                reviewed = {}
 
             next_active: list[dict[str, Any]] = []
             for item in active:
@@ -591,7 +597,9 @@ def run_pipeline(
                 merged: dict[str, Any] | None = None
                 reject_reasons: list[str] = []
 
-                if not prop:
+                if batch_error_msg:
+                    reject_reasons.append(f"网关响应异常：{batch_error_msg}")
+                elif not prop:
                     reject_reasons.append("生成结果缺失该词")
                 elif rev and rev.get("approved") is False and not clean_text(rev.get("kind")):
                     reject_reasons.append(f"自审驳回：{clean_text(rev.get('reason')) or '不合格'}")

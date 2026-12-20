@@ -412,11 +412,9 @@
         }
     };
 
-    const originalSaveDB = Model.saveDB.bind(Model);
-    Model.saveDB = function() {
-        this.db.forEach(word => ensureWordId(word));
-        return originalSaveDB();
-    };
+    ZhongriHooks.on('db:before-save', ({ db } = {}) => {
+        (db || Model.db).forEach(word => ensureWordId(word));
+    });
 
     const originalSaveAllUserData =
         Model.saveAllUserData.bind(Model);
@@ -713,29 +711,13 @@
         return word.word || '';
     };
 
-    const originalFilterResult =
-        Controller.processFilterTestResult.bind(Controller);
-    Controller.processFilterTestResult = function(isCorrect) {
-        if (Model.state.isAnimating) {
-            return;
-        }
-        const word = Model.db[
-            Model.state.studyQueue[Model.state.currentIndex]
-        ];
-        let mode = View.getEl('test-display-select')?.value || 'kana';
-
-        if (word?.lang === 'en' && mode === 'kana') {
-            mode = 'word';
-        }
-
+    ZhongriHooks.on('filter:test-result', ({ word, mode, isCorrect } = {}) => {
         const dimension = {
             word: word?.lang === 'en' ? 'spelling' : 'kanji',
             kana: word?.lang === 'en' ? 'spelling' : 'reading',
             audio: word?.lang === 'en' ? 'listening' : 'reading',
             meaning: 'meaning'
         }[mode] || 'meaning';
-
-        const result = originalFilterResult(isCorrect);
 
         Model.recordStudyResult({
             word,
@@ -760,79 +742,31 @@
         } catch (error) {
             console.warn('[FSRS] 筛选复习记录失败', error);
         }
+    });
 
-        return result;
-    };
-
-    const originalSpellConfirm =
-        Controller.handleSpellConfirm.bind(Controller);
-    Controller.handleSpellConfirm = function(inputEl, word, displayMode) {
-        if (!word || Model.state.isAnimating) {
-            return originalSpellConfirm(inputEl, word, displayMode);
-        }
-
-        const isEnglish = word.lang === 'en';
-        const target = isEnglish
-            ? normalizeEnglishSpellText(word.word)
-            : String(word.kana || word.word || '').replace(/[【】\[\]()（）\s]/g, '');
-        const answer = isEnglish
-            ? normalizeEnglishSpellText(EnglishInput.buffer)
-            : RomajiEngine.getFinalText().trim();
-
-        let isCorrectSpell = false;
-        if (answer) {
-            if (isEnglish) {
-                isCorrectSpell = answer === target;
-            } else {
-                const normAnswer = RomajiEngine.toHiragana(answer);
-                const candidates = target
-                    .split(/[\/／・,，;；]/)
-                    .map(part => RomajiEngine.toHiragana(part.replace(/[\u4E00-\u9FFF々〆ヶ]/g, '')))
-                    .filter(Boolean);
-                isCorrectSpell = candidates.length > 0
-                    ? candidates.includes(normAnswer)
-                    : normAnswer === RomajiEngine.toHiragana(target);
-            }
-        }
-
-        const result = originalSpellConfirm(inputEl, word, displayMode);
-
-        if (answer) {
-            const dimension = resolveStudyDimension(
-                word,
-                'spell',
-                displayMode
-            );
-
-            Model.recordStudyResult({
-                word,
-                dimension,
-                correct: isCorrectSpell,
-                userAnswer: answer,
-                correctAnswer: target,
-                source: 'study',
-                question: '键盘拼写'
-            });
-        }
-
-        return result;
-    };
-
-    const originalDtChoice =
-        Controller.handleDtChoiceClick.bind(Controller);
-    Controller.handleDtChoiceClick = function(button, isCorrect) {
-        if (Model.state.isAnimating) {
+    ZhongriHooks.on('study:spell-confirm', ({ word, displayMode, isCorrect, answer, target } = {}) => {
+        if (!word || !answer) {
             return;
         }
-        const word = Model.db[
-            Model.state.studyQueue[Model.state.currentIndex]
-        ];
-        const answer =
-            button?.querySelector('span:last-child')?.textContent ||
-            button?.textContent ||
-            '';
-        const result = originalDtChoice(button, isCorrect);
 
+        const dimension = resolveStudyDimension(
+            word,
+            'spell',
+            displayMode
+        );
+
+        Model.recordStudyResult({
+            word,
+            dimension,
+            correct: isCorrect,
+            userAnswer: answer,
+            correctAnswer: target,
+            source: 'study',
+            question: '键盘拼写'
+        });
+    });
+
+    ZhongriHooks.on('study:dt-choice', ({ word, isCorrect, answer } = {}) => {
         Model.recordStudyResult({
             word,
             dimension: 'meaning',
@@ -842,34 +776,12 @@
             source: 'study',
             question: '往复测验释义选择'
         });
+    });
 
-        return result;
-    };
-
-    const originalMtChoice =
-        Controller.handleMtChoiceClick.bind(Controller);
-    Controller.handleMtChoiceClick = function(
-        button,
-        isCorrect,
-        word,
-        displayMode
-    ) {
-        if (Model.state.isAnimating) {
-            return;
-        }
+    ZhongriHooks.on('study:mt-choice', ({ word, isCorrect, answer, displayMode } = {}) => {
         const dimension = resolveStudyDimension(
             word,
             'choice',
-            displayMode
-        );
-        const answer =
-            button?.querySelector('span:last-child')?.textContent ||
-            button?.textContent ||
-            '';
-        const result = originalMtChoice(
-            button,
-            isCorrect,
-            word,
             displayMode
         );
 
@@ -882,9 +794,7 @@
             source: 'study',
             question: '循环强记或三轮通关选择题'
         });
-
-        return result;
-    };
+    });
 
     Controller.startWrongBookPractice = function() {
         const filter =
@@ -1338,31 +1248,17 @@
         );
     };
 
-    const originalRenderExampleBox =
-        View.renderExampleBox.bind(View);
-    View.renderExampleBox = function(
-        exampleString,
-        boxId,
-        mode = 'normal',
-        word = null
-    ) {
-        const result = originalRenderExampleBox(
-            exampleString,
-            boxId,
-            mode,
-            word
-        );
-
+    ZhongriHooks.on('example:rendered', ({ box, boxId, word } = {}) => {
         if (boxId !== 'dt-example-box' || !word) {
-            return result;
+            return;
         }
 
-        const box = this.getEl(boxId);
-        if (!box) {
-            return result;
+        const targetBox = box || View.getEl(boxId);
+        if (!targetBox) {
+            return;
         }
 
-        box
+        targetBox
             .querySelectorAll('.ex-item')
             .forEach((item, index) => {
                 if (
@@ -1405,9 +1301,7 @@
 
                 actionRow.appendChild(button);
             });
-
-        return result;
-    };
+    });
 
     Controller.renderRecycleBin = function() {
         Model.cleanupRecycleBin();

@@ -7,22 +7,25 @@ const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const PATCH_IDENTIFIERS = [
+const REMAINING_PATCH_IDENTIFIERS = [
     'originalModelInit',
-    'originalSaveDB',
     'originalSaveAllUserData',
     'originalCheckFilter',
-    'originalFilterResult',
-    'originalSpellConfirm',
-    'originalDtChoice',
-    'originalMtChoice',
-    'originalRenderExampleBox',
     'originalBuildBackup',
     'originalNormalizeBackup',
     'originalApplyBackup'
 ];
 
-test('P1-4 Step 1: app.js 不含 12 处错题本/回收站 monkey patch 标识，wrongbook-trash.js 完整包含它们', () => {
+const MIGRATED_TO_HOOKS_IDENTIFIERS = [
+    'originalSaveDB',
+    'originalFilterResult',
+    'originalSpellConfirm',
+    'originalDtChoice',
+    'originalMtChoice',
+    'originalRenderExampleBox'
+];
+
+test('P1-4 Step 1 + Step 2a: app.js 不含 12 处 monkey patch 标识，wrongbook-trash.js 仅保留未转事件的 6 处', () => {
     const appPath = path.join(ROOT, 'app.js');
     const wrongbookPath = path.join(ROOT, 'wrongbook-trash.js');
 
@@ -31,10 +34,19 @@ test('P1-4 Step 1: app.js 不含 12 处错题本/回收站 monkey patch 标识�
     const appSource = fs.readFileSync(appPath, 'utf8');
     const wrongbookSource = fs.readFileSync(wrongbookPath, 'utf8');
 
-    for (const id of PATCH_IDENTIFIERS) {
+    for (const id of [...REMAINING_PATCH_IDENTIFIERS, ...MIGRATED_TO_HOOKS_IDENTIFIERS]) {
         const re = new RegExp(`\\b${id}\\b`);
         assert.doesNotMatch(appSource, re, `app.js 不应再包含已抽离的补丁标识 ${id}`);
-        assert.match(wrongbookSource, re, `wrongbook-trash.js 必须包含补丁标识 ${id}`);
+    }
+
+    for (const id of REMAINING_PATCH_IDENTIFIERS) {
+        const re = new RegExp(`\\b${id}\\b`);
+        assert.match(wrongbookSource, re, `wrongbook-trash.js 必须保留未转换的补丁标识 ${id}`);
+    }
+
+    for (const id of MIGRATED_TO_HOOKS_IDENTIFIERS) {
+        const re = new RegExp(`\\b${id}\\b`);
+        assert.doesNotMatch(wrongbookSource, re, `wrongbook-trash.js 已转事件的补丁标识 ${id} 必须移除`);
     }
 });
 

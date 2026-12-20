@@ -5683,6 +5683,7 @@ const Model = {
   },
 
   saveDB() {
+      ZhongriHooks.emit('db:before-save', { db: this.db });
       const canonicalMap = new Map(
           this.builtInWords.map(word => [
               this.getWordId(word),
@@ -9681,6 +9682,7 @@ void card.offsetWidth;
 
     exBox.innerHTML = htmlStr;
     exBox.style.display = '';
+    ZhongriHooks.emit('example:rendered', { box: exBox, boxId, mode, word: targetWordObj });
   },
 
 
@@ -14686,6 +14688,12 @@ if (testVibrateBtn) {
               View.renderStudyCard('next');
           }
       }, isCorrect ? 380 : 320);
+
+      ZhongriHooks.emit('filter:test-result', {
+          word: w,
+          mode,
+          isCorrect
+      });
   },
 
   handleSpellConfirm(inputEl, wObj, displayMode) {
@@ -14707,6 +14715,7 @@ if (testVibrateBtn) {
           isSpellMatch = inputClean === targetClean;
       } else {
           const rawTarget = String(wObj.kana || wObj.word || '').replace(/[【】\[\]()（）\s]/g, '');
+          targetClean = rawTarget;
           inputClean = RomajiEngine.getFinalText().trim();
           if (!inputClean) return;
           const normInput = RomajiEngine.toHiragana(inputClean);
@@ -14740,97 +14749,108 @@ if (testVibrateBtn) {
                   Model.state.isAnimating = false;
                   View.renderRoteLearningUI(wObj, displayMode);
               }, 700);
-              return;
-          }
-
-          let wWord = View.getEl('w-word');
-          let wKana = View.getEl('w-kana');
-          let wMeaning = View.getEl('w-meaning');
-
-          if (wWord) {
-              wWord.innerText = wObj.word || '';
-              wWord.style.display = 'block';
-          }
-
-          if (wKana) {
-              wKana.innerText = isEnglish
-                  ? (wObj.phonetic || '')
-                  : (wObj.kana || '');
-              wKana.style.display = 'block';
-          }
-
-          if (wMeaning) {
-              wMeaning.innerText = wObj.meaning || '';
-              wMeaning.style.display = 'block';
-          }
-
-          View.syncRootsDisplay();
-          View.revealStudyAnswer();
-
-          if (Model.state.mode === 'dual-track') {
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  this.dtAdvanceNext();
-              }, 420);
-          } else if (Model.state.mode === 'memory-test') {
-              if (!isEnglish) {
-                  View.getEl('w-kana').innerText = wObj.kana;
-                  View.getEl('w-kana').style.display = 'block';
-              }
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  this.mtAdvanceNext();
-              }, 600);
           } else {
-              if (
-                  !isEnglish &&
-                  (displayMode === 'word' || displayMode === 'meaning')
-              ) {
-                  View.getEl('w-kana').innerText = wObj.kana;
+              let wWord = View.getEl('w-word');
+              let wKana = View.getEl('w-kana');
+              let wMeaning = View.getEl('w-meaning');
+
+              if (wWord) {
+                  wWord.innerText = wObj.word || '';
+                  wWord.style.display = 'block';
               }
 
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  Model.state.mtStep = 2;
-                  Model.state.isAnimating = false;
-                  View.renderMemoryTestUI(wObj, displayMode);
-              }, 500);
+              if (wKana) {
+                  wKana.innerText = isEnglish
+                      ? (wObj.phonetic || '')
+                      : (wObj.kana || '');
+                  wKana.style.display = 'block';
+              }
+
+              if (wMeaning) {
+                  wMeaning.innerText = wObj.meaning || '';
+                  wMeaning.style.display = 'block';
+              }
+
+              View.syncRootsDisplay();
+              View.revealStudyAnswer();
+
+              if (Model.state.mode === 'dual-track') {
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      this.dtAdvanceNext();
+                  }, 420);
+              } else if (Model.state.mode === 'memory-test') {
+                  if (!isEnglish) {
+                      View.getEl('w-kana').innerText = wObj.kana;
+                      View.getEl('w-kana').style.display = 'block';
+                  }
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      this.mtAdvanceNext();
+                  }, 600);
+              } else {
+                  if (
+                      !isEnglish &&
+                      (displayMode === 'word' || displayMode === 'meaning')
+                  ) {
+                      View.getEl('w-kana').innerText = wObj.kana;
+                  }
+
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      Model.state.mtStep = 2;
+                      Model.state.isAnimating = false;
+                      View.renderMemoryTestUI(wObj, displayMode);
+                  }, 500);
+              }
+
+              if (isEnglish) EnglishInput.reset();
+          }
+      } else {
+          Hardware.playSound('error', { haptic: 'error' });
+          View.playStudyFeedback('wrong');
+
+          inputEl.classList.remove('shake-anim');
+          void inputEl.offsetWidth;
+          inputEl.classList.add('shake-anim', 'error-state');
+
+          Model.state.comboCount = Math.max(0, Model.state.comboCount - 3);
+          View.updateComboBadge();
+          Model.state.currentWordFailed = true;
+
+          Model.state.spellFailCount =
+              (Model.state.spellFailCount || 0) + 1;
+
+          if (Model.state.spellFailCount >= 2) {
+              let activeKbId = Model.state.mode === 'dual-track'
+                  ? 'dt-spell-keyboard'
+                  : 'mt-spell-keyboard';
+              let hintWrap = View.getEl(activeKbId + '-hint-wrap');
+              if (hintWrap) hintWrap.classList.add('show');
           }
 
-          if (isEnglish) EnglishInput.reset();
-          return;
+          if (isEnglishRote && Model.state.spellFailCount >= 3) {
+              Hardware.unlockSpeech();
+              Hardware.speakWord(wObj);
+          }
       }
 
-      Hardware.playSound('error', { haptic: 'error' });
-      View.playStudyFeedback('wrong');
-
-      inputEl.classList.remove('shake-anim');
-      void inputEl.offsetWidth;
-      inputEl.classList.add('shake-anim', 'error-state');
-
-      Model.state.comboCount = Math.max(0, Model.state.comboCount - 3);
-      View.updateComboBadge();
-      Model.state.currentWordFailed = true;
-
-      Model.state.spellFailCount =
-          (Model.state.spellFailCount || 0) + 1;
-
-      if (Model.state.spellFailCount >= 2) {
-          let activeKbId = Model.state.mode === 'dual-track'
-              ? 'dt-spell-keyboard'
-              : 'mt-spell-keyboard';
-          let hintWrap = View.getEl(activeKbId + '-hint-wrap');
-          if (hintWrap) hintWrap.classList.add('show');
-      }
-
-      if (isEnglishRote && Model.state.spellFailCount >= 3) {
-          Hardware.unlockSpeech();
-          Hardware.speakWord(wObj);
-      }
+      ZhongriHooks.emit('study:spell-confirm', {
+          word: wObj,
+          displayMode,
+          isCorrect: isSpellMatch,
+          answer: inputClean,
+          target: targetClean
+      });
   },
 
   handleDtChoiceClick(btn, isCorrect) {
       if (Model.state.isAnimating) return;
+      const word = Model.db[Model.state.studyQueue[Model.state.currentIndex]];
+      const answer =
+          btn?.querySelector?.('span:last-child')?.textContent ||
+          btn?.textContent ||
+          '';
       if (isCorrect) {
           Model.state.isAnimating = true;
           btn.classList.add('correct');
@@ -14872,10 +14892,20 @@ if (testVibrateBtn) {
           });
           Model.state.comboCount = Math.max(0, Model.state.comboCount - 3); View.updateComboBadge(); 
       }
+
+      ZhongriHooks.emit('study:dt-choice', {
+          word,
+          isCorrect,
+          answer
+      });
   },
 
   handleMtChoiceClick(btn, isCorrect, wObj, displayMode) {
       if (Model.state.isAnimating) return;
+      const answer =
+          btn?.querySelector?.('span:last-child')?.textContent ||
+          btn?.textContent ||
+          '';
 
       if (!isCorrect) {
           Hardware.playSound('error');
@@ -14892,106 +14922,109 @@ if (testVibrateBtn) {
           );
           View.updateComboBadge();
           Model.state.currentWordFailed = true;
-          return;
-      }
+      } else {
+          Model.state.isAnimating = true;
+          btn.classList.add('correct');
+          Model.state.comboCount++;
+          const isComboMilestone = Model.state.comboCount >= 3 && (Model.state.comboCount % 3 === 0 || Model.state.comboCount % 5 === 0);
+          Hardware.playSound('success', { haptic: isComboMilestone ? 'combo' : 'correct' });
+          View.playStudyFeedback('correct');
+          View.updateComboBadge();
 
-      Model.state.isAnimating = true;
-      btn.classList.add('correct');
-      Model.state.comboCount++;
-      const isComboMilestone = Model.state.comboCount >= 3 && (Model.state.comboCount % 3 === 0 || Model.state.comboCount % 5 === 0);
-      Hardware.playSound('success', { haptic: isComboMilestone ? 'combo' : 'correct' });
-      View.playStudyFeedback('correct');
-      View.updateComboBadge();
+          const disableChoiceButtons = () => {
+              document
+                  .querySelectorAll('#mt-choice-buttons .dt-choice-btn')
+                  .forEach(button => {
+                      button.style.pointerEvents = 'none';
+                  });
+          };
 
-      const disableChoiceButtons = () => {
-          document
-              .querySelectorAll('#mt-choice-buttons .dt-choice-btn')
-              .forEach(button => {
-                  button.style.pointerEvents = 'none';
-              });
-      };
+          const sessionId = Model.state.studySessionId || 0;
 
-      const sessionId = Model.state.studySessionId || 0;
+          if (Model.state.mode === 'memory-test') {
+              let round = Model.state.mtRound;
+              let step = Model.state.mtStep;
+              const isEnglishMt = wObj?.lang === 'en';
 
-      if (Model.state.mode === 'memory-test') {
-          let round = Model.state.mtRound;
-          let step = Model.state.mtStep;
-          const isEnglishMt = wObj?.lang === 'en';
-
-          if (round === 1) {
-              View.getEl('w-meaning').innerText = wObj.meaning;
-              View.getEl('w-meaning').style.display = 'block';
-              View.syncRootsDisplay();
-              View.revealStudyElement(View.getEl('w-meaning'));
-              disableChoiceButtons();
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  this.mtAdvanceNext();
-              }, 800);
-          } else if (round === 2 && step === 1) {
-              View.getEl('w-word').innerText = wObj.word;
-              View.getEl('w-word').style.display = 'block';
-              View.syncRootsDisplay();
-              View.revealStudyElement(View.getEl('w-word'));
-
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  Model.state.mtStep = 2;
-                  Model.state.isAnimating = false;
-                  View.renderMemoryTestUI(wObj, displayMode);
-              }, 600);
-          } else if (round === 3 && step === 1) {
-              View.getEl('w-meaning').innerText = wObj.meaning;
-              View.getEl('w-meaning').style.display = 'block';
-              View.syncRootsDisplay();
-              View.revealStudyElement(View.getEl('w-meaning'));
-              disableChoiceButtons();
-
-              if (isEnglishMt) {
+              if (round === 1) {
+                  View.getEl('w-meaning').innerText = wObj.meaning;
+                  View.getEl('w-meaning').style.display = 'block';
+                  View.syncRootsDisplay();
+                  View.revealStudyElement(View.getEl('w-meaning'));
+                  disableChoiceButtons();
                   setTimeout(() => {
                       if ((Model.state.studySessionId || 0) !== sessionId) return;
                       this.mtAdvanceNext();
-                  }, 700);
-              } else {
+                  }, 800);
+              } else if (round === 2 && step === 1) {
+                  View.getEl('w-word').innerText = wObj.word;
+                  View.getEl('w-word').style.display = 'block';
+                  View.syncRootsDisplay();
+                  View.revealStudyElement(View.getEl('w-word'));
+
                   setTimeout(() => {
                       if ((Model.state.studySessionId || 0) !== sessionId) return;
                       Model.state.mtStep = 2;
                       Model.state.isAnimating = false;
                       View.renderMemoryTestUI(wObj, displayMode);
                   }, 600);
+              } else if (round === 3 && step === 1) {
+                  View.getEl('w-meaning').innerText = wObj.meaning;
+                  View.getEl('w-meaning').style.display = 'block';
+                  View.syncRootsDisplay();
+                  View.revealStudyElement(View.getEl('w-meaning'));
+                  disableChoiceButtons();
+
+                  if (isEnglishMt) {
+                      setTimeout(() => {
+                          if ((Model.state.studySessionId || 0) !== sessionId) return;
+                          this.mtAdvanceNext();
+                      }, 700);
+                  } else {
+                      setTimeout(() => {
+                          if ((Model.state.studySessionId || 0) !== sessionId) return;
+                          Model.state.mtStep = 2;
+                          Model.state.isAnimating = false;
+                          View.renderMemoryTestUI(wObj, displayMode);
+                      }, 600);
+                  }
+              } else if (round === 3 && step === 2) {
+                  View.getEl('w-word').innerText = wObj.word;
+                  View.getEl('w-word').style.display = 'block';
+                  View.syncRootsDisplay();
+                  View.revealStudyElement(View.getEl('w-word'));
+                  disableChoiceButtons();
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      this.mtAdvanceNext();
+                  }, 800);
               }
-          } else if (round === 3 && step === 2) {
-              View.getEl('w-word').innerText = wObj.word;
-              View.getEl('w-word').style.display = 'block';
-              View.syncRootsDisplay();
-              View.revealStudyElement(View.getEl('w-word'));
+          } else if (Model.state.mode === 'rote-learning') {
               disableChoiceButtons();
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  this.mtAdvanceNext();
-              }, 800);
-          }
-          return;
-      }
+              View.showRoteFullCard(wObj);
 
-      if (Model.state.mode === 'rote-learning') {
-          disableChoiceButtons();
-          View.showRoteFullCard(wObj);
-
-          if (Model.state.mtStep === 1) {
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  Model.state.mtStep = 2;
-                  Model.state.isAnimating = false;
-                  View.renderRoteLearningUI(wObj, displayMode);
-              }, 650);
-          } else {
-              setTimeout(() => {
-                  if ((Model.state.studySessionId || 0) !== sessionId) return;
-                  this.mtAdvanceNext();
-              }, 850);
+              if (Model.state.mtStep === 1) {
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      Model.state.mtStep = 2;
+                      Model.state.isAnimating = false;
+                      View.renderRoteLearningUI(wObj, displayMode);
+                  }, 650);
+              } else {
+                  setTimeout(() => {
+                      if ((Model.state.studySessionId || 0) !== sessionId) return;
+                      this.mtAdvanceNext();
+                  }, 850);
+              }
           }
       }
+
+      ZhongriHooks.emit('study:mt-choice', {
+          word: wObj,
+          isCorrect,
+          answer,
+          displayMode
+      });
   },
 
   dtAdvanceNext() { Model.state.currentIndex++; if (Model.state.currentIndex >= Model.state.studyQueue.length) { this.finishPendulum(); } else { View.renderStudyCard('next'); } },

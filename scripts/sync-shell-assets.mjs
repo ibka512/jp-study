@@ -10,7 +10,11 @@
  *   node scripts/sync-shell-assets.mjs --check  # verify sync without editing
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { WORD_BANK_ASSETS = [] } = require('../wordbanks/assets.js');
 
 const root = resolve(import.meta.dirname, '..');
 const htmlPath = resolve(root, 'index.html');
@@ -45,10 +49,10 @@ try {
   }
 } catch (_error) {}
 
-// Preserve order: core shell files + HTML resources (wordbanks are cached on demand at runtime)
+// Preserve order: core shell files + HTML resources + wordbank manifest/chunks for first-install offline support
+const normalizedWordbankAssets = WORD_BANK_ASSETS.map(asset => `./${asset.replace(/^\.\//, '')}`);
 const localAssets = ['./', './index.html'];
 for (const asset of uniqueLocalResources) {
-  if (asset.startsWith('./wordbanks/') && asset !== './wordbanks/word-sets.js') continue;
   if (!localAssets.includes(asset)) {
     localAssets.push(asset);
   }
@@ -56,15 +60,21 @@ for (const asset of uniqueLocalResources) {
     localAssets.push(zhMingWoff2);
   }
 }
+for (const asset of normalizedWordbankAssets) {
+  if (!localAssets.includes(asset)) {
+    localAssets.push(asset);
+  }
+}
 
-// Network-first assets exclude static images, large immutable font binaries, and stub data files
+// Network-first assets exclude static images, large immutable font binaries, stub data files, and precached wordbanks
 const STATIC_CACHE_FIRST_SKIP = new Set([
   './',
   './logo.png',
   './vendor/material-symbols-rounded.woff2',
   zhMingWoff2,
   './data.js',
-  './english-data.js'
+  './english-data.js',
+  ...normalizedWordbankAssets
 ]);
 const networkFirstAssets = localAssets.filter(asset => !STATIC_CACHE_FIRST_SKIP.has(asset));
 

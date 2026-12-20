@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v12';
+const CACHE_NAME = 'zhongri-wordbank-tw-v13';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
@@ -12,16 +12,17 @@ const LOCAL_ASSETS = [
   './vendor/zh-ming.css?v=2',
   './vendor/zh-ming-subset.woff2?v=2',
   './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v34',
+  './style.css?v=modern-v35',
   './vendor/idb-keyval.umd.js',
   './data.js',
   './english-data.js',
+  './wordbanks/assets.js',
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
   './settings-store.js?v=tw-v3',
   './study-card-viewmodel.js?v=tw-v1',
-  './visible-typing-core.js?v=tw-v4',
+  './visible-typing-core.js?v=tw-v5',
   './haptics.js?v=native-haptics-v4',
   './rote-learning-core.js',
   './vendor/ts-fsrs.umd.js',
@@ -29,10 +30,26 @@ const LOCAL_ASSETS = [
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js',
-  './app.js?v=modern-v33',
+  './sync-client.js?v=sync-v1',
+  './app.js?v=modern-v34',
   './native-app.js?v=smart-reminder-v1',
-  './root-review.js'
+  './root-review.js',
+  './wordbanks/ja-001.js',
+  './wordbanks/ja-002.js',
+  './wordbanks/ja-003.js',
+  './wordbanks/ja-004.js',
+  './wordbanks/ja-005.js',
+  './wordbanks/ja-006.js',
+  './wordbanks/ja-007.js',
+  './wordbanks/en-001.js',
+  './wordbanks/en-002.js',
+  './wordbanks/en-003.js',
+  './wordbanks/en-004.js',
+  './wordbanks/en-005.js',
+  './wordbanks/en-006.js',
+  './wordbanks/en-007.js',
+  './wordbanks/en-008.js',
+  './wordbanks/finalize.js'
   // @sync-shell-assets:local:end
 ];
 
@@ -51,14 +68,14 @@ const NETWORK_FIRST_ASSETS = new Set([
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
   './ui-system.css?v=modern-v20',
-  './style.css?v=modern-v34',
+  './style.css?v=modern-v35',
   './vendor/idb-keyval.umd.js',
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
   './settings-store.js?v=tw-v3',
   './study-card-viewmodel.js?v=tw-v1',
-  './visible-typing-core.js?v=tw-v4',
+  './visible-typing-core.js?v=tw-v5',
   './haptics.js?v=native-haptics-v4',
   './rote-learning-core.js',
   './vendor/ts-fsrs.umd.js',
@@ -66,8 +83,8 @@ const NETWORK_FIRST_ASSETS = new Set([
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js',
-  './app.js?v=modern-v33',
+  './sync-client.js?v=sync-v1',
+  './app.js?v=modern-v34',
   './native-app.js?v=smart-reminder-v1',
   './root-review.js'
   // @sync-shell-assets:network-first:end
@@ -137,7 +154,9 @@ async function staleWhileRevalidate(request, event, cacheName = CACHE_NAME) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(LOCAL_ASSETS);
+    await cache.addAll(
+      LOCAL_ASSETS.map(asset => new Request(toAbsoluteUrl(asset), { cache: 'reload' }))
+    );
     await Promise.allSettled(
       OPTIONAL_EXTERNAL_ASSETS.map(asset => cache.add(asset))
     );
@@ -207,6 +226,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Precached wordbank assets are served above from CACHE_NAME; keep runtime bucket for any unprecached /wordbanks/* fallback
   if (isSameOrigin && requestUrl.href.startsWith(WORD_BANK_BASE_URL)) {
     event.respondWith(staleWhileRevalidate(event.request, event, WORDBANK_CACHE_NAME));
     return;

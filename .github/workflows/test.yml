@@ -46,6 +46,7 @@ jobs:
       - name: 检查 JavaScript 语法与资产同步
         run: |
           for file in *.js wordbanks/*.js; do node --check "$file"; done
+          node --check sync-worker/src/index.js
           node --check vendor/ts-fsrs.umd.js
           node --check vendor/idb-keyval.umd.js
           npm run check:assets

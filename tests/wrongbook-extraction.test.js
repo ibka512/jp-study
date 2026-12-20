@@ -7,16 +7,13 @@ const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const REMAINING_PATCH_IDENTIFIERS = [
+const ALL_MIGRATED_PATCH_IDENTIFIERS = [
     'originalModelInit',
     'originalSaveAllUserData',
     'originalCheckFilter',
     'originalBuildBackup',
     'originalNormalizeBackup',
-    'originalApplyBackup'
-];
-
-const MIGRATED_TO_HOOKS_IDENTIFIERS = [
+    'originalApplyBackup',
     'originalSaveDB',
     'originalFilterResult',
     'originalSpellConfirm',
@@ -25,7 +22,22 @@ const MIGRATED_TO_HOOKS_IDENTIFIERS = [
     'originalRenderExampleBox'
 ];
 
-test('P1-4 Step 1 + Step 2a: app.js 不含 12 处 monkey patch 标识，wrongbook-trash.js 仅保留未转事件的 6 处', () => {
+const EXPECTED_HOOK_EVENTS = [
+    'db:before-save',
+    'filter:test-result',
+    'study:spell-confirm',
+    'study:dt-choice',
+    'study:mt-choice',
+    'example:rendered',
+    'model:initialized',
+    'model:user-data-saved',
+    'model:check-filter',
+    'backup:built',
+    'backup:normalized',
+    'backup:applied'
+];
+
+test('P1-4 Step 1 + Step 2b: app.js 与 wrongbook-trash.js 均不含 12 处 monkey patch 标识，且注册对应 ZhongriHooks.on', () => {
     const appPath = path.join(ROOT, 'app.js');
     const wrongbookPath = path.join(ROOT, 'wrongbook-trash.js');
 
@@ -34,19 +46,18 @@ test('P1-4 Step 1 + Step 2a: app.js 不含 12 处 monkey patch 标识，wrongboo
     const appSource = fs.readFileSync(appPath, 'utf8');
     const wrongbookSource = fs.readFileSync(wrongbookPath, 'utf8');
 
-    for (const id of [...REMAINING_PATCH_IDENTIFIERS, ...MIGRATED_TO_HOOKS_IDENTIFIERS]) {
+    for (const id of ALL_MIGRATED_PATCH_IDENTIFIERS) {
         const re = new RegExp(`\\b${id}\\b`);
-        assert.doesNotMatch(appSource, re, `app.js 不应再包含已抽离的补丁标识 ${id}`);
+        assert.doesNotMatch(appSource, re, `app.js 不应包含已抽离的补丁标识 ${id}`);
+        assert.doesNotMatch(wrongbookSource, re, `wrongbook-trash.js 不应再包含已迁移的补丁标识 ${id}`);
     }
 
-    for (const id of REMAINING_PATCH_IDENTIFIERS) {
-        const re = new RegExp(`\\b${id}\\b`);
-        assert.match(wrongbookSource, re, `wrongbook-trash.js 必须保留未转换的补丁标识 ${id}`);
-    }
-
-    for (const id of MIGRATED_TO_HOOKS_IDENTIFIERS) {
-        const re = new RegExp(`\\b${id}\\b`);
-        assert.doesNotMatch(wrongbookSource, re, `wrongbook-trash.js 已转事件的补丁标识 ${id} 必须移除`);
+    for (const eventName of EXPECTED_HOOK_EVENTS) {
+        assert.match(
+            wrongbookSource,
+            new RegExp(`ZhongriHooks\\.on\\(\\s*['"]${eventName}['"]`),
+            `wrongbook-trash.js 必须通过 ZhongriHooks.on('${eventName}', ...) 监听事件`
+        );
     }
 });
 

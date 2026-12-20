@@ -327,29 +327,27 @@
         return item;
     };
 
-    const originalModelInit = Model.init.bind(Model);
-    Model.init = async function() {
-        await originalModelInit();
+    ZhongriHooks.on('model:initialized', async ({ model } = {}) => {
+        const target = model || Model;
+        target.wrongBook =
+            (await target.readStorageValue(WRONG_BOOK_KEY)) || {};
+        target.recycleBin =
+            (await target.readStorageValue(RECYCLE_BIN_KEY)) || [];
 
-        this.wrongBook =
-            (await this.readStorageValue(WRONG_BOOK_KEY)) || {};
-        this.recycleBin =
-            (await this.readStorageValue(RECYCLE_BIN_KEY)) || [];
-
-        if (!Array.isArray(this.recycleBin)) {
-            this.recycleBin = [];
+        if (!Array.isArray(target.recycleBin)) {
+            target.recycleBin = [];
         }
 
         if (
-            !this.wrongBook ||
-            typeof this.wrongBook !== 'object' ||
-            Array.isArray(this.wrongBook)
+            !target.wrongBook ||
+            typeof target.wrongBook !== 'object' ||
+            Array.isArray(target.wrongBook)
         ) {
-            this.wrongBook = {};
+            target.wrongBook = {};
         }
 
         let dbChanged = false;
-        this.db.forEach(word => {
+        target.db.forEach(word => {
             if (!word._id) {
                 ensureWordId(word);
                 dbChanged = true;
@@ -357,17 +355,17 @@
         });
 
         const validWordIds = new Set(
-            this.db.map(word => ensureWordId(word))
+            target.db.map(word => ensureWordId(word))
         );
 
         let wrongBookChanged = false;
 
-        Object.entries(this.wrongBook).forEach(([wordId, record]) => {
+        Object.entries(target.wrongBook).forEach(([wordId, record]) => {
             if (validWordIds.has(wordId)) {
                 return;
             }
 
-            const matchedWord = this.db.find(word => {
+            const matchedWord = target.db.find(word => {
                 if (!record || typeof record !== 'object') {
                     return false;
                 }
@@ -383,10 +381,10 @@
             });
 
             if (matchedWord) {
-                const nextId = this.getWordId(matchedWord);
+                const nextId = target.getWordId(matchedWord);
 
-                if (!this.wrongBook[nextId]) {
-                    this.wrongBook[nextId] = {
+                if (!target.wrongBook[nextId]) {
+                    target.wrongBook[nextId] = {
                         ...record,
                         wordId: nextId
                     };
@@ -396,42 +394,40 @@
             // An unmatched word may belong to an unloaded language. Retain the
             // record unless it was actually remapped to a known word.
             if (matchedWord) {
-                delete this.wrongBook[wordId];
+                delete target.wrongBook[wordId];
                 wrongBookChanged = true;
             }
         });
 
-        this.cleanupRecycleBin();
+        target.cleanupRecycleBin();
 
         if (dbChanged) {
-            await this.saveDB();
+            await target.saveDB();
         }
 
         if (wrongBookChanged) {
-            await this.saveWrongBook();
+            await target.saveWrongBook();
         }
-    };
+    });
 
     ZhongriHooks.on('db:before-save', ({ db } = {}) => {
         (db || Model.db).forEach(word => ensureWordId(word));
     });
 
-    const originalSaveAllUserData =
-        Model.saveAllUserData.bind(Model);
-    Model.saveAllUserData = async function() {
-        await originalSaveAllUserData();
+    ZhongriHooks.on('model:user-data-saved', async ({ model } = {}) => {
+        const target = model || Model;
         await Promise.all([
-            this.saveWrongBook(),
-            this.saveRecycleBin()
+            target.saveWrongBook(),
+            target.saveRecycleBin()
         ]);
-    };
+    });
 
-    const originalCheckFilter = Model.checkFilter.bind(Model);
-    Model.checkFilter = function(word, filterName) {
+    ZhongriHooks.on('model:check-filter', ({ word, filterName, model } = {}) => {
         if (!String(filterName || '').startsWith('virtual_wrong_')) {
-            return originalCheckFilter(word, filterName);
+            return undefined;
         }
-        const record = this.getWrongRecord(word, false);
+        const target = model || Model;
+        const record = target.getWrongRecord(word, false);
         const hasActiveWrong = Boolean(
             record &&
             record.totalWrong > 0 &&
@@ -466,8 +462,8 @@
             return record?.status === 'resolved';
         }
 
-        return originalCheckFilter(word, filterName);
-    };
+        return undefined;
+    });
 
     ZhongriHooks.on('wordbank:filtered', ({ currentFilter } = {}) => {
         if (!String(currentFilter).startsWith('virtual_wrong_')) {
@@ -1390,53 +1386,44 @@
     };
 
     /* ---------- 备份兼容 ---------- */
-    const originalBuildBackup =
-        Controller.buildBackupPayload.bind(Controller);
-    Controller.buildBackupPayload = function(kind = 'manual') {
-        const payload = originalBuildBackup(kind);
+    ZhongriHooks.on('backup:built', ({ payload } = {}) => {
+        if (!payload || !payload.data) return;
         payload.backupVersion = Math.max(Number(payload.backupVersion) || 0, 7);
         payload.data.wrongBook = deepClone(Model.wrongBook);
         payload.data.recycleBin = deepClone(Model.recycleBin);
-        return payload;
-    };
+    });
 
-    const originalNormalizeBackup =
-        Controller.normalizeBackupPayload.bind(Controller);
-    Controller.normalizeBackupPayload = function(rawData) {
-        const payload = originalNormalizeBackup(rawData);
-        const source = rawData?.data || rawData || {};
+    ZhongriHooks.on('backup:normalized', ({ payload, source } = {}) => {
+        if (!payload || !payload.data) return;
+        const src = source || {};
         payload.data.wrongBook =
-            source.wrongBook && typeof source.wrongBook === 'object'
-                ? source.wrongBook
+            src.wrongBook && typeof src.wrongBook === 'object'
+                ? src.wrongBook
                 : {};
-        payload.data.recycleBin = Array.isArray(source.recycleBin)
-            ? source.recycleBin
+        payload.data.recycleBin = Array.isArray(src.recycleBin)
+            ? src.recycleBin
             : [];
-        return payload;
-    };
+    });
 
-    const originalApplyBackup =
-        Controller.applyBackupPayload.bind(Controller);
-    Controller.applyBackupPayload = async function(payload) {
-        await originalApplyBackup(payload);
-        Model.wrongBook = deepClone(payload.data.wrongBook || {});
+    ZhongriHooks.on('backup:applied', async ({ payload, model, controller, report } = {}) => {
+        const targetModel = model || Model;
+        const targetController = controller || Controller;
+        targetModel.wrongBook = deepClone(payload.data.wrongBook || {});
         const sanitizedTrash = sanitizeRecycleBinList(payload.data.recycleBin || []);
-        Model.recycleBin = deepClone(sanitizedTrash.items);
+        targetModel.recycleBin = deepClone(sanitizedTrash.items);
         await Promise.all([
-            Model.saveWrongBook(),
-            Model.saveRecycleBin()
+            targetModel.saveWrongBook(),
+            targetModel.saveRecycleBin()
         ]);
-        this.renderRecycleBin();
+        targetController.renderRecycleBin();
         updateSettingsStats();
-        const report = {
-            invalidFolders: payload._importSanitizeReport?.invalidFolders || 0,
-            droppedRecycleItems:
-                (payload._importSanitizeReport?.droppedRecycleItems || 0) +
-                sanitizedTrash.dropped
-        };
-        this.lastBackupImportReport = report;
-        return report;
-    };
+        const nextReport = report && typeof report === 'object' ? report : {};
+        nextReport.invalidFolders = payload._importSanitizeReport?.invalidFolders || 0;
+        nextReport.droppedRecycleItems =
+            (payload._importSanitizeReport?.droppedRecycleItems || 0) +
+            sanitizedTrash.dropped;
+        targetController.lastBackupImportReport = nextReport;
+    });
 
     /* ---------- 设置页分组 ---------- */
     const showSettingsSection = sectionName => {

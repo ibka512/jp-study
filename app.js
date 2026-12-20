@@ -1554,6 +1554,24 @@ const ZhongriHooks = (() => {
             const set = listeners.get(eventName);
             if (!set || set.size === 0) return;
             set.forEach(handler => handler(payload));
+        },
+        // 按注册顺序 await 所有监听，返回值不改写调用方流程
+        async emitAsync(eventName, payload) {
+            const set = listeners.get(eventName);
+            if (!set || set.size === 0) return;
+            for (const handler of set) {
+                await handler(payload);
+            }
+        },
+        // 按注册顺序同步查询监听，返回首个 !== undefined 的结果
+        query(eventName, payload) {
+            const set = listeners.get(eventName);
+            if (!set || set.size === 0) return undefined;
+            for (const handler of set) {
+                const result = handler(payload);
+                if (result !== undefined) return result;
+            }
+            return undefined;
         }
     });
 })();
@@ -4917,6 +4935,7 @@ const Model = {
           rebuild: false
       });
       await this.loadData();
+      await ZhongriHooks.emitAsync('model:initialized', { model: this });
   },
 
   idbAvailable: true,
@@ -5062,6 +5081,7 @@ const Model = {
           this.saveClears(),
           this.saveFsrs()
       ]);
+      await ZhongriHooks.emitAsync('model:user-data-saved', { model: this });
   },
 
   async restoreMigrationSnapshot(snapshot) {
@@ -5825,6 +5845,12 @@ const Model = {
   },
   
   checkFilter(w, filterName) {
+      const hooked = ZhongriHooks.query('model:check-filter', {
+          word: w,
+          filterName,
+          model: this
+      });
+      if (hooked !== undefined) return hooked;
       if (!filterName || filterName === 'all') return true;
       const st = this.getClearState(w);
 
@@ -13094,7 +13120,7 @@ if (testVibrateBtn) {
           );
       };
 
-      return {
+      const payload = {
           format: BACKUP_FORMAT_ID,
           backupVersion: BACKUP_FORMAT_VERSION,
           schemaVersion:
@@ -13133,15 +13159,18 @@ if (testVibrateBtn) {
           preferences:
               this.collectBackupPreferences()
       };
+      ZhongriHooks.emit('backup:built', { payload });
+      return payload;
   },
 
   normalizeBackupPayload(rawData) {
+      let payload = null;
       if (
           rawData &&
           rawData.format === BACKUP_FORMAT_ID &&
           rawData.data
       ) {
-          return {
+          payload = {
               format: BACKUP_FORMAT_ID,
               backupVersion:
                   Number(rawData.backupVersion) || 5,
@@ -13199,17 +13228,15 @@ if (testVibrateBtn) {
                       ? rawData.preferences
                       : {}
           };
-      }
-
-      /*
-       * 兼容旧版 v4 备份。
-       */
-      if (
+      } else if (
+          /*
+           * 兼容旧版 v4 备份。
+           */
           rawData &&
           Array.isArray(rawData.db) &&
           Array.isArray(rawData.folders)
       ) {
-          return {
+          payload = {
               format: BACKUP_FORMAT_ID,
               backupVersion: 4,
               schemaVersion: 0,
@@ -13243,7 +13270,13 @@ if (testVibrateBtn) {
           };
       }
 
-      throw new Error('无法识别此备份文件');
+      if (!payload) {
+          throw new Error('无法识别此备份文件');
+      }
+
+      const source = rawData?.data || rawData || {};
+      ZhongriHooks.emit('backup:normalized', { payload, source });
+      return payload;
   },
 
   validateBackupPayload(payload) {
@@ -13670,6 +13703,15 @@ if (testVibrateBtn) {
 
       await Model.runDataMigrations();
       await Model.saveAllUserData();
+
+      const report = {};
+      await ZhongriHooks.emitAsync('backup:applied', {
+          payload,
+          model: Model,
+          controller: this,
+          report
+      });
+      return report;
   },
 
   async exportBackup() {

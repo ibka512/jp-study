@@ -138,7 +138,8 @@ for (const asset of [
     'core-utils.js',
     'haptics.js',
     'rote-learning-core.js',
-    'app.js'
+    'app.js',
+    'wrongbook-trash.js'
 ]) {
     assert.ok(fs.existsSync(path.join(root, asset)), `缺少预缓存文件：${asset}`);
 }

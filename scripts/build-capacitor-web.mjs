@@ -27,6 +27,7 @@ const runtimeEntries = [
   'root-family-notes-data.js',
   'sync-client.js',
   'app.js',
+  'wrongbook-trash.js',
   'native-app.js',
   'root-review.js',
   'vendor',

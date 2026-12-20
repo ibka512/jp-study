@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const app = fs.readFileSync('app.js', 'utf8');
+const wrongbookTrash = fs.readFileSync('wrongbook-trash.js', 'utf8');
+const appSources = `${app}\n${wrongbookTrash}`;
 const index = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const styles = fs.readFileSync('style.css', 'utf8');
@@ -24,10 +26,10 @@ assert.match(index, /zhongri-update-ready/);
 
 // 前端 AI 与 MathJax 已彻底移除
 assert.doesNotMatch(index, /mathjax/i);
-assert.doesNotMatch(app, /mathjax/i);
+assert.doesNotMatch(appSources, /mathjax/i);
 assert.doesNotMatch(serviceWorker, /mathjax/i);
 assert.doesNotMatch(index, /tab-ai-history|ai-sheet-overlay|ai-preset-overlay|ai-quiz-overlay|ai-word-collector-overlay|setting-ai-key/);
-assert.doesNotMatch(app, /openAISheet|renderAIHistory|readDeepSeekTextStream|deepseekApiKey|AI_CHAT_PRESETS|_startAIQuiz/);
+assert.doesNotMatch(appSources, /openAISheet|renderAIHistory|readDeepSeekTextStream|deepseekApiKey|AI_CHAT_PRESETS|_startAIQuiz/);
 
 assert.match(app, /HAPTICS\.install\(\)/);
 assert.match(app, /'diagnostic',[\s\S]*\{ force: true \}/);
@@ -84,7 +86,7 @@ assert.equal(
     '非学习界面应常驻三个主导航入口（学习、词库、设置）'
 );
 assert.doesNotMatch(index, /id="prompt-visibility"/);
-assert.doesNotMatch(app, /prompt-visibility/);
+assert.doesNotMatch(appSources, /prompt-visibility/);
 assert.doesNotMatch(styles, /prompt-visibility-btn/);
 assert.doesNotMatch(index, /分阶段重复强化记忆|连续三轮检验掌握程度|自由翻看，不记录答题结果|正反方向交替检验记忆|先找出已认识的词/);
 assert.match(
@@ -129,11 +131,11 @@ assert.doesNotMatch(
     /button:not\(\.glass-icon-btn\)(?!:not\(\.speaker-icon\):not\(\.star-btn\))/
 );
 assert.equal(
-    (app.match(/Controller\.registerInitExtension\(/g) || []).length,
+    (appSources.match(/Controller\.registerInitExtension\(/g) || []).length,
     2,
     '附加功能应通过初始化扩展注册，不能反复覆盖 Controller.init'
 );
-assert.doesNotMatch(app, /Controller\.init\s*=\s*async function/);
+assert.doesNotMatch(appSources, /Controller\.init\s*=\s*async function/);
 assert.doesNotMatch(app, /getEl\(['"]mt-warning['"]\)/);
 assert.doesNotMatch(app, /fsrs-rating-\$\{rating\}/);
 assert.doesNotMatch(app, /study-feedback-mark/);
@@ -191,8 +193,8 @@ assert.match(
 );
 assert.match(index, /id="fsrs-reveal-answer"/);
 assert.match(app, /fsrsAnswerRevealed:\s*false/);
-assert.match(app, /word:\s*word\?\.lang === 'en' \? 'spelling' : 'kanji'/);
-assert.match(app, /dtWordAppearanceMap\[item\.index\]\s*=\s*2/);
+assert.match(appSources, /word:\s*word\?\.lang === 'en' \? 'spelling' : 'kanji'/);
+assert.match(appSources, /dtWordAppearanceMap\[item\.index\]\s*=\s*2/);
 assert.match(index, /id="wb-result-count"/);
 assert.match(app, /点击或按回车查看详细释义/);
 assert.match(app, /folderNameElement\.textContent = folderName/);
@@ -201,8 +203,8 @@ assert.doesNotMatch(
     /<span class="folder-name">\$\{folderName\}<\/span>/
 );
 assert.match(index, /id="action-toast"[\s\S]*?aria-hidden="true" inert/);
-assert.match(app, /const setActionToastAccessibility = \(toast, actionBtn, isOpen\) =>/);
-assert.match(app, /setActionToastAccessibility\(toast, actionBtn, false\)/);
+assert.match(appSources, /const setActionToastAccessibility = \(toast, actionBtn, isOpen\) =>/);
+assert.match(appSources, /setActionToastAccessibility\(toast, actionBtn, false\)/);
 assert.equal(logo.subarray(1, 4).toString('ascii'), 'PNG');
 assert.equal(logo.readUInt32BE(16), 512);
 assert.equal(logo.readUInt32BE(20), 512);

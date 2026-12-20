@@ -22,6 +22,7 @@ const OUT_WOFF2 = path.join(ROOT, 'vendor', 'zh-ming-subset.woff2');
 const scanFiles = [
   'index.html',
   'app.js',
+  'wrongbook-trash.js',
   'native-app.js',
   'root-review.js',
   ...readdirSync(path.join(ROOT, 'wordbanks'))

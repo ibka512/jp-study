@@ -908,6 +908,7 @@ input[type="text"],
 input[type="search"],
 input[type="password"],
 input[type="time"],
+input[type="url"],
 textarea,
 select {
   width: 100%;
@@ -953,6 +954,7 @@ input[type="text"]:focus,
 input[type="search"]:focus,
 input[type="password"]:focus,
 input[type="time"]:focus,
+input[type="url"]:focus,
 textarea:focus,
 select:focus {
   background-color: var(--surface-container);
@@ -1206,6 +1208,7 @@ body[data-theme="dark"] .tactile-slider.is-dragging.is-drag-on::after {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }

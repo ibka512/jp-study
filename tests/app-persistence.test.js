@@ -182,3 +182,68 @@ test('损坏的 pending localStorage 条目不会阻断启动并回退到主存�
     assert.equal(value[0].ok, true);
     assert.equal(storage.local.get('zhongriPendingStorage_v1:studyRecords'), undefined);
 });
+
+test('P2-3(b): Model.getWordById 维护 O(1) _wordByIdMap 索引，增删/去重/懒加载同步且缺索引可回退', async () => {
+    const { Model } = loadApp();
+    await Model.init();
+
+    assert.equal(Object.prototype.toString.call(Model._wordByIdMap), '[object Map]', 'rebuildCombinedDB 后必须维护 _wordByIdMap 索引');
+    const firstBuiltIn = Model.db[0];
+    assert.equal(Model._wordByIdMap.get(firstBuiltIn._id), firstBuiltIn);
+    assert.equal(Model.getWordById(firstBuiltIn._id), firstBuiltIn);
+
+    // 1. 新增词后（保存前 & 保存后）均能正确查找
+    const addedWord = {
+        _id: 'user-idx-add-1',
+        word: '索引テスト',
+        kana: 'さくいんてすと',
+        meaning: '索引测试',
+        folder: '默认词库',
+        lang: 'ja',
+        builtIn: false
+    };
+    Model.db.push(addedWord);
+    assert.equal(Model.getWordById('user-idx-add-1')?.word, '索引テスト', '新增词未 saveDB 前也应可查到');
+    await Model.saveDB();
+    assert.equal(Model._wordByIdMap.get('user-idx-add-1')?.word, '索引テスト', 'saveDB 后索引必须同步包含新增词');
+    assert.equal(Model.getWordById('user-idx-add-1')?.word, '索引テスト');
+
+    // 2. 删除词后（保存前 & 保存后）均返回 null
+    const delIdx = Model.db.findIndex(w => w._id === 'user-idx-add-1');
+    assert.ok(delIdx >= 0);
+    Model.db.splice(delIdx, 1);
+    assert.equal(Model.getWordById('user-idx-add-1'), null, '删词未 saveDB 前不得命中过期索引');
+    await Model.saveDB();
+    assert.equal(Model._wordByIdMap.has('user-idx-add-1'), false, 'saveDB 后索引必须移除已删词');
+    assert.equal(Model.getWordById('user-idx-add-1'), null);
+
+    // 3. 去重（userWords 复用内置词 _id）后索引同步指向去重后的新 _id
+    Model.userWords.push({
+        _id: firstBuiltIn._id,
+        word: '重複IDテスト',
+        kana: 'ちょうふく',
+        meaning: '重复ID测试',
+        folder: '默认词库',
+        lang: 'ja',
+        builtIn: false
+    });
+    Model.rebuildCombinedDB();
+    const dedupedUserWord = Model.userWords.find(w => w.word === '重複IDテスト');
+    assert.ok(dedupedUserWord);
+    assert.notEqual(dedupedUserWord._id, firstBuiltIn._id);
+    assert.equal(Model.getWordById(firstBuiltIn._id).word, firstBuiltIn.word);
+    assert.equal(Model.getWordById(dedupedUserWord._id).word, '重複IDテスト');
+    assert.equal(Model._wordByIdMap.get(dedupedUserWord._id), dedupedUserWord);
+
+    // 4. 懒加载另一语种后索引自动包含新语种词条
+    await Model.ensureBuiltInLanguage('en');
+    const enWord = Model.db.find(w => w.lang === 'en');
+    assert.ok(enWord);
+    assert.equal(Model._wordByIdMap.get(enWord._id), enWord);
+    assert.equal(Model.getWordById(enWord._id), enWord);
+
+    // 5. 索引缺失时回退原扫描
+    Model._wordByIdMap = null;
+    assert.equal(Model.getWordById(enWord._id), enWord, '索引缺失时应回退扫描仍返回正确词条');
+    assert.equal(Model.getWordById('non-existent-word-id'), null);
+});

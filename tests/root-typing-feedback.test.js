@@ -155,10 +155,10 @@ test('style.css 与 index.html 满足方案二节奏契约、GPU 属性约束、
     assert.match(styleCss, /85ms\s+cubic-bezier\(\s*0\.23\s*,\s*1\s*,\s*0\.32\s*,\s*1\s*\)/);
     // 2) 60-260ms 段级：200ms + cubic-bezier(0.23, 1, 0.32, 1) + 60ms delay
     assert.match(styleCss, /200ms\s+cubic-bezier\(\s*0\.23\s*,\s*1\s*,\s*0\.32\s*,\s*1\s*\)\s+60ms/);
-    // 3) 260-650ms 整词级：390ms + cubic-bezier(0.16, 1, 0.3, 1) + 260ms delay
-    assert.match(styleCss, /390ms\s+cubic-bezier\(\s*0\.16\s*,\s*1\s*,\s*0\.3\s*,\s*1\s*\)\s+260ms/);
-    // 4) 680-1100ms 余韵：420ms + cubic-bezier(0.32, 0.72, 0, 1)
-    assert.match(styleCss, /420ms\s+cubic-bezier\(\s*0\.32\s*,\s*0\.72\s*,\s*0\s*,\s*1\s*\)/);
+    // 3) 40-220ms 整词级：180ms + cubic-bezier(0.16, 1, 0.3, 1) + 40ms delay（<= 250ms）
+    assert.match(styleCss, /180ms\s+cubic-bezier\(\s*0\.16\s*,\s*1\s*,\s*0\.3\s*,\s*1\s*\)\s+40ms/);
+    // 4) 80-240ms 余韵：160ms + cubic-bezier(0.32, 0.72, 0, 1) + 80ms delay（<= 250ms）
+    assert.match(styleCss, /160ms\s+cubic-bezier\(\s*0\.32\s*,\s*0\.72\s*,\s*0\s*,\s*1\s*\)\s+80ms/);
 
     // 方案二新增 keyframes 禁止动 width/height/top/left
     const kfNames = ['vtGlossDropIn', 'vtBraceExpand', 'vtMeaningLift', 'vtStatusFadeIn', 'vtReducedFadeIn'];

@@ -371,3 +371,76 @@ test('UI-1 WCAG 2.1.2 & 4.1.2: 分栏详情 .is-split-pane 不声明模态对话
         'Tab 焦点陷阱的 activeModal 查询必须排除 .is-split-pane'
     );
 });
+
+test('P2-5 UI-4: ui-system.css 覆盖 input[type="url"] 及聚焦态，命令面板列表项具备可见 inset 焦点环', () => {
+    assert.match(
+        uiCss,
+        /input\[type="text"\][\s\S]{0,200}input\[type="url"\][\s\S]{0,120}textarea,\s*select\s*\{/,
+        'ui-system.css 全局输入选择器列表必须包含 input[type="url"]'
+    );
+    assert.match(
+        uiCss,
+        /input\[type="text"\]:focus[\s\S]{0,220}input\[type="url"\]:focus[\s\S]{0,120}textarea:focus,\s*select:focus\s*\{[^}]*box-shadow:\s*0\s+0\s+0\s+3px\s+var\(--primary-soft\)/,
+        'ui-system.css 全局输入聚焦选择器列表必须包含 input[type="url"]:focus'
+    );
+    assert.match(
+        styleCss,
+        /\.cmd-palette-item\.is-active,\s*\.cmd-palette-item:focus-visible\s*\{[^}]*background:\s*var\(--surface-subtle\)/,
+        '.cmd-palette-item:focus-visible 必须保留 background: var(--surface-subtle)'
+    );
+    assert.match(
+        styleCss,
+        /\.cmd-palette-item:focus-visible\s*\{[^}]*box-shadow:\s*inset\s+0\s+0\s+0\s+2px\s+var\(--primary\)/,
+        '.cmd-palette-item:focus-visible 必须定义 box-shadow: inset 0 0 0 2px var(--primary)'
+    );
+});
+
+test('P2-6 UI-5: prefers-reduced-motion 限制全局 transition-duration 且行间注完成反馈压至 250ms 内', () => {
+    const rmBlocks = [...uiCss.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\n\}/g)].map(m => m[0]);
+    const globalRm = rmBlocks.find(block => block.includes('*::after'));
+    assert.ok(globalRm, 'ui-system.css 必须包含全局 prefers-reduced-motion: reduce 规则块');
+    const starRule = globalRm.match(/\*,[\s\S]*?\*::after\s*\{([^}]*)\}/);
+    assert.ok(starRule, '全局 reduced-motion 块应包含 *, *::before, *::after 规则');
+    assert.match(
+        starRule[1],
+        /transition-duration:\s*0\.01ms\s*!important/,
+        '全局 reduced-motion 块必须补齐 transition-duration: 0.01ms !important'
+    );
+    assert.match(
+        globalRm,
+        /\.modal-overlay[\s\S]*?transition:\s*opacity\s+120ms\s+ease[\s\S]*?!important/,
+        '全局 reduced-motion 块必须保留显式 120ms 淡入放行规则'
+    );
+
+    const parseAnimTiming = (selectorRe, label) => {
+        const match = styleCss.match(selectorRe);
+        assert.ok(match, `style.css 缺少 ${label} 动画规则`);
+        const body = match[1];
+        const anim = body.match(/animation:\s*[a-zA-Z0-9_-]+\s+(\d+)ms\s+cubic-bezier\([^)]+\)\s+(?:(\d+)ms\s+)?both/);
+        assert.ok(anim, `${label} 的 animation 声明格式异常: ${body.trim()}`);
+        const duration = Number(anim[1]);
+        const delay = anim[2] ? Number(anim[2]) : 0;
+        return { duration, delay, total: duration + delay };
+    };
+
+    const brace = parseAnimTiming(
+        /\.vt-brace-wrap\.is-complete\s+\.vt-brace-rule\s*\{([^}]*)\}/,
+        '.vt-brace-wrap.is-complete .vt-brace-rule'
+    );
+    const lift = parseAnimTiming(
+        /#w-meaning\.vt-meaning-lift\s*\{([^}]*)\}/,
+        '#w-meaning.vt-meaning-lift'
+    );
+    const status = parseAnimTiming(
+        /#vt-status-row\.vt-status-afterglow\s*\{([^}]*)\}/,
+        '#vt-status-row.vt-status-afterglow'
+    );
+
+    assert.ok(brace.total <= 250, `vt 括线完成动效总时长应 <= 250ms，当前为 ${brace.duration}ms + ${brace.delay}ms = ${brace.total}ms`);
+    assert.ok(lift.total <= 250, `释义轻托动效总时长应 <= 250ms，当前为 ${lift.duration}ms + ${lift.delay}ms = ${lift.total}ms`);
+    assert.ok(status.total <= 250, `#vt-status-row 完成余韵总时长应 <= 250ms，当前为 ${status.duration}ms + ${status.delay}ms = ${status.total}ms`);
+
+    // 跟打过程本身的字母级 / 段级动效保持不变
+    assert.match(styleCss, /85ms\s+cubic-bezier\(\s*0\.23\s*,\s*1\s*,\s*0\.32\s*,\s*1\s*\)/);
+    assert.match(styleCss, /200ms\s+cubic-bezier\(\s*0\.23\s*,\s*1\s*,\s*0\.32\s*,\s*1\s*\)\s+60ms/);
+});

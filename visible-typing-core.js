@@ -821,7 +821,10 @@
     return Object.freeze({
         SHIFT_FULL_WIDTH_CHARACTER_CODE_MAP,
         FULL_WIDTH_CHARACTER_CODE_MAP,
+        ROMAJI_MAP,
         toHiragana,
+        hasRomajiPrefix,
+        consumeRomajiBuffer,
         resolveKeyFromCode,
         normalizeFullWidthKey,
         normalizeEnglishTarget,

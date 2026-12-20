@@ -210,3 +210,76 @@ test('词根联动第 2 项: 默写分级脚手架先露结构与中文逻辑，
     assert.equal(s4.isFullyRevealed, true);
 });
 
+test('P2-3(a): visible-typing-core 导出 ROMAJI_MAP/hasRomajiPrefix/consumeRomajiBuffer，app.js RomajiEngine 复用且语义等价', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const vm = require('node:vm');
+    const { loadApp } = require('./helpers/app-runtime');
+
+    assert.equal(typeof VT.ROMAJI_MAP, 'object');
+    assert.equal(VT.ROMAJI_MAP.shi, 'し');
+    assert.equal(typeof VT.hasRomajiPrefix, 'function');
+    assert.equal(typeof VT.consumeRomajiBuffer, 'function');
+
+    const appSource = fs.readFileSync(path.resolve(__dirname, '../app.js'), 'utf8');
+    assert.doesNotMatch(
+        appSource,
+        /"ka":"か","ki":"き","ku":"く"/,
+        'app.js 的 RomajiEngine 不应再保留重复的罗马音映射表'
+    );
+
+    const { context } = loadApp();
+    const RomajiEngine = vm.runInContext('RomajiEngine', context);
+    const loadedVT = context.ZhongriVisibleTypingCore;
+    assert.equal(RomajiEngine.map, loadedVT.ROMAJI_MAP, 'RomajiEngine.map 应直接复用 visible-typing-core 的 ROMAJI_MAP');
+
+    const typeSeq = (str) => {
+        for (const ch of str) RomajiEngine.input(ch);
+    };
+
+    // 平假名：促音、拨音、长音、词尾 n
+    RomajiEngine.reset();
+    typeSeq('gakkou');
+    assert.equal(RomajiEngine.getFinalText(), 'がっこう');
+
+    RomajiEngine.reset();
+    typeSeq('kanji');
+    assert.equal(RomajiEngine.getFinalText(), 'かんじ');
+
+    RomajiEngine.reset();
+    typeSeq("hon");
+    assert.equal(RomajiEngine.buffer, 'n');
+    assert.equal(RomajiEngine.getFinalText(), 'ほん');
+
+    // Backspace 先删 buffer 再删 raw
+    RomajiEngine.reset();
+    typeSeq('kat');
+    assert.equal(RomajiEngine.raw, 'か');
+    assert.equal(RomajiEngine.buffer, 't');
+    RomajiEngine.input('Backspace');
+    assert.equal(RomajiEngine.raw, 'か');
+    assert.equal(RomajiEngine.buffer, '');
+    RomajiEngine.input('Backspace');
+    assert.equal(RomajiEngine.raw, '');
+
+    // 片假名模式：促音/拨音/长音/词尾 n
+    RomajiEngine.reset();
+    RomajiEngine.mode = 'katakana';
+    typeSeq('konpyu-ta-');
+    assert.equal(RomajiEngine.getFinalText(), 'コンピューター');
+
+    RomajiEngine.reset();
+    RomajiEngine.mode = 'katakana';
+    typeSeq('kattan');
+    assert.equal(RomajiEngine.getFinalText(), 'カッタン');
+
+    // 非法前缀自动丢弃不卡死 & 公共辅助方法
+    RomajiEngine.reset();
+    typeSeq('qa');
+    assert.equal(RomajiEngine.getFinalText(), 'あ');
+    assert.equal(RomajiEngine.hasPrefix('sh'), true);
+    assert.equal(RomajiEngine.hasPrefix('q'), false);
+    assert.equal(RomajiEngine.toHiragana('カタカナ'), 'かたかな');
+    assert.equal(RomajiEngine.toKatakana('ひらがな'), 'ヒラガナ');
+});
+

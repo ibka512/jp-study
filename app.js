@@ -50,6 +50,10 @@ if (!STUDY_CARD_VM) {
     throw new Error('钟日学习卡片视图模型模块加载失败');
 }
 
+if (!VISIBLE_TYPING) {
+    throw new Error('钟日可见跟打核心模块加载失败');
+}
+
 const {
     cloneDataValue,
     escapeHTML,
@@ -2225,35 +2229,12 @@ const RomajiEngine = {
     mode: 'hiragana', // 'hiragana' or 'katakana'
     raw: '',          // 已转换的假名
     buffer: '',       // 缓冲中的罗马字
-    map: {
-        "a":"あ","i":"い","u":"う","e":"え","o":"お","ka":"か","ki":"き","ku":"く","ke":"け","ko":"こ","ga":"が","gi":"ぎ","gu":"ぐ","ge":"げ","go":"ご",
-        "sa":"さ","shi":"し","si":"し","su":"す","se":"せ","so":"そ","za":"ざ","ji":"じ","zi":"じ","zu":"ず","ze":"ぜ","zo":"ぞ",
-        "ta":"た","chi":"ち","ti":"ち","tsu":"つ","tu":"つ","te":"て","to":"と","da":"だ","di":"ぢ","du":"づ","de":"で","do":"ど",
-        "na":"な","ni":"に","nu":"ぬ","ne":"ね","no":"の","ha":"は","hi":"ひ","fu":"ふ","hu":"ふ","he":"へ","ho":"ほ",
-        "ba":"ば","bi":"び","bu":"ぶ","be":"べ","bo":"ぼ","pa":"ぱ","pi":"ぴ","pu":"ぷ","pe":"ぺ","po":"ぽ",
-        "ma":"ま","mi":"み","mu":"む","me":"め","mo":"も","ya":"や","yu":"ゆ","yo":"よ","ra":"ら","ri":"り","ru":"る","re":"れ","ro":"ろ",
-        "wa":"わ","wo":"を","nn":"ん","n'":"ん","n ":"ん","-":"ー",
-        "kya":"きゃ","kyu":"きゅ","kyo":"きょ","gya":"ぎゃ","gyu":"ぎゅ","gyo":"ぎょ",
-        "sha":"しゃ","sya":"しゃ","shu":"しゅ","syu":"しゅ","sho":"しょ","syo":"しょ","she":"しぇ","sye":"しぇ",
-        "ja":"じゃ","zya":"じゃ","jya":"じゃ","ju":"じゅ","zyu":"じゅ","jyu":"じゅ","jo":"じょ","zyo":"じょ","jyo":"じょ","je":"じぇ","zye":"じぇ","jye":"じぇ",
-        "cha":"ちゃ","tya":"ちゃ","cya":"ちゃ","chu":"ちゅ","tyu":"ちゅ","cyu":"ちゅ","cho":"ちょ","tyo":"ちょ","cyo":"ちょ","che":"ちぇ","tye":"ちぇ","cye":"ちぇ",
-        "nya":"にゃ","nyu":"にゅ","nyo":"にょ","hya":"ひゃ","hyu":"ひゅ","hyo":"ひょ",
-        "bya":"びゃ","byu":"びゅ","byo":"びょ","pya":"ぴゃ","pyu":"ぴゅ","pyo":"ぴょ",
-        "mya":"みゃ","myu":"みゅ","myo":"みょ","rya":"りゃ","ryu":"りゅ","ryo":"りょ",
-        "fa":"ふぁ","fi":"ふぃ","fe":"ふぇ","fo":"ふぉ","fyu":"ふゅ",
-        "wi":"うぃ","we":"うぇ","wha":"うぁ","whi":"うぃ","whe":"うぇ","who":"うぉ",
-        "thi":"てぃ","tha":"てゃ","thu":"てゅ","the":"てぇ","tho":"てょ",
-        "dhi":"でぃ","dha":"でゃ","dhu":"でゅ","dhe":"でぇ","dho":"でょ",
-        "tsa":"つぁ","tsi":"つぃ","tse":"つぇ","tso":"つぉ",
-        "va":"ゔぁ","vi":"ゔぃ","vu":"ゔ","ve":"ゔぇ","vo":"ゔぉ",
-        "xa":"ぁ","xi":"ぃ","xu":"ぅ","xe":"ぇ","xo":"ぉ","xtu":"っ","xtsu":"っ","xya":"ゃ","xyu":"ゅ","xyo":"ょ",
-        "la":"ぁ","li":"ぃ","lu":"ぅ","le":"ぇ","lo":"ぉ","ltu":"っ","ltsu":"っ","lya":"ゃ","lyu":"ゅ","lyo":"ょ"
-    },
+    map: VISIBLE_TYPING.ROMAJI_MAP,
     reset() { this.raw = ''; this.buffer = ''; this.mode = 'hiragana'; },
     toggleMode() { this.mode = this.mode === 'hiragana' ? 'katakana' : 'hiragana'; Hardware.haptic('selection'); },
     toKatakana(hira) { return hira.replace(/[\u3041-\u3096]/g, m => String.fromCharCode(m.charCodeAt(0) + 0x60)); },
-    toHiragana(text) { return String(text || '').replace(/[\u30A1-\u30F6]/g, m => String.fromCharCode(m.charCodeAt(0) - 0x60)); },
-    hasPrefix(prefix) { return Object.keys(this.map).some(k => k.startsWith(prefix)); },
+    toHiragana(text) { return VISIBLE_TYPING.toHiragana(text); },
+    hasPrefix(prefix) { return VISIBLE_TYPING.hasRomajiPrefix(prefix); },
     input(char) {
         if (char === 'Backspace') {
             if (this.buffer.length > 0) this.buffer = this.buffer.slice(0, -1);
@@ -2263,42 +2244,11 @@ const RomajiEngine = {
         const lower = String(char || '').toLowerCase();
         if (!/^[a-z'-]$/.test(lower)) return;
         Hardware.haptic('key');
-        this.buffer += lower;
-
-        let safety = 0;
-        while (this.buffer.length > 0 && safety++ < 8) {
-            // 促音规则
-            if (this.buffer.length >= 2 && this.buffer[0] === this.buffer[1] && !"aeiouyn'-".includes(this.buffer[0])) {
-                this.raw += this.mode === 'hiragana' ? "っ" : "ッ";
-                this.buffer = this.buffer.slice(1);
-                continue;
-            }
-            // 拨音规则（n 后接非元音/y/n/撇号）
-            if (this.buffer.length >= 2 && this.buffer[0] === 'n' && this.buffer[1] !== 'n' && !"aeiouy'-".includes(this.buffer[1])) {
-                this.raw += this.mode === 'hiragana' ? "ん" : "ン";
-                this.buffer = this.buffer.slice(1);
-                continue;
-            }
-            // 最长匹配合成
-            let matched = false;
-            for (let i = Math.min(4, this.buffer.length); i > 0; i--) {
-                let chunk = this.buffer.slice(0, i);
-                if (this.map[chunk]) {
-                    let kana = this.map[chunk];
-                    this.raw += this.mode === 'hiragana' ? kana : this.toKatakana(kana);
-                    this.buffer = this.buffer.slice(i);
-                    matched = true;
-                    break;
-                }
-            }
-            if (matched) continue;
-            // 若当前缓冲不是任何合法罗马音前缀，丢弃无法匹配的首字符避免永久卡死
-            if (!this.hasPrefix(this.buffer)) {
-                this.buffer = this.buffer.slice(1);
-                continue;
-            }
-            break;
+        const res = VISIBLE_TYPING.consumeRomajiBuffer('', this.buffer + lower, '');
+        if (res.raw) {
+            this.raw += this.mode === 'hiragana' ? res.raw : this.toKatakana(res.raw);
         }
+        this.buffer = res.buffer;
     },
     getDisplayText() { return this.raw + (this.buffer ? `<span class="pending-romaji">${this.buffer}</span>` : ''); },
     getFinalText() {
@@ -2355,6 +2305,9 @@ const EnglishInput = {
 
 const Model = {
   db: [],
+  _wordByIdMap: null,
+  _wordByIdDbRef: null,
+  _wordByIdDbLen: -1,
   builtInWords: [],
   builtInLoadOrder: [],
   userWords: [],
@@ -2398,6 +2351,21 @@ const Model = {
 
       if (!target) {
           return null;
+      }
+
+      if (
+          this._wordByIdMap &&
+          typeof this._wordByIdMap.get === 'function' &&
+          this._wordByIdDbRef === this.db &&
+          this._wordByIdDbLen === this.db.length
+      ) {
+          const indexed = this._wordByIdMap.get(target);
+          if (indexed && this.getWordId(indexed) === target) {
+              return indexed;
+          }
+          if (!indexed) {
+              return null;
+          }
       }
 
       return this.db.find(word => {
@@ -2622,6 +2590,7 @@ const Model = {
   rebuildCombinedDB() {
       const merged = [];
       const seenIds = new Set();
+      const indexMap = new Map();
       const overrides =
           this.wordOverrides &&
           typeof this.wordOverrides === 'object' &&
@@ -2655,6 +2624,7 @@ const Model = {
 
           merged.push(combined);
           seenIds.add(wordId);
+          indexMap.set(combined._id, combined);
       });
 
       const normalizedUsers = [];
@@ -2681,12 +2651,16 @@ const Model = {
           }
 
           seenIds.add(word._id);
+          indexMap.set(word._id, word);
           normalizedUsers.push(word);
           merged.push(word);
       });
 
       this.userWords = normalizedUsers;
       this.db = merged;
+      this._wordByIdMap = indexMap;
+      this._wordByIdDbRef = merged;
+      this._wordByIdDbLen = merged.length;
       this.builtInIdSet = new Set(
           this.builtInWords.map(word => this.getWordId(word))
       );
@@ -3077,6 +3051,12 @@ const Model = {
 
       if (!Array.isArray(snapshot.db)) {
           this.rebuildCombinedDB();
+      } else {
+          this._wordByIdMap = new Map(
+              this.db.map(word => [this.getWordId(word), word])
+          );
+          this._wordByIdDbRef = this.db;
+          this._wordByIdDbLen = this.db.length;
       }
 
       this.folders = Array.isArray(snapshot.folders)
@@ -3747,6 +3727,9 @@ const Model = {
 
       this.userWords = userWords;
       this.wordOverrides = overrides;
+      this._wordByIdMap = currentById;
+      this._wordByIdDbRef = this.db;
+      this._wordByIdDbLen = this.db.length;
 
       return this.notifyDataChanged(this.persistSeparatedWordData());
   },

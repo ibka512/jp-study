@@ -441,7 +441,21 @@
         if (typeof model.rebuildCombinedDB === 'function') {
           try { model.rebuildCombinedDB(); } catch (_) {}
         }
-        return { ok: false, error: '同步失败，已恢复本地数据' };
+        let rollbackSaved = true;
+        if (typeof model.saveAllUserData === 'function') {
+          try {
+            await model.saveAllUserData();
+            await Promise.resolve();
+          } catch (_) {
+            rollbackSaved = false;
+          }
+        }
+        return {
+          ok: false,
+          error: rollbackSaved
+            ? '同步失败，已恢复本地数据'
+            : '同步失败，本地存储写入失败，请立即导出 JSON 备份'
+        };
       } finally {
         isApplyingRemote = false;
       }

@@ -161,7 +161,7 @@ function loadAppSyncFirst(storage = createStorage(), opts = {}) {
     for (const file of [
         'data.js', 'english-data.js', 'wordbanks/assets.js', 'wordbank-loader.js',
         'core-utils.js', 'settings-store.js', 'study-card-viewmodel.js',
-        'haptics.js', 'rote-learning-core.js',
+        'visible-typing-core.js', 'haptics.js', 'rote-learning-core.js',
         'vendor/ts-fsrs.umd.js', 'fsrs-scheduler.js', 'notification-planner.js',
         'root-family-notes-data.js', 'wordbanks/word-sets.js',
         'sync-client.js', 'app.js', 'ui-motion.js', 'wrongbook-trash.js'
@@ -971,7 +971,7 @@ test('P0-4: applyRemoteState failure rolls back Model fields to localData and re
     client.saveConfig({ enabled: true, code: VALID_CODE });
     const res = await client.syncNow();
     assert.equal(res.ok, false);
-    assert.equal(res.error, '同步失败，已恢复本地数据');
+    assert.equal(res.error, '同步失败，本地存储写入失败，请立即导出 JSON 备份');
     assert.equal(res.error.includes('已保留本地数据'), false);
     assert.deepEqual(model.stars, ['local-orig']);
     assert.deepEqual(model.folders, ['默认词库', '本地自建']);
@@ -1528,4 +1528,103 @@ test('P1-6 (UI): index.html sync code input defaults to password with toggle/cop
     await genBtn.click();
     assert.equal(ZhongriSync.isValidSyncCode(codeEl.value), true);
     assert.equal(client.getConfig().code, codeEl.value);
+});
+
+test('P2-2: applyRemoteState 半失败回滚内存后补跑 saveAllUserData 成功时落盘恢复并返回恢复提示', async () => {
+    const localStorage = createMockStorage();
+    let saveCalls = 0;
+    let persistedStars = ['local-orig'];
+    const { model, calls } = createFakeModel({
+        stars: ['local-orig'],
+        folders: ['默认词库', '本地自建'],
+        userWords: [{ _id: 'lw1', word: '本地词', meaning: 'local' }],
+        async saveAllUserData() {
+            saveCalls += 1;
+            calls.push(`saveAllUserData-${saveCalls}`);
+            if (saveCalls === 1) {
+                // Simulate partial write before failing
+                persistedStars = [...this.stars];
+                throw new Error('QuotaExceededError');
+            }
+            persistedStars = [...this.stars];
+        }
+    });
+    const remoteState = {
+        updatedAt: 99000,
+        deviceId: 'remote-dev',
+        data: {
+            userWords: [{ _id: 'rw1', word: '远端词', meaning: 'remote' }],
+            wordOverrides: { x: { meaning: 'changed' } },
+            folders: ['默认词库', '远端夹'],
+            folderLangs: { 默认词库: 'ja', 远端夹: 'ja' },
+            stars: ['remote-star'],
+            records: [{ date: '2026/12/12' }],
+            mtGroupClears: { g1: true },
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        now: () => 50000,
+        fetch: async () => createJsonResponse(200, remoteState)
+    });
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const res = await client.syncNow();
+    assert.equal(res.ok, false);
+    assert.equal(res.error, '同步失败，已恢复本地数据');
+    assert.equal(saveCalls, 2, '回滚内存后应再尝试一次 saveAllUserData 覆盖半写入磁盘');
+    assert.deepEqual(persistedStars, ['local-orig'], '磁盘应重新落盘为本地数据');
+    assert.deepEqual(model.stars, ['local-orig']);
+    assert.deepEqual(model.folders, ['默认词库', '本地自建']);
+    assert.equal(calls.filter(c => c === 'rebuildCombinedDB').length, 2);
+});
+
+test('P2-2: applyRemoteState 回滚后补跑 saveAllUserData 仍失败时明确提示本地存储写入失败并建议导出 JSON 备份', async () => {
+    const localStorage = createMockStorage();
+    let saveCalls = 0;
+    const { model, calls } = createFakeModel({
+        stars: ['local-orig'],
+        folders: ['默认词库', '本地自建'],
+        userWords: [{ _id: 'lw1', word: '本地词', meaning: 'local' }],
+        async saveAllUserData() {
+            saveCalls += 1;
+            calls.push(`saveAllUserData-fail-${saveCalls}`);
+            throw new Error('QuotaExceededError');
+        }
+    });
+    const remoteState = {
+        updatedAt: 99000,
+        deviceId: 'remote-dev',
+        data: {
+            userWords: [{ _id: 'rw1', word: '远端词', meaning: 'remote' }],
+            wordOverrides: { x: { meaning: 'changed' } },
+            folders: ['默认词库', '远端夹'],
+            folderLangs: { 默认词库: 'ja', 远端夹: 'ja' },
+            stars: ['remote-star'],
+            records: [{ date: '2026/12/12' }],
+            mtGroupClears: { g1: true },
+            mtWordClears: {},
+            fsrsCards: {},
+            fsrsReviewLogs: []
+        }
+    };
+    const client = ZhongriSync.createSyncClient({
+        model,
+        localStorage,
+        now: () => 50000,
+        fetch: async () => createJsonResponse(200, remoteState)
+    });
+    client.saveConfig({ enabled: true, code: VALID_CODE });
+    const res = await client.syncNow();
+    assert.equal(res.ok, false);
+    assert.equal(saveCalls, 2, '应先应用落盘失败再尝试回滚落盘');
+    assert.match(res.error, /本地存储写入失败/);
+    assert.match(res.error, /导出 JSON 备份/);
+    assert.deepEqual(model.stars, ['local-orig']);
+    assert.deepEqual(model.folders, ['默认词库', '本地自建']);
+    assert.deepEqual(model.userWords, [{ _id: 'lw1', word: '本地词', meaning: 'local' }]);
+    assert.equal(calls.filter(c => c === 'rebuildCombinedDB').length, 2);
 });

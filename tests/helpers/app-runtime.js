@@ -65,7 +65,7 @@ function loadApp(storage = createStorage(), root = path.resolve(__dirname, '../.
     for (const file of [
         'data.js', 'english-data.js', 'wordbanks/assets.js', 'wordbank-loader.js',
         'core-utils.js', 'settings-store.js', 'study-card-viewmodel.js',
-        'haptics.js', 'rote-learning-core.js',
+        'visible-typing-core.js', 'haptics.js', 'rote-learning-core.js',
         'vendor/ts-fsrs.umd.js', 'fsrs-scheduler.js', 'notification-planner.js', 'root-family-notes-data.js', 'wordbanks/word-sets.js', 'app.js', 'ui-motion.js', 'wrongbook-trash.js'
     ]) run(file);
     return { ...vm.runInContext('({ Model, Controller, View })', context), context, storage, events };

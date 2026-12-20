@@ -16,7 +16,8 @@ const WORD_BANK_LANG_ASSETS = Object.freeze({
   "./wordbanks/en-005.js",
   "./wordbanks/en-006.js",
   "./wordbanks/en-007.js",
-  "./wordbanks/en-008.js"
+  "./wordbanks/en-008.js",
+  "./wordbanks/root-bridges.js"
   ])
 });
 

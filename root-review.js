@@ -119,6 +119,51 @@
     }).filter(part => part.text);
   }
 
+  const BRIDGE_LABELS = {
+    derived: '可直推',
+    extended: '需引申',
+    opaque: '推不出·助记',
+  };
+
+  function resolveBridge(item, roots) {
+    const normalizedRoots = String(roots || '').trim();
+    if (!normalizedRoots) return null;
+    const wordKey = String(item?.word || '');
+    const bridges = window.ZhongriEnRootBridges || {};
+    const entry = bridges[wordKey] || bridges[wordKey.toLowerCase()];
+    if (entry && entry.roots === normalizedRoots && BRIDGE_LABELS[entry.kind]) {
+      return { kind: entry.kind, bridge: String(entry.bridge || '') };
+    }
+    const word = wordMap().get(wordKey);
+    if (word && word.roots === normalizedRoots && BRIDGE_LABELS[word.bridgeKind]) {
+      return { kind: word.bridgeKind, bridge: String(word.bridge || '') };
+    }
+    if (item?.bridgeKind && BRIDGE_LABELS[item.bridgeKind] && (!item.roots || item.roots === normalizedRoots)) {
+      return { kind: item.bridgeKind, bridge: String(item.bridge || '') };
+    }
+    return null;
+  }
+
+  function renderBridge(item, roots) {
+    const box = $('root-review-bridge');
+    const badge = $('root-review-bridge-badge');
+    const text = $('root-review-bridge-text');
+    if (!box || !badge || !text) return;
+    const resolved = resolveBridge(item, roots);
+    if (!resolved) {
+      box.hidden = true;
+      badge.textContent = '';
+      badge.className = 'root-review-badge';
+      text.textContent = '';
+      return;
+    }
+    box.hidden = false;
+    badge.textContent = BRIDGE_LABELS[resolved.kind];
+    badge.className = `root-review-badge is-${resolved.kind}`;
+    text.textContent = resolved.bridge;
+    text.hidden = !resolved.bridge;
+  }
+
   function renderParts(value) {
     const parts = parseRoots(value);
     $('root-review-parts').innerHTML = parts.length
@@ -171,6 +216,7 @@
     $('root-review-roots-input').hidden = true;
     $('root-review-parts').hidden = false;
     renderParts(roots);
+    renderBridge(item, roots);
     $('root-review-prev').disabled = state.index === 0;
     $('root-review-next').disabled = state.index === total - 1;
     $('root-review-accept').classList.toggle('selected', saved.decision === 'accept');
@@ -347,6 +393,7 @@
       state.decisions[item.id] = { ...existing, roots: event.target.value.trim() };
       save();
       renderParts(event.target.value);
+      renderBridge(item, event.target.value.trim());
     });
     $('root-review-roots-input')?.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
@@ -383,6 +430,8 @@
   function init() {
     bind();
   }
+
+  window.ZhongriRootReview = Object.freeze({ renderBridge, resolveBridge });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

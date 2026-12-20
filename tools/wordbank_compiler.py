@@ -1082,6 +1082,8 @@ def render_wordbank_manifest(assets: list[str]) -> str:
         language: [f"./{asset}" for asset in assets if asset.startswith(f"wordbanks/{language}-")]
         for language in ("ja", "en")
     }
+    if "./wordbanks/root-bridges.js" not in groups["en"]:
+        groups["en"].append("./wordbanks/root-bridges.js")
     lines = ["const WORD_BANK_LANG_ASSETS = Object.freeze({"]
     for language, paths in groups.items():
         lines.append(f"  {language}: Object.freeze({json.dumps(paths, ensure_ascii=False, indent=2)}),")

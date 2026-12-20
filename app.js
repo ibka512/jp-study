@@ -2614,6 +2614,16 @@ const Model = {
               builtIn: true
           });
 
+          if (
+              canonical.lang === 'en' &&
+              override &&
+              Object.prototype.hasOwnProperty.call(override, 'roots') &&
+              normalizeRootsText(override.roots) !== normalizeRootsText(canonical.roots)
+          ) {
+              delete combined.bridge;
+              delete combined.bridgeKind;
+          }
+
           if (combined.folder && !isValidFolderName(combined.folder)) {
               combined.folder = '默认词库';
           }
@@ -5616,6 +5626,11 @@ const View = {
       elements.forEach((el, index) => {
           window.setTimeout(() => {
               this.revealStudyElement(el);
+              if (el.id === 'w-roots') {
+                  el.querySelectorAll('.root-bridge.blur-text').forEach(node => {
+                      this.revealStudyElement(node);
+                  });
+              }
           }, index * 40);
       });
   },
@@ -5745,15 +5760,18 @@ const View = {
       renderRoots(rootsStr, maskText = false, maskMean = false, options = {}) {
       if (!rootsStr) return '';
       const interactive = Boolean(options && options.interactive && !maskText && !maskMean);
+      const bridgeKind = String(options?.bridgeKind || '');
+      const bridge = String(options?.bridge || '').trim();
+      const opaqueClass = bridgeKind === 'opaque' ? ' is-opaque' : '';
       let maskFixed = "■■■";
-      return rootsStr.split('-').map((part, index) => {
+      const capsulesHtml = rootsStr.split('-').map((part, index) => {
           let match = part.match(/(.+?)\((.+?)\)/);
           const rawToken = match ? match[1] : part;
           const rootKey = String(rawToken || '').replace(/[^a-zA-Z/]/g, '').toLowerCase();
           const rootLabel = escapeHTML(part.trim());
           const tagOpen = interactive && rootKey
-              ? `<button type="button" class="root-capsule capsule-${index % 3} is-clickable" data-root-key="${escapeHTML(rootKey)}" data-root-label="${rootLabel}" title="点击查看「${escapeHTML(rawToken.trim())}」同根词族">`
-              : `<div class="root-capsule capsule-${index % 3}">`;
+              ? `<button type="button" class="root-capsule capsule-${index % 3} is-clickable${opaqueClass}" data-root-key="${escapeHTML(rootKey)}" data-root-label="${rootLabel}" title="点击查看「${escapeHTML(rawToken.trim())}」同根词族">`
+              : `<div class="root-capsule capsule-${index % 3}${opaqueClass}">`;
           const tagClose = interactive && rootKey ? '</button>' : '</div>';
           if (match) {
               let tReal = escapeHTML(match[1]);
@@ -5766,6 +5784,17 @@ const View = {
           let t = maskText ? maskFixed : tReal;
           return `${tagOpen}<span class="r-text blur-target" data-real="${tReal}">${t}</span>${tagClose}`;
       }).join('<span class="root-plus">+</span>');
+
+      if (maskText || maskMean || !bridge) {
+          return capsulesHtml;
+      }
+      if (bridgeKind === 'extended') {
+          return `${capsulesHtml}<div class="root-bridge is-extended blur-target"><span class="rb-arrow" aria-hidden="true">→</span><span class="rb-text">${escapeHTML(bridge)}</span></div>`;
+      }
+      if (bridgeKind === 'opaque') {
+          return `${capsulesHtml}<div class="root-bridge is-opaque blur-target"><span class="rb-tag">助记</span><span class="rb-text">${escapeHTML(bridge)}</span></div>`;
+      }
+      return capsulesHtml;
   },
 
   syncMaskedVisuals() {
@@ -5801,7 +5830,10 @@ const View = {
 
       if (rootsEl) {
           if (vm.showRoots) {
-              rootsEl.innerHTML = this.renderRoots(w.roots, vm.maskRootText, vm.maskRootMeaning);
+              rootsEl.innerHTML = this.renderRoots(w.roots, vm.maskRootText, vm.maskRootMeaning, {
+                  bridgeKind: w.bridgeKind,
+                  bridge: w.bridge
+              });
               rootsEl.style.display = 'flex';
           } else {
               rootsEl.style.display = 'none';
@@ -5867,6 +5899,9 @@ const View = {
       });
       rootsEl.querySelectorAll('.r-mean').forEach(n => {
           n.textContent = meanVis ? (n.dataset.real || '■■■') : '■■■';
+      });
+      rootsEl.querySelectorAll('.root-bridge').forEach(n => {
+          n.hidden = !(wordVis && meanVis);
       });
   },
 
@@ -7446,7 +7481,10 @@ void card.offsetWidth;
         if (isEnglish && w.roots && showRootsPref) {
             let maskW = (!showWord && !isMemTest);
             let maskM = (!showMeaning && !isMemTest);
-            rootsEl.innerHTML = this.renderRoots(w.roots, maskW, maskM);
+            rootsEl.innerHTML = this.renderRoots(w.roots, maskW, maskM, {
+                bridgeKind: w.bridgeKind,
+                bridge: w.bridge
+            });
             rootsEl.style.display = 'flex';
         } else {
             rootsEl.style.display = 'none';
@@ -7520,6 +7558,9 @@ void card.offsetWidth;
                     });
                     rEl.querySelectorAll('.r-mean').forEach(n => {
                         if (blurM) { n.classList.add('blur-text'); n.setAttribute('aria-hidden', 'true'); }
+                    });
+                    rEl.querySelectorAll('.root-bridge').forEach(n => {
+                        if (blurW || blurM) { n.classList.add('blur-text'); n.setAttribute('aria-hidden', 'true'); }
                     });
                 }
             }
@@ -7756,7 +7797,10 @@ void card.offsetWidth;
       if (rootsEl) {
           const showRoots = localStorage.getItem('showRoots') !== 'false';
           if (showRoots && wObj.roots) {
-              rootsEl.innerHTML = this.renderRoots(wObj.roots, false, false);
+              rootsEl.innerHTML = this.renderRoots(wObj.roots, false, false, {
+                  bridgeKind: wObj.bridgeKind,
+                  bridge: wObj.bridge
+              });
               rootsEl.style.display = 'flex';
           } else {
               rootsEl.style.display = 'none';
@@ -10173,6 +10217,23 @@ if (testVibrateBtn) {
                 });
             }
 
+            if (
+                el.id === 'w-word' ||
+                el.id === 'w-meaning' ||
+                el.classList.contains('r-text') ||
+                el.classList.contains('r-mean')
+            ) {
+                const wWord = document.getElementById('w-word');
+                const wMean = document.getElementById('w-meaning');
+                const wordBlurred = Boolean(wWord && wWord.classList.contains('blur-text'));
+                const meanBlurred = Boolean(wMean && wMean.classList.contains('blur-text'));
+                if (!wordBlurred && !meanBlurred) {
+                    document.querySelectorAll('#w-roots .root-bridge.blur-text').forEach(n => {
+                        View.revealStudyElement(n);
+                    });
+                }
+            }
+
             Hardware.playSound('click', { haptic: 'cardFlip' });
         }
 
@@ -10584,6 +10645,16 @@ if (testVibrateBtn) {
                 difficulty: difficultyValue,
                 tags: tagsValue
             });
+
+            const rootsChanged =
+                word.lang !== 'en' ||
+                normalizeRootsText(rootsValue) !== normalizeRootsText(word.roots);
+            if (rootsChanged) {
+                delete normalizedEdit.bridge;
+                delete normalizedEdit.bridgeKind;
+                delete word.bridge;
+                delete word.bridgeKind;
+            }
 
             Object.assign(word, normalizedEdit);
 
@@ -14438,7 +14509,11 @@ if (testVibrateBtn) {
       let showRootsPref = localStorage.getItem('showRoots') !== 'false';
       if (rootsEl) {
           rootsEl.innerHTML = (w.lang === 'en' && w.roots && showRootsPref)
-              ? View.renderRoots(w.roots, false, false, { interactive: true })
+              ? View.renderRoots(w.roots, false, false, {
+                  interactive: true,
+                  bridgeKind: w.bridgeKind,
+                  bridge: w.bridge
+              })
               : '';
           rootsEl.style.display = (w.lang === 'en' && w.roots && showRootsPref) ? 'flex' : 'none';
       }

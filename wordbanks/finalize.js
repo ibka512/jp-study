@@ -15,6 +15,20 @@
     });
   };
 
+  const applyRootBridges = (words) => {
+    const bridges = root.ZhongriEnRootBridges;
+    if (!bridges || typeof bridges !== 'object') return;
+    words.forEach((word) => {
+      if (!word.roots) return;
+      const key = String(word.word || '');
+      const entry = bridges[key] || bridges[key.toLowerCase()];
+      if (entry && entry.roots && entry.roots === word.roots) {
+        word.bridgeKind = entry.kind;
+        word.bridge = entry.bridge || '';
+      }
+    });
+  };
+
   const finalize = () => {
     if (typeof DefaultWords !== 'undefined') {
       applyDefaults(DefaultWords, 'ja', 'ja-built-in');
@@ -22,6 +36,7 @@
 
     if (typeof DefaultEnglishWords !== 'undefined') {
       applyDefaults(DefaultEnglishWords, 'en', 'en-built-in');
+      applyRootBridges(DefaultEnglishWords);
     }
   };
 

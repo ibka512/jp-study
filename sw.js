@@ -51,6 +51,7 @@ const LOCAL_ASSETS = [
   './wordbanks/en-006.js',
   './wordbanks/en-007.js',
   './wordbanks/en-008.js',
+  './wordbanks/root-bridges.js',
   './wordbanks/finalize.js'
   // @sync-shell-assets:local:end
 ];

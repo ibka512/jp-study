@@ -1,0 +1,856 @@
+{
+  "generated_at": "2026-12-20T16:13:02Z",
+  "model": "cn:deepseek-v4.1-flash",
+  "meta": {
+    "pilot": true,
+    "seed": 42,
+    "buckets": {
+      "manual_seeds_no_rootsStatus": [
+        "abandon",
+        "ability",
+        "abroad",
+        "absence",
+        "absolute",
+        "absorb",
+        "abstract",
+        "abundant",
+        "academic",
+        "accelerate",
+        "access",
+        "accommodate",
+        "accompany",
+        "accomplish",
+        "accurate",
+        "achieve",
+        "acknowledge",
+        "acquire",
+        "adapt",
+        "adequate",
+        "adjust",
+        "administration",
+        "admire",
+        "adopt",
+        "advance"
+      ],
+      "human": [
+        "explosive",
+        "numerous",
+        "discourage",
+        "pollution",
+        "persistent",
+        "meanwhile",
+        "investment",
+        "optional",
+        "fashionable",
+        "journalist",
+        "protective",
+        "multicultural",
+        "independent",
+        "carriage",
+        "infinite",
+        "weekly",
+        "selfish",
+        "sexism",
+        "headline",
+        "editorial",
+        "rebuild",
+        "artistic",
+        "consultant",
+        "sunset",
+        "liberal",
+        "violent",
+        "dominate",
+        "faithful",
+        "reproduce",
+        "institution",
+        "scholarship",
+        "preposition",
+        "enlarge",
+        "export"
+      ],
+      "auto_strict_sample": [
+        "fixture",
+        "underline",
+        "conjunction",
+        "recede",
+        "world-wide",
+        "modernization",
+        "prolong",
+        "relax",
+        "deduce",
+        "interference",
+        "complement",
+        "maturity",
+        "foremost",
+        "triangle",
+        "adjoin",
+        "likewise",
+        "prohibit",
+        "heading",
+        "civilization",
+        "calculator",
+        "include",
+        "individual",
+        "supplementary",
+        "violence",
+        "vitality",
+        "marvelous",
+        "inspiration",
+        "upgrade",
+        "sensation",
+        "urgent",
+        "imagination",
+        "subtract",
+        "applaud",
+        "guideline",
+        "nowhere",
+        "intercourse",
+        "subject",
+        "magnify",
+        "troublesome",
+        "negative",
+        "nourish"
+      ]
+    },
+    "word_list": [
+      "abandon",
+      "ability",
+      "abroad",
+      "absence",
+      "absolute",
+      "absorb",
+      "abstract",
+      "abundant",
+      "academic",
+      "accelerate",
+      "access",
+      "accommodate",
+      "accompany",
+      "accomplish",
+      "accurate",
+      "achieve",
+      "acknowledge",
+      "acquire",
+      "adapt",
+      "adequate",
+      "adjust",
+      "administration",
+      "admire",
+      "adopt",
+      "advance",
+      "explosive",
+      "numerous",
+      "discourage",
+      "pollution",
+      "persistent",
+      "meanwhile",
+      "investment",
+      "optional",
+      "fashionable",
+      "journalist",
+      "protective",
+      "multicultural",
+      "independent",
+      "carriage",
+      "infinite",
+      "weekly",
+      "selfish",
+      "sexism",
+      "headline",
+      "editorial",
+      "rebuild",
+      "artistic",
+      "consultant",
+      "sunset",
+      "liberal",
+      "violent",
+      "dominate",
+      "faithful",
+      "reproduce",
+      "institution",
+      "scholarship",
+      "preposition",
+      "enlarge",
+      "export",
+      "fixture",
+      "underline",
+      "conjunction",
+      "recede",
+      "world-wide",
+      "modernization",
+      "prolong",
+      "relax",
+      "deduce",
+      "interference",
+      "complement",
+      "maturity",
+      "foremost",
+      "triangle",
+      "adjoin",
+      "likewise",
+      "prohibit",
+      "heading",
+      "civilization",
+      "calculator",
+      "include",
+      "individual",
+      "supplementary",
+      "violence",
+      "vitality",
+      "marvelous",
+      "inspiration",
+      "upgrade",
+      "sensation",
+      "urgent",
+      "imagination",
+      "subtract",
+      "applaud",
+      "guideline",
+      "nowhere",
+      "intercourse",
+      "subject",
+      "magnify",
+      "troublesome",
+      "negative",
+      "nourish"
+    ]
+  },
+  "elapsed_seconds": 838.86,
+  "usage": {
+    "requests": 31,
+    "input_tokens": 28846,
+    "output_tokens": 80100
+  },
+  "summary": {
+    "total_selected": 100,
+    "skipped_resumed": 0,
+    "processed": 100,
+    "succeeded": 100,
+    "failed": 0,
+    "validation_rejections": 7,
+    "counts": {
+      "derived": 49,
+      "extended": 50,
+      "opaque": 1
+    }
+  },
+  "results": {
+    "abandon": {
+      "kind": "opaque",
+      "bridge": "助记拆解，非真词源；源自古法语，直接记“放弃”",
+      "roots": "a(去)-ban(禁止)-don(给予)"
+    },
+    "ability": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "abil(能力)-ity(名词后缀)"
+    },
+    "abroad": {
+      "kind": "extended",
+      "bridge": "在宽阔处→离家远行→身处异国",
+      "roots": "a(在...)-broad(宽阔)"
+    },
+    "absence": {
+      "kind": "extended",
+      "bridge": "存在离去→人不在场→未出现",
+      "roots": "ab(离去)-sence(存在)"
+    },
+    "absolute": {
+      "kind": "extended",
+      "bridge": "彻底松开束缚→不受任何限制→绝对的",
+      "roots": "ab(离去)-solute(松开)"
+    },
+    "absorb": {
+      "kind": "extended",
+      "bridge": "吸走→吞入内部→吸纳",
+      "roots": "ab(离去)-sorb(吸收)"
+    },
+    "abstract": {
+      "kind": "extended",
+      "bridge": "从具体中抽离→脱离实体→抽象的",
+      "roots": "abs(离去)-tract(拉扯)"
+    },
+    "abundant": {
+      "kind": "extended",
+      "bridge": "波浪涌起→满溢出来→丰富充裕",
+      "roots": "ab(加强)-und(波浪)-ant(形容词后缀)"
+    },
+    "accelerate": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "ac(加强)-celer(速度)-ate(动词后缀)"
+    },
+    "academic": {
+      "kind": "extended",
+      "bridge": "学院（场所）→ 所代表的学术领域 → 学术的",
+      "roots": "academy(学院)-ic(形容词后缀)"
+    },
+    "access": {
+      "kind": "extended",
+      "bridge": "走近某处→进入→通道、访问",
+      "roots": "ac(加强)-cess(走)"
+    },
+    "accommodate": {
+      "kind": "extended",
+      "bridge": "使合乎尺度→安排妥当→容纳、住宿",
+      "roots": "ac(加强)-com(共同)-mod(模式)-ate(动词后缀)"
+    },
+    "accompany": {
+      "kind": "extended",
+      "bridge": "走向同伴→与之同行→陪伴",
+      "roots": "ac(加强)-company(同伴)"
+    },
+    "accomplish": {
+      "kind": "extended",
+      "bridge": "全部填满→事情做齐全→完成、实现",
+      "roots": "ac(加强)-com(共同)-pli(填满)-sh(动词后缀)"
+    },
+    "accurate": {
+      "kind": "extended",
+      "bridge": "用心照料→细致周到→准确无误",
+      "roots": "ac(加强)-cur(关心)-ate(形容词后缀)"
+    },
+    "achieve": {
+      "kind": "extended",
+      "bridge": "走到尽头→把事情做完→达到、实现",
+      "roots": "a(去)-chieve(头)"
+    },
+    "acknowledge": {
+      "kind": "extended",
+      "bridge": "确认已知→承认其存在或价值→认可、感谢",
+      "roots": "ac(加强)-knowledge(知识)"
+    },
+    "acquire": {
+      "kind": "extended",
+      "bridge": "向之寻求→求而得之→获得、习得",
+      "roots": "ac(加强)-quire(寻求)"
+    },
+    "adapt": {
+      "kind": "extended",
+      "bridge": "使趋于适合→调整以合宜→适应、改编",
+      "roots": "ad(加强)-apt(适合)"
+    },
+    "adequate": {
+      "kind": "extended",
+      "bridge": "使与需求相等→达到所需分量→足够、适当",
+      "roots": "ad(加强)-equ(平等)-ate(形容词后缀)"
+    },
+    "adjust": {
+      "kind": "extended",
+      "bridge": "使趋于正确 → 校准 → 调整、适应",
+      "roots": "ad(加强)-just(正确)"
+    },
+    "administration": {
+      "kind": "extended",
+      "bridge": "为之服务 → 经办事务 → 管理、行政",
+      "roots": "ad(加强)-minister(服务)-ation(名词后缀)"
+    },
+    "admire": {
+      "kind": "extended",
+      "bridge": "对之强烈惊奇 → 心生敬服 → 钦佩",
+      "roots": "ad(加强)-mire(惊奇)"
+    },
+    "adopt": {
+      "kind": "extended",
+      "bridge": "选来为己用 → 采用、收养",
+      "roots": "ad(加强)-opt(选择)"
+    },
+    "advance": {
+      "kind": "extended",
+      "bridge": "向前推进 → 前进、进步 → 预先支付",
+      "roots": "ad(加强)-van(前方)-ce(名词/动词后缀)"
+    },
+    "explosive": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "explos(爆炸)-ive(有...性质的)"
+    },
+    "numerous": {
+      "kind": "extended",
+      "bridge": "数目充满 → 数量极多 → 众多的",
+      "roots": "numer(数字)-ous(充满...的)"
+    },
+    "discourage": {
+      "kind": "extended",
+      "bridge": "去掉勇气 → 使丧气 → 使泄气、劝阻",
+      "roots": "dis(否定)-courage(勇气)"
+    },
+    "pollution": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "pollut(污染)-ion(行为/状态)"
+    },
+    "persistent": {
+      "kind": "extended",
+      "bridge": "自始至终站着 → 坚持不移 → 持续不断的",
+      "roots": "per(贯穿)-sist(站立)-ent(具有...性质的)"
+    },
+    "meanwhile": {
+      "kind": "extended",
+      "bridge": "中间的一段时间 → 两事之间的时候 → 与此同时",
+      "roots": "mean(中间)-while(时间)"
+    },
+    "investment": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "invest(投资)-ment(名词后缀)"
+    },
+    "optional": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "option(选择)-al(形容词后缀)"
+    },
+    "fashionable": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "fashion(时尚)-able(可...的)"
+    },
+    "journalist": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "journal(日报)-ist(人)"
+    },
+    "protective": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "protect(保护)-ive(形容词后缀)"
+    },
+    "multicultural": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "multi(多)-cultural(文化的)"
+    },
+    "independent": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "in(不)-depend(依赖)-ent(形容词后缀)"
+    },
+    "infinite": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "in(不)-finite(有限的)"
+    },
+    "carriage": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "carri(运送)-age(名词后缀)"
+    },
+    "weekly": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "week(周)-ly(每…的)"
+    },
+    "selfish": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "self(自己)-ish(形容词后缀)"
+    },
+    "sexism": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "sex(性别)-ism(主义，偏见)"
+    },
+    "headline": {
+      "kind": "extended",
+      "bridge": "报纸最上面的一行 → 醒目标题",
+      "roots": "head(头)-line(行)"
+    },
+    "editorial": {
+      "kind": "extended",
+      "bridge": "编辑撰写的评论文章 → 社论",
+      "roots": "editor(编辑)-ial(形容词后缀)"
+    },
+    "rebuild": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "re(再次)-build(建造)"
+    },
+    "artistic": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "art(艺术)-istic(具有...性质的)"
+    },
+    "consultant": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "consult(咨询)-ant(人)"
+    },
+    "sunset": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "sun(太阳)-set(落下)"
+    },
+    "liberal": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "liber(自由)-al(具有...性质的)"
+    },
+    "violent": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "viol(暴力)-ent(具有...性质的)"
+    },
+    "dominate": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "domin(统治)-ate(使成为)"
+    },
+    "faithful": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "faith(信任，信念)-ful(充满…的)"
+    },
+    "institution": {
+      "kind": "extended",
+      "bridge": "建立并长期延续下来的组织或规矩 → 协会、制度",
+      "roots": "in(进入)-stitut(建立)-ion(行为、状态)"
+    },
+    "preposition": {
+      "kind": "extended",
+      "bridge": "置于前面的位置 → 语法中常放在名词前的虚词",
+      "roots": "pre(在…之前)-position(位置)"
+    },
+    "enlarge": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "en(使成为)-large(大的)"
+    },
+    "export": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "ex(向外)-port(携带)"
+    },
+    "reproduce": {
+      "kind": "extended",
+      "bridge": "再次生产出相同的个体→复制与繁衍",
+      "roots": "re(再次)-produce(生产)"
+    },
+    "scholarship": {
+      "kind": "extended",
+      "bridge": "学者的身份与治学状态→学问；转为助学款项",
+      "roots": "scholar(学者)-ship(身份、状态)"
+    },
+    "fixture": {
+      "kind": "extended",
+      "bridge": "固定在某处的状态→固定装置；久居其位的人",
+      "roots": "fixt(固定)-ure(状态)"
+    },
+    "underline": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "under(在下面)-line(线)"
+    },
+    "conjunction": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "con(共同)-junct(连接)-ion(名词后缀)"
+    },
+    "recede": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "re(向后)-cede(走)"
+    },
+    "world-wide": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "world(世界)-wide(广泛的)"
+    },
+    "modernization": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "modern(现代的)-ization(…化)"
+    },
+    "prolong": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "pro(向前)-long(长)"
+    },
+    "relax": {
+      "kind": "extended",
+      "bridge": "彻底松开→紧绷状态消除",
+      "roots": "re(再)-lax(放松)"
+    },
+    "deduce": {
+      "kind": "extended",
+      "bridge": "向下引导→由前提得出个别结论",
+      "roots": "de(向下)-duce(引导)"
+    },
+    "interference": {
+      "kind": "extended",
+      "bridge": "插到两者之间→从中插手阻挡",
+      "roots": "inter(在...之间)-fer(带来)-ence(名词后缀)"
+    },
+    "complement": {
+      "kind": "extended",
+      "bridge": "共同填满空缺→补足使完整",
+      "roots": "com(共同)-ple(充满)-ment(名词后缀)"
+    },
+    "maturity": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "matur(成熟)-ity(性质，状态)"
+    },
+    "foremost": {
+      "kind": "extended",
+      "bridge": "最前面的 → 排在最前列 → 居于首位、最突出",
+      "roots": "fore(前面)-most(最)"
+    },
+    "triangle": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "tri(三)-angle(角)"
+    },
+    "adjoin": {
+      "kind": "extended",
+      "bridge": "向旁边连接 → 挨着、紧靠在一起",
+      "roots": "ad(向)-join(连接)"
+    },
+    "likewise": {
+      "kind": "extended",
+      "bridge": "以相像的方式 → 照着相同方式做 → 也是如此",
+      "roots": "like(像)-wise(方式)"
+    },
+    "prohibit": {
+      "kind": "extended",
+      "bridge": "持住并向前挡 → 拦住不让做 → 不准",
+      "roots": "pro(向前)-hibit(持有)"
+    },
+    "heading": {
+      "kind": "extended",
+      "bridge": "位于最上端的部分 → 文章开头的名称 → 标题",
+      "roots": "head(头)-ing(名词后缀)"
+    },
+    "civilization": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "civil(公民的)-ization(过程或状态)"
+    },
+    "calculator": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "calcul(计算)-ator(做…的物)"
+    },
+    "include": {
+      "kind": "extended",
+      "bridge": "关进里面 → 收在内部 → 算在里面",
+      "roots": "in(进入)-clude(关闭)"
+    },
+    "individual": {
+      "kind": "extended",
+      "bridge": "不分开的 → 不可再分的整体 → 个体、独特",
+      "roots": "in(不)-divid(分开)-ual(形容词后缀)"
+    },
+    "supplementary": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "supplement(补充)-ary(…的)"
+    },
+    "violence": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "viol(暴力)-ence(名词后缀)"
+    },
+    "vitality": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "vital(生命的)-ity(性质，状态)"
+    },
+    "marvelous": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "marvel(奇迹)-ous(充满...的)"
+    },
+    "inspiration": {
+      "kind": "extended",
+      "bridge": "吹入气息 → 气息注入心灵 → 灵感、鼓舞",
+      "roots": "in(进入)-spir(呼吸)-ation(行为/状态)"
+    },
+    "upgrade": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "up(向上)-grade(等级)"
+    },
+    "sensation": {
+      "kind": "extended",
+      "bridge": "感觉 → 引起大众强烈感觉 → 轰动",
+      "roots": "sens(感觉)-ation(名词后缀)"
+    },
+    "urgent": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "urg(催促)-ent(具有…性质的)"
+    },
+    "imagination": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "imagin(想象)-ation(行为/结果)"
+    },
+    "subtract": {
+      "kind": "extended",
+      "bridge": "向下拉走 → 把数量从总数中拿走",
+      "roots": "sub(向下)-tract(拉)"
+    },
+    "applaud": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "ap(向)-plaud(鼓掌)"
+    },
+    "guideline": {
+      "kind": "extended",
+      "bridge": "划出的参考线 → 引申为行事的依据",
+      "roots": "guide(指导)-line(线)"
+    },
+    "nowhere": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "no(没有)-where(哪里)"
+    },
+    "magnify": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "magn(大)-ify(使…)"
+    },
+    "troublesome": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "trouble(麻烦)-some(充满…的)"
+    },
+    "negative": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "neg(否定)-ative(有…性质的)"
+    },
+    "nourish": {
+      "kind": "derived",
+      "bridge": "",
+      "roots": "nour(滋养)-ish(使成为)"
+    },
+    "intercourse": {
+      "kind": "extended",
+      "bridge": "相互跑动往来→交往；特指性交",
+      "roots": "inter(相互)-course(跑)"
+    },
+    "subject": {
+      "kind": "extended",
+      "bridge": "投在下面→垫在底下的基础→臣属；引申为论题",
+      "roots": "sub(在下面)-ject(投掷)"
+    }
+  },
+  "failures": [],
+  "manual_review": [
+    {
+      "word": "abroad",
+      "roots": "a(在...)-broad(宽阔)",
+      "bridge": "在宽阔处→离家远行→身处异国",
+      "reasons": [
+        "含单字母根片段"
+      ]
+    },
+    {
+      "word": "academic",
+      "roots": "academy(学院)-ic(形容词后缀)",
+      "bridge": "学院（场所）→ 所代表的学术领域 → 学术的",
+      "reasons": [
+        "词素字母拼不回原词"
+      ]
+    },
+    {
+      "word": "achieve",
+      "roots": "a(去)-chieve(头)",
+      "bridge": "走到尽头→把事情做完→达到、实现",
+      "reasons": [
+        "含单字母根片段"
+      ]
+    },
+    {
+      "word": "administration",
+      "roots": "ad(加强)-minister(服务)-ation(名词后缀)",
+      "bridge": "为之服务 → 经办事务 → 管理、行政",
+      "reasons": [
+        "词素字母拼不回原词"
+      ]
+    }
+  ],
+  "suggested_roots_fixes": [
+    {
+      "word": "abandon",
+      "roots": "a(去)-ban(禁止)-don(给予)",
+      "suggestion": "拆解为助记，非真实词源"
+    },
+    {
+      "word": "academic",
+      "roots": "academy(学院)-ic(形容词后缀)",
+      "suggestion": "学院一词作词干时词尾拼写有变化，不能简单按字母拼接；建议标明词干变体。"
+    },
+    {
+      "word": "access",
+      "roots": "ac(加强)-cess(走)",
+      "suggestion": "ac 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "accommodate",
+      "roots": "ac(加强)-com(共同)-mod(模式)-ate(动词后缀)",
+      "suggestion": "ac 更宜标「向、到」而非加强；com 偏「完全」义"
+    },
+    {
+      "word": "accompany",
+      "roots": "ac(加强)-company(同伴)",
+      "suggestion": "ac 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "accomplish",
+      "roots": "ac(加强)-com(共同)-pli(填满)-sh(动词后缀)",
+      "suggestion": "ac 更宜标「向、到」而非加强；com 偏「完全」义"
+    },
+    {
+      "word": "accurate",
+      "roots": "ac(加强)-cur(关心)-ate(形容词后缀)",
+      "suggestion": "ac 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "achieve",
+      "roots": "a(去)-chieve(头)",
+      "suggestion": "a 宜标「到、至」而非「去」；chieve 对应「头」的变体"
+    },
+    {
+      "word": "acknowledge",
+      "roots": "ac(加强)-knowledge(知识)",
+      "suggestion": "ac 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "acquire",
+      "roots": "ac(加强)-quire(寻求)",
+      "suggestion": "ac 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "adapt",
+      "roots": "ad(加强)-apt(适合)",
+      "suggestion": "ad 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "adequate",
+      "roots": "ad(加强)-equ(平等)-ate(形容词后缀)",
+      "suggestion": "ad 更宜标「向、到」而非加强"
+    },
+    {
+      "word": "meanwhile",
+      "roots": "mean(中间)-while(时间)",
+      "suggestion": "mean 在此为「中间」的古义，非现代义「意味」，可加注「古义：中间」以免误解"
+    },
+    {
+      "word": "fashionable",
+      "roots": "fashion(时尚)-able(可...的)",
+      "suggestion": "able 在此表「具有…特点的」，非「可…的」"
+    },
+    {
+      "word": "relax",
+      "roots": "re(再)-lax(放松)",
+      "suggestion": "re 在此为加强语气，非「再次」，宜标「彻底」"
+    },
+    {
+      "word": "nourish",
+      "roots": "nour(滋养)-ish(使成为)",
+      "suggestion": "更稳妥的词根是 nutri/nour（滋养）；-ish 并非真实后缀，只可作教学切分，勿让学生类推造词"
+    }
+  ]
+}

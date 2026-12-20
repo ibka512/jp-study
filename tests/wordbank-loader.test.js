@@ -24,6 +24,16 @@ for (const language of ['ja', 'en']) {
     );
 }
 
+assert.equal(
+    manifest.WORD_BANK_LANG_ASSETS.en.at(-1),
+    './wordbanks/root-bridges.js',
+    '英语词库资源末尾应挂载语义桥数据文件'
+);
+assert.ok(
+    !manifest.WORD_BANK_LANG_ASSETS.ja.includes('./wordbanks/root-bridges.js'),
+    '日语词库不应加载英语语义桥数据文件'
+);
+
 loader.markLoaded('en');
 assert.equal(loader.isLoaded('en'), true);
 assert.equal(loader.isLoaded('ja'), false);

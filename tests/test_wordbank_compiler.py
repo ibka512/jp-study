@@ -134,6 +134,11 @@ class WordbankCompilerTests(unittest.TestCase):
         self.assertEqual(report_json["added"], 2)
         self.assertIn("zhongri-wordbank-", service_worker)
 
+    def test_render_wordbank_manifest_preserves_root_bridges(self):
+        manifest = compiler.render_wordbank_manifest(["wordbanks/ja-001.js", "wordbanks/en-001.js"])
+        self.assertIn('"./wordbanks/root-bridges.js"', manifest)
+        self.assertLess(manifest.index('"./wordbanks/en-001.js"'), manifest.index('"./wordbanks/root-bridges.js"'))
+
     def test_decode_text_preserves_gb18030_and_shift_jis_without_utf16_mojibake(self):
         gb_src = "单词,意思\n苹果,水果\n"
         sjis_src = "単語,読み,意味\n学校,がっこう,学校\n"

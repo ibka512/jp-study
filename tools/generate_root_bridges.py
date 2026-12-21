@@ -98,6 +98,15 @@ def _is_circular_bridge(bridge: str, meaning: str, kind: str) -> bool:
             return True
         if all(seg in meaning_norm or seg in clauses for seg in segments):
             return True
+    if kind == "derived" and "→" in bridge:
+        segments = [PUNCT_WS_RE.sub("", CIRCULAR_PREFIX_RE.sub("", seg.strip())) for seg in bridge.split("→")]
+        segments = [seg for seg in segments if seg]
+        if not segments:
+            return True
+        if "".join(segments) == meaning_norm or len(set(segments)) == 1:
+            return True
+        if all(seg in clauses for seg in segments):
+            return True
     return False
 
 
@@ -117,12 +126,9 @@ def validate_bridge(
 
     # 2. 字数硬限
     length = len(bridge)
-    if kind == "derived":
-        if bridge != "":
-            reasons.append(f"derived 的 bridge 必须为空字符串，实际长度 {length}")
-    elif kind == "extended":
+    if kind in {"derived", "extended"}:
         if length < 6 or length > 24:
-            reasons.append(f"extended 的 bridge 字数须在 6–24 字内，实际 {length} 字")
+            reasons.append(f"{kind} 的 bridge 字数须在 6–24 字内，实际 {length} 字")
     elif kind == "opaque":
         if length < 10 or length > 28:
             reasons.append(f"opaque 的 bridge 字数须在 10–28 字内，实际 {length} 字")
@@ -135,15 +141,16 @@ def validate_bridge(
         if EN_RUN_RE.search(bridge):
             reasons.append("bridge 含 ≥3 连续英文字母（泄题）")
 
-    # 4. 反循环 + extended 必含 →
-    if kind == "extended":
+    # 4. 反循环 + derived/extended 必含 →
+    if kind in {"derived", "extended"}:
         if "→" not in bridge:
-            reasons.append("extended 的 bridge 必须包含 '→' 体现引申推进")
+            reasons.append(f"{kind} 的 bridge 必须包含 '→' 体现语义推进")
         else:
-            sides = [seg.strip() for seg in bridge.split("→") if seg.strip()]
-            if len(sides) < 2:
-                reasons.append("extended 的 '→' 两侧必须都有语义内容")
-    if kind in {"extended", "opaque"} and bridge:
+            raw_sides = [seg.strip() for seg in bridge.split("→")]
+            sides = [seg for seg in raw_sides if seg]
+            if len(sides) < 2 or not raw_sides[0]:
+                reasons.append(f"{kind} 的 '→' 两侧必须都有语义内容")
+    if kind in {"derived", "extended", "opaque"} and bridge:
         if _is_circular_bridge(bridge, clean_text(word.get("meaning")), kind):
             reasons.append("bridge 与释义循环重复，未补充中间语义跳步")
 
@@ -245,7 +252,8 @@ def generate_system_prompt() -> str:
 {"items":[{"word":"原词","kind":"derived|extended|opaque","bridge":"...","suggested_roots_fix":""}]}
 
 三档定义与硬规则：
-1. derived（字面直推）：各词素中文义合起来就能直接对应现代词典释义（如 predict = pre(前)-dict(说) → 预言）。bridge 必须为 ""（空字符串）。
+1. derived（字面直推）：各词素中文义合起来就能直接对应现代词典释义（如 predict = pre(前)-dict(说) → "提前说出 → 预言"）。
+   - bridge 必须 6–24 个字（含标点与 →），口吻短促自然，用 "→" 把字面组合推进到释义（→ 前的字面部分须非空），不得只抄释义原文。
 2. extended（隐喻/引申一跳）：词源真实，但需要补一跳具象到抽象的引申链（如 absolute = ab(离去)-solute(松开) → "彻底松开束缚 → 不受任何限制 → 绝对的"）。
    - bridge 必须 6–24 个字（含标点与 →），必须含 "→"，不能直接复述释义。
 3. opaque（推不出/助记/历史语义断裂）：伪词源助记、历史词义跨度过大或非现代构词（如 abandon = a(去)-ban(禁止)-don(给予) → "助记拆解，非真词源；源自古法语，直接记“放弃”"）。
@@ -267,7 +275,7 @@ def review_system_prompt() -> str:
 1. 把「字面推不出却标 derived」的词降级为 extended 或 opaque。
 2. 把「伪词源助记、历史语义已断裂、牵强附会却标 extended」的词降级为 opaque，并按诚实红线重写（10–28字，含 助记/非真词源/别硬推/别靠/别按/直接记/词义已 之一，禁编造古语拼写）。
 3. extended 必须 6–24 字、含 →、非循环复述释义、不含任何 ≥3 连续英文字母或原词。
-4. derived 的 bridge 必须为空字符串 ""；单字母片段或拼不回原词禁止 derived。
+4. derived 也必须给出简洁 bridge（6–24 字、含 →、→ 前字面部分非空、非单纯抄释义、不含任何 ≥3 连续英文字母或原词，如 "提前说出 → 预言"）；单字母片段或拼不回原词禁止 derived。
 5. 若原提案完全合格则 approved=true 并原样保留 kind/bridge；若修改则直接给出修正后的 kind/bridge 且 approved=true；只有无法修复时才 approved=false 并写明 reason。JSON 字符串值内部严禁使用英文双引号 "。"""
 
 
@@ -620,7 +628,7 @@ def run_pipeline(
                     ok, val_reasons, flags = validate_bridge(item, merged)
                     if ok:
                         kind = clean_text(merged["kind"]).lower()
-                        bridge = "" if kind == "derived" else clean_text(merged.get("bridge"))
+                        bridge = clean_text(merged.get("bridge"))
                         results[key] = {
                             "kind": kind,
                             "bridge": bridge,

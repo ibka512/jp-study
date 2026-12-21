@@ -96,10 +96,9 @@ test('wordbanks/root-bridges.js 覆盖全部带 roots 的英语词条，且每�
         const realWord = byWord.get(key);
         assert.ok(realWord, `词库中缺少 ${key}`);
         assert.equal(realWord.roots, entry.roots, `${key} 的 roots 快照必须与当前词库逐字一致`);
-        if (entry.kind === 'derived') {
-            assert.equal(entry.bridge || '', '', `${key} derived 不应带桥接句`);
-        } else {
-            assert.ok(String(entry.bridge || '').trim(), `${key} ${entry.kind} 应带桥接句`);
+        assert.ok(String(entry.bridge || '').trim(), `${key} ${entry.kind} 应带桥接句`);
+        if (entry.kind === 'derived' || entry.kind === 'extended') {
+            assert.match(entry.bridge, /→/, `${key} ${entry.kind} 桥接句应含 →`);
         }
     }
 });
@@ -126,7 +125,7 @@ test('finalize.js 仅在 entry.roots === word.roots 时挂载 bridgeKind 与 bri
     const byWord = new Map(words.map(w => [String(w.word).toLowerCase(), w]));
 
     assert.equal(byWord.get('predict').bridgeKind, 'derived');
-    assert.equal(byWord.get('predict').bridge, '');
+    assert.match(byWord.get('predict').bridge, /→/);
 
     assert.equal(byWord.get('absolute').bridgeKind, 'extended');
     assert.match(byWord.get('absolute').bridge, /→/);
@@ -147,14 +146,23 @@ test('finalize.js 仅在 entry.roots === word.roots 时挂载 bridgeKind 与 bri
 test('View.renderRoots 三档渲染各自正确，且遮罩下绝不泄题', () => {
     const { View } = loadApp();
 
-    // derived：不渲染桥接行，胶囊原样
+    // derived：胶囊原样 + 单行淡灰 is-derived 桥接，→ 引导
     const derivedHtml = View.renderRoots('pre(前)-dict(说)', false, false, {
         bridgeKind: 'derived',
-        bridge: '',
+        bridge: '提前说出 → 预言',
     });
     assert.match(derivedHtml, /root-capsule capsule-0/);
-    assert.doesNotMatch(derivedHtml, /root-bridge/);
+    assert.match(derivedHtml, /class="root-bridge is-derived blur-target"/);
+    assert.match(derivedHtml, /<span class="rb-arrow" aria-hidden="true">→<\/span><span class="rb-text">提前说出 → 预言<\/span>/);
     assert.doesNotMatch(derivedHtml, /is-opaque/);
+
+    // derived 在遮罩下同样绝不泄题
+    const derivedMaskHtml = View.renderRoots('pre(前)-dict(说)', false, true, {
+        bridgeKind: 'derived',
+        bridge: '提前说出 → 预言',
+    });
+    assert.doesNotMatch(derivedMaskHtml, /root-bridge/);
+    assert.doesNotMatch(derivedMaskHtml, /提前说出/);
 
     // extended：单行淡灰，→ 引导
     const extHtml = View.renderRoots('ab(离去)-solute(松开)', false, false, {
@@ -358,7 +366,7 @@ test('root-review.js 复核卡按三档展示徽章（可直推/需引申/推不
         navigator: {},
         ZhongriEnRootBridges: bridges,
         DefaultEnglishWords: [
-            { _id: '1', word: 'predict', meaning: '预言', level: 'CET-4', roots: 'pre(前)-dict(说)', bridgeKind: 'derived', bridge: '' },
+            { _id: '1', word: 'predict', meaning: '预言', level: 'CET-4', roots: 'pre(前)-dict(说)', bridgeKind: 'derived', bridge: bridges.predict.bridge },
             { _id: '2', word: 'absolute', meaning: '绝对的', level: 'CET-4', roots: 'ab(离去)-solute(松开)', bridgeKind: 'extended', bridge: bridges.absolute.bridge },
             { _id: '3', word: 'abandon', meaning: '放弃', level: 'CET-4', roots: 'a(去)-ban(禁止)-don(给予)', bridgeKind: 'opaque', bridge: bridges.abandon.bridge },
         ],
@@ -379,7 +387,8 @@ test('root-review.js 复核卡按三档展示徽章（可直推/需引申/推不
     api.renderBridge({ word: 'predict' }, 'pre(前)-dict(说)');
     assert.equal(els['root-review-bridge'].hidden, false);
     assert.equal(els['root-review-bridge-badge'].textContent, '可直推');
-    assert.equal(els['root-review-bridge-text'].textContent, '');
+    assert.equal(els['root-review-bridge-text'].textContent, bridges.predict.bridge);
+    assert.equal(els['root-review-bridge-text'].hidden, false);
 
     api.renderBridge({ word: 'absolute' }, 'ab(离去)-solute(松开)');
     assert.equal(els['root-review-bridge'].hidden, false);
@@ -401,9 +410,12 @@ test('style.css 包含语义桥样式、虚线胶囊、助记标签、低高度�
     assert.match(css, /\.root-bridge\s*\{[\s\S]*?flex:\s*0\s+0\s+100%/);
     assert.match(css, /\.root-bridge\s*\{[\s\S]*?font-size:\s*0\.78rem/);
     assert.match(css, /\.root-bridge\s*\{[\s\S]*?-webkit-line-clamp:\s*2/);
+    assert.match(css, /\.root-bridge\.is-derived\s*\{[\s\S]*?var\(--text-faint\)/);
     assert.match(css, /\.root-capsule\.is-opaque\s*\{[\s\S]*?dashed/);
     assert.match(css, /\.rb-tag\s*\{/);
     assert.match(css, /max-height:\s*560px\)[\s\S]*?#flash-card\s+\.root-bridge/);
     const bridgeBlock = css.match(/\.root-bridge\s*\{[^}]*\}/)?.[0] || '';
     assert.doesNotMatch(bridgeBlock, /animation|transition/);
+    const derivedBlock = css.match(/\.root-bridge\.is-derived\s*\{[^}]*\}/)?.[0] || '';
+    assert.doesNotMatch(derivedBlock, /animation|transition/);
 });

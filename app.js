@@ -5788,6 +5788,9 @@ const View = {
       if (maskText || maskMean || !bridge) {
           return capsulesHtml;
       }
+      if (bridgeKind === 'derived') {
+          return `${capsulesHtml}<div class="root-bridge is-derived blur-target"><span class="rb-arrow" aria-hidden="true">→</span><span class="rb-text">${escapeHTML(bridge)}</span></div>`;
+      }
       if (bridgeKind === 'extended') {
           return `${capsulesHtml}<div class="root-bridge is-extended blur-target"><span class="rb-arrow" aria-hidden="true">→</span><span class="rb-text">${escapeHTML(bridge)}</span></div>`;
       }

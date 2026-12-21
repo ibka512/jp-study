@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-12-20T17:44:49Z",
+  "generated_at": "2026-12-21T03:13:38Z",
   "model": "cn:glm-5.3-flash",
   "meta": {},
-  "elapsed_seconds": 819.74,
+  "elapsed_seconds": 0.02,
   "usage": {
-    "requests": 99,
-    "input_tokens": 96937,
-    "output_tokens": 43667
+    "requests": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
   },
   "summary": {
     "total_selected": 1689,
-    "skipped_resumed": 1280,
-    "processed": 409,
+    "skipped_resumed": 1689,
+    "processed": 0,
     "succeeded": 1689,
     "failed": 0,
-    "validation_rejections": 4,
+    "validation_rejections": 0,
     "counts": {
-      "derived": 1079,
-      "extended": 582,
-      "opaque": 28
+      "derived": 979,
+      "extended": 675,
+      "opaque": 35
     }
   },
   "results": {
@@ -28,8 +28,8 @@
       "roots": "a(去)-ban(禁止)-don(给予)"
     },
     "ability": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "非真词源，由形容词变来，别硬推，直接记「能力」",
       "roots": "abil(能力)-ity(名词后缀)"
     },
     "abroad": {
@@ -39,7 +39,7 @@
     },
     "absence": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "离去、不在场 → 缺席",
       "roots": "ab(离去)-sence(存在)"
     },
     "absolute": {
@@ -49,7 +49,7 @@
     },
     "absorb": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "吸进去、吞掉 → 吸收",
       "roots": "ab(离去)-sorb(吸收)"
     },
     "abstract": {
@@ -69,12 +69,12 @@
     },
     "accelerate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "给速度加码 → 加速",
       "roots": "ac(加强)-celer(速度)-ate(动词后缀)"
     },
     "access": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走到跟前 → 通道、进入",
       "roots": "ac(加强)-cess(走)"
     },
     "accommodate": {
@@ -83,8 +83,8 @@
       "roots": "ac(加强)-com(共同)-mod(模式)-ate(动词后缀)"
     },
     "accompany": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "别按词根硬推，此词非真词源拆分，直接记「陪伴」",
       "roots": "ac(加强)-company(同伴)"
     },
     "accomplish": {
@@ -114,7 +114,7 @@
     },
     "adapt": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "让自己变合适 → 适应",
       "roots": "ad(加强)-apt(适合)"
     },
     "adequate": {
@@ -124,7 +124,7 @@
     },
     "adjust": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "调到正确为止 → 调整",
       "roots": "ad(加强)-just(正确)"
     },
     "administration": {
@@ -144,27 +144,27 @@
     },
     "advance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "推向前方 → 前进",
       "roots": "ad(加强)-van(前方)-ce(名词/动词后缀)"
     },
     "explosive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能爆炸的 → 爆炸性的、炸药",
       "roots": "explos(爆炸)-ive(有...性质的)"
     },
     "numerous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "数字满满 → 众多的",
       "roots": "numer(数字)-ous(充满...的)"
     },
     "discourage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "夺走勇气 → 使泄气",
       "roots": "dis(否定)-courage(勇气)"
     },
     "pollution": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "污染的状态 → 污染",
       "roots": "pollut(污染)-ion(行为/状态)"
     },
     "persistent": {
@@ -174,42 +174,42 @@
     },
     "meanwhile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "中间那段时间 → 与此同时",
       "roots": "mean(中间)-while(时间)"
     },
     "investment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "投入资金的行为 → 投资",
       "roots": "invest(投资)-ment(名词后缀)"
     },
     "optional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与选择有关 → 可任选的",
       "roots": "option(选择)-al(形容词后缀)"
     },
     "fashionable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "合乎时尚的 → 时髦的",
       "roots": "fashion(时尚)-able(可...的)"
     },
     "journalist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "写日报的人 → 新闻记者",
       "roots": "journal(日报)-ist(人)"
     },
     "protective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "起保护作用的 → 防护的",
       "roots": "protect(保护)-ive(形容词后缀)"
     },
     "multicultural": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "多种文化并存 → 多元文化的",
       "roots": "multi(多)-cultural(文化的)"
     },
     "independent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不依赖别人 → 独立的",
       "roots": "in(不)-depend(依赖)-ent(形容词后缀)"
     },
     "carriage": {
@@ -219,22 +219,22 @@
     },
     "infinite": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不有限 → 无限的",
       "roots": "in(不)-finite(有限的)"
     },
     "weekly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "每周的 → 每周一次",
       "roots": "week(周)-ly(每…的)"
     },
     "selfish": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "只顾自己的 → 自私的",
       "roots": "self(自己)-ish(形容词后缀)"
     },
     "sexism": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按性别分优劣 → 性别歧视",
       "roots": "sex(性别)-ism(主义，偏见)"
     },
     "headline": {
@@ -249,22 +249,22 @@
     },
     "rebuild": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次建造 → 重建",
       "roots": "re(再次)-build(建造)"
     },
     "artistic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有艺术性质的 → 艺术的",
       "roots": "art(艺术)-istic(具有...性质的)"
     },
     "consultant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提供咨询的人 → 顾问",
       "roots": "consult(咨询)-ant(人)"
     },
     "sunset": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "太阳落下 → 日落",
       "roots": "sun(太阳)-set(落下)"
     },
     "liberal": {
@@ -274,22 +274,22 @@
     },
     "violent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带暴力性质的 → 猛烈的",
       "roots": "viol(暴力)-ent(具有...性质的)"
     },
     "dominate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "统治使成为主人 → 支配",
       "roots": "domin(统治)-ate(使成为)"
     },
     "faithful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满信任 → 忠诚的",
       "roots": "faith(信任，信念)-ful(充满…的)"
     },
     "reproduce": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次生产 → 复制、繁殖",
       "roots": "re(再次)-produce(生产)"
     },
     "institution": {
@@ -304,42 +304,42 @@
     },
     "preposition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放在名词前的词 → 介词",
       "roots": "pre(在…之前)-position(位置)"
     },
     "enlarge": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之变大 → 扩大",
       "roots": "en(使成为)-large(大的)"
     },
     "export": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外携带 → 出口",
       "roots": "ex(向外)-port(携带)"
     },
     "horsepower": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "马的力量 → 马力",
       "roots": "horse(马)-power(力量)"
     },
     "visibility": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能看见的性质 → 可见度",
       "roots": "vis(看)-ibil(能)-ity(性质)"
     },
     "invitation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "邀请的行为 → 请柬",
       "roots": "invit(邀请)-ation(行为或结果)"
     },
     "moisture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "潮湿的状态 → 湿气",
       "roots": "moist(潮湿的)-ure(状态)"
     },
     "external": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "外部＋的 → 外部的",
       "roots": "extern(外部)-al(的)"
     },
     "circumstance": {
@@ -349,7 +349,7 @@
     },
     "revise": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再看一遍 → 修订；复习",
       "roots": "re(再)-vise(看)"
     },
     "authority": {
@@ -359,12 +359,12 @@
     },
     "creature": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "创造出来的东西 → 生物",
       "roots": "creat(创造)-ure(与...相关的事物)"
     },
     "semiconductor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "半＋导体 → 半导体",
       "roots": "semi(半)-conductor(导体)"
     },
     "indispensable": {
@@ -374,7 +374,7 @@
     },
     "wisdom": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "智慧的状态 → 智慧",
       "roots": "wis(智慧)-dom(状态)"
     },
     "fatal": {
@@ -384,7 +384,7 @@
     },
     "nowhere": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有哪里 → 任何地方都不",
       "roots": "no(没有)-where(哪里)"
     },
     "motive": {
@@ -394,12 +394,12 @@
     },
     "motivate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之有动机 → 激励",
       "roots": "motiv(动机)-ate(使)"
     },
     "airline": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "空中的线路 → 航线；航空公司",
       "roots": "air(空气)-line(线)"
     },
     "multiply": {
@@ -409,7 +409,7 @@
     },
     "mobile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能移动的 → 流动的",
       "roots": "mob(移动)-ile(能…的)"
     },
     "perform": {
@@ -424,42 +424,42 @@
     },
     "halfway": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一半的路 → 在中途",
       "roots": "half(一半)-way(路)"
     },
     "expose": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外放置 → 摆露出来 → 揭露、使接触",
       "roots": "ex(向外)-pose(放置)"
     },
     "concentrate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同聚到一个中心 → 集中、全神贯注",
       "roots": "con(共同)-centr(中心)-ate(使...)"
     },
     "explosion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外炸开 → 爆炸、激增",
       "roots": "ex(向外)-plos(爆炸)-ion(行为/状态)"
     },
     "up-to-date": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "日期更新到今天 → 最新式的",
       "roots": "up(向上)-to(到)-date(日期)"
     },
     "complaint": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "加强诉苦 → 抱怨、控告",
       "roots": "com(共同)-plaint(抱怨)"
     },
     "translation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把意思携带跨过语言 → 翻译",
       "roots": "trans(跨越)-lat(携带)-ion(行为/状态)"
     },
     "hopeless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有希望 → 绝望的",
       "roots": "hope(希望)-less(没有)"
     },
     "outlook": {
@@ -474,7 +474,7 @@
     },
     "breadth": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "宽的性质 → 宽度、幅度",
       "roots": "bread(宽)-th(性质)"
     },
     "catalog": {
@@ -484,12 +484,12 @@
     },
     "invisible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不能被看见 → 无形的",
       "roots": "in(不)-vis(看)-ible(可...的)"
     },
     "approach": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向其接近 → 靠近",
       "roots": "ap(向)-proach(接近)"
     },
     "implication": {
@@ -498,13 +498,13 @@
       "roots": "im(向内)-plic(折叠)-ation(行为/状态)"
     },
     "reservation": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "回手留下部分 → 保留 → 预订、保留意见",
       "roots": "re(回)-serv(保留)-ation(行为/状态)"
     },
     "proceed": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前走 → 前进、继续进行",
       "roots": "pro(向前)-ceed(走)"
     },
     "considering": {
@@ -519,27 +519,27 @@
     },
     "loyalty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "忠诚加名词后缀 → 忠心",
       "roots": "loyal(忠诚)-ty(性质)"
     },
     "dismiss": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "打发送走 → 解散、解雇",
       "roots": "dis(否定)-miss(发送)"
     },
     "propose": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往前放置想法 → 提出、提议",
       "roots": "pro(向前)-pose(放置)"
     },
     "reform": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次塑形 → 改革、改过自新",
       "roots": "re(再次)-form(形状)"
     },
     "daylight": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "白天的光 → 日光、白昼",
       "roots": "day(白天)-light(光)"
     },
     "install": {
@@ -549,7 +549,7 @@
     },
     "indication": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "指出并说出来 → 指示、迹象",
       "roots": "in(进入)-dic(说)-ation(名词后缀)"
     },
     "magnificent": {
@@ -564,27 +564,27 @@
     },
     "protection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前遮盖住 → 保护",
       "roots": "pro(向前)-tect(覆盖)-ion(名词后缀)"
     },
     "restrict": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往回拉紧 → 限制、约束",
       "roots": "re(回)-strict(拉紧)"
     },
     "conjunction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同连接之物 → 连接；连词",
       "roots": "con(共同)-junct(连接)-ion(名词后缀)"
     },
     "orderly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有顺序的 → 有秩序的",
       "roots": "order(顺序)-ly(形容词后缀)"
     },
     "costly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "花费大的 → 昂贵的",
       "roots": "cost(花费)-ly(形容词后缀)"
     },
     "violence": {
@@ -594,7 +594,7 @@
     },
     "succession": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跟在后面走下去 → 连续；继任",
       "roots": "suc(在...之后)-cess(走)-ion(名词后缀)"
     },
     "accordingly": {
@@ -609,17 +609,17 @@
     },
     "product": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被向前引导出的东西 → 产品；乘积",
       "roots": "pro(向前)-duct(引导)"
     },
     "particularly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "就其单个部分而言 → 特别地",
       "roots": "part(部分)-ic(形容词后缀)-ular(形容词后缀)-ly(副词后缀)"
     },
     "dominant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "掌管权力者般的 → 占优势、支配的",
       "roots": "domin(统治)-ant(形容词后缀)"
     },
     "heading": {
@@ -629,12 +629,12 @@
     },
     "framework": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "框架加工作 → 架构体系",
       "roots": "frame(框架)-work(工作)"
     },
     "undoubtedly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不被怀疑地 → 毋庸置疑地",
       "roots": "un(不)-doubted(被怀疑的)-ly(地)"
     },
     "infect": {
@@ -654,27 +654,27 @@
     },
     "employee": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被雇佣的人 → 雇员",
       "roots": "employ(雇佣)-ee(被…的人)"
     },
     "associate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝向使成同伴 → 联合，伙伴",
       "roots": "as(朝向)-soci(同伴)-ate(使成为)"
     },
     "identical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相同之物的 → 完全相同",
       "roots": "ident(相同)-ical(…的)"
     },
     "function": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "执行的行为 → 功能，运作",
       "roots": "funct(执行)-ion(行为)"
     },
     "employer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "雇佣别人的人 → 雇主",
       "roots": "employ(雇佣)-er(做…的人)"
     },
     "representative": {
@@ -689,7 +689,7 @@
     },
     "well-known": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "广为人知的 → 众所周知",
       "roots": "well(好)-known(已知的)"
     },
     "comparison": {
@@ -699,7 +699,7 @@
     },
     "heroic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "英雄般的 → 英勇的",
       "roots": "hero(英雄)-ic(…的)"
     },
     "adventure": {
@@ -714,47 +714,47 @@
     },
     "rarely": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "稀少地发生 → 很少，难得",
       "roots": "rare(稀少的)-ly(…地)"
     },
     "governor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "进行统治的人 → 州长，主管",
       "roots": "govern(统治)-or(人)"
     },
     "locate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "定于某地 → 找出位置，坐落于",
       "roots": "loc(地方)-ate(使…)"
     },
     "exterior": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更靠外的 → 外部的，外表",
       "roots": "exter(外部)-ior(比较级后缀)"
     },
     "combat": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同打斗 → 战斗",
       "roots": "com(共同)-bat(打)"
     },
     "scenery": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "场景的集合 → 风景景色",
       "roots": "scene(场景)-ry(集合名词后缀)"
     },
     "unity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "单一的性质 → 统一团结",
       "roots": "uni(单一)-ty(性质)"
     },
     "effective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "产生效果的 → 有效的",
       "roots": "effect(效果)-ive(有…性质的)"
     },
     "similarly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相似的再加地 → 类似地",
       "roots": "similar(相似的)-ly(…地)"
     },
     "convey": {
@@ -779,27 +779,27 @@
     },
     "aircraft": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "空中航行的器具 → 飞行器",
       "roots": "air(空气)-craft(飞行器)"
     },
     "automatic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自动运作的 → 自动的",
       "roots": "auto(自动)-matic(…的)"
     },
     "doubtful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满怀疑的 → 疑惑难测的",
       "roots": "doubt(怀疑)-ful(充满的)"
     },
     "opening": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打开之处或开端 → 口子，开始，空缺",
       "roots": "open(打开)-ing(动名词后缀)"
     },
     "industrial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "工业加形后缀 → 产业的",
       "roots": "industr(工业)-ial(形容词后缀)"
     },
     "circulate": {
@@ -809,7 +809,7 @@
     },
     "liberty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自由＋名词后缀 → 自由",
       "roots": "liber(自由)-ty(名词后缀)"
     },
     "confidential": {
@@ -819,12 +819,12 @@
     },
     "mankind": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "人＋种类 → 人类",
       "roots": "man(人)-kind(种类)"
     },
     "exclaim": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外喊叫 → 呼喊，惊叫",
       "roots": "ex(向外)-claim(喊叫)"
     },
     "forecast": {
@@ -834,7 +834,7 @@
     },
     "uncover": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "覆盖的反面 → 揭开盖子 → 揭露",
       "roots": "un(相反)-cover(覆盖)"
     },
     "recognize": {
@@ -844,12 +844,12 @@
     },
     "input": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放进去 → 输入",
       "roots": "in(进入)-put(放)"
     },
     "reality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "真实的性质 → 现实",
       "roots": "real(真实的)-ity(性质，状态)"
     },
     "stereotype": {
@@ -864,27 +864,27 @@
     },
     "workman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做工的人 → 工人",
       "roots": "work(工作)-man(人)"
     },
     "sunrise": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "太阳升起 → 日出",
       "roots": "sun(太阳)-rise(升起)"
     },
     "entertainment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "娱乐＋名词后缀 → 娱乐，款待",
       "roots": "entertain(娱乐)-ment(行为，结果)"
     },
     "marine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "海的 → 海生的，海军的",
       "roots": "mar(海)-ine(属于…的)"
     },
     "anyway": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "任何方式都行 → 无论如何",
       "roots": "any(任何)-way(方式)"
     },
     "routine": {
@@ -899,12 +899,12 @@
     },
     "distribute": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开分给各地 → 分发",
       "roots": "dis(分开)-tribute(分配)"
     },
     "surplus": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "多加出来的部分 → 盈余",
       "roots": "sur(超过)-plus(加)"
     },
     "correspondence": {
@@ -919,12 +919,12 @@
     },
     "librarian": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与书打交道的人 → 图书馆管理员",
       "roots": "libr(书)-arian(从事…的人)"
     },
     "reporter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把消息带回传报的人 → 记者",
       "roots": "re(再次)-port(报告)-er(人)"
     },
     "declaration": {
@@ -938,8 +938,8 @@
       "roots": "dis(否定)-close(关闭)"
     },
     "diagram": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "线条贯穿画出 → 展示全貌的图 → 图解",
       "roots": "dia(穿过)-gram(写、图)"
     },
     "torture": {
@@ -948,8 +948,8 @@
       "roots": "tort(扭曲)-ure(行为或结果)"
     },
     "prayer": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "祈祷 → 祈祷的内容与祷文",
       "roots": "pray(祈祷)-er(人或物)"
     },
     "economical": {
@@ -959,12 +959,12 @@
     },
     "prosperous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "呈现繁荣状态的 → 兴旺的",
       "roots": "prosper(繁荣)-ous(具有...的)"
     },
     "optical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与视觉有关 → 光学的",
       "roots": "optic(视觉)-al(与...有关的)"
     },
     "insurance": {
@@ -974,7 +974,7 @@
     },
     "preface": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放在书前面的部分 → 序言",
       "roots": "pre(在前)-face(面)"
     },
     "principle": {
@@ -984,7 +984,7 @@
     },
     "tedious": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "令人厌倦的 → 冗长乏味",
       "roots": "ted(厌倦)-ious(具有...的)"
     },
     "secure": {
@@ -994,7 +994,7 @@
     },
     "domestic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与家有关 → 家庭的；本国的",
       "roots": "dom(家)-estic(与...有关的)"
     },
     "deception": {
@@ -1004,12 +1004,12 @@
     },
     "basically": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以基础的方式 → 基本上",
       "roots": "basic(基础)-ally(以...方式)"
     },
     "donation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "给予的行为 → 捐赠",
       "roots": "don(给予)-ation(行为或结果)"
     },
     "immense": {
@@ -1018,13 +1018,13 @@
       "roots": "im(不)-mense(测量)"
     },
     "tension": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "拉紧伸展的状态 → 绷紧 → 紧张、张力",
       "roots": "tens(伸展)-ion(状态)"
     },
     "definite": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "定下界限 → 有了明确边界 → 明确的",
       "roots": "de(向下)-fin(界限)-ite(形容词后缀)"
     },
     "reflection": {
@@ -1039,12 +1039,12 @@
     },
     "cheerful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满愉快的 → 快乐的",
       "roots": "cheer(欢呼，愉快)-ful(充满…的)"
     },
     "misunderstand": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "错误地理解 → 误解",
       "roots": "mis(错误)-understand(理解)"
     },
     "overall": {
@@ -1054,12 +1054,12 @@
     },
     "doctoral": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "博士之人属性 → 博士的",
       "roots": "doctor(博士)-al(…的)"
     },
     "resistant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "抵抗性质的 → 抗…的",
       "roots": "resist(抵抗)-ant(具有…性质的)"
     },
     "agriculture": {
@@ -1069,12 +1069,12 @@
     },
     "painful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满疼痛 → 疼痛的",
       "roots": "pain(疼痛)-ful(充满…的)"
     },
     "enclose": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使关闭在内 → 围住圈起",
       "roots": "en(使…)-close(关闭)"
     },
     "disease": {
@@ -1084,12 +1084,12 @@
     },
     "refusal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拒绝的行为 → 拒绝",
       "roots": "refus(拒绝)-al(行为，结果)"
     },
     "technician": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搞技术的人 → 技术员",
       "roots": "technic(技术)-ian(人)"
     },
     "quotation": {
@@ -1099,12 +1099,12 @@
     },
     "downward": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝下的方向 → 向下",
       "roots": "down(向下)-ward(向...方向)"
     },
     "regulate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之合于规则 → 调节控制",
       "roots": "regul(规则)-ate(使成为)"
     },
     "hydrogen": {
@@ -1114,37 +1114,37 @@
     },
     "whoever": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无论谁 → 任何人",
       "roots": "who(谁)-ever(无论)"
     },
     "unload": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反向装载 → 卸下",
       "roots": "un(相反动作)-load(装载)"
     },
     "payment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "支付行为或结果 → 付款",
       "roots": "pay(支付)-ment(行为或结果)"
     },
     "specifically": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以具体的方式 → 明确地",
       "roots": "specific(具体的)-ally(以...方式)"
     },
     "controversial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "转向相反 → 引起争论的",
       "roots": "controvers(争论)-ial(具有...性质的)"
     },
     "hardware": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "硬的器物 → 五金件 → 计算机的硬件",
       "roots": "hard(硬的)-ware(器皿)"
     },
     "warmth": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "温暖之态 → 温暖，热情",
       "roots": "warm(温暖的)-th(状态)"
     },
     "ambulance": {
@@ -1154,27 +1154,27 @@
     },
     "priority": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更靠前者 → 优先，优先之事",
       "roots": "prior(优先的)-ity(性质)"
     },
     "philosophy": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "爱智慧 → 追求智慧的学问 → 哲学",
       "roots": "philo(爱)-sophy(智慧)"
     },
     "preventive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提前拦住 → 预防性的",
       "roots": "prevent(预防)-ive(有...性质的)"
     },
     "creative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "创造之性质 → 创造性的",
       "roots": "creat(创造)-ive(有...性质的)"
     },
     "junior": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更年轻 → 年少的，资历浅的",
       "roots": "jun(年轻)-ior(比较级)"
     },
     "allocate": {
@@ -1183,18 +1183,18 @@
       "roots": "al(向)-loc(地方)-ate(使成为)"
     },
     "standpoint": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "站立的点 → 站在哪一点上看 → 立场，观点",
       "roots": "stand(站立)-point(点)"
     },
     "primary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "排第一 → 首要的，最初的",
       "roots": "prim(第一)-ary(具有...性质的)"
     },
     "solar": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "太阳 + 形容词后缀 → 太阳的",
       "roots": "sol(太阳)-ar(与...有关的)"
     },
     "consume": {
@@ -1204,12 +1204,12 @@
     },
     "formation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "成形的行为或结果 → 形成",
       "roots": "form(形状)-ation(行为或结果)"
     },
     "triangle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "三个角 → 三角",
       "roots": "tri(三)-angle(角)"
     },
     "assure": {
@@ -1218,18 +1218,18 @@
       "roots": "as(朝向)-sure(确定)"
     },
     "merely": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "纯而唯一 → 纯到只剩一点 → 仅仅",
       "roots": "mere(仅仅)-ly(以...方式)"
     },
     "contradiction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "说相反的话 → 矛盾、反驳",
       "roots": "contra(相反)-dict(说)-ion(行为或结果)"
     },
     "editor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做编辑的人 → 编者",
       "roots": "edit(编辑)-or(做...的人)"
     },
     "survive": {
@@ -1244,7 +1244,7 @@
     },
     "unfortunately": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不幸运地 → 不幸地",
       "roots": "un(不)-fortunate(幸运的)-ly(以...方式)"
     },
     "consistent": {
@@ -1288,38 +1288,38 @@
       "roots": "ap(朝向)-point(点)-ment(行为或结果)"
     },
     "pessimistic": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "取最差的预期 → 看什么都不好 → 悲观的",
       "roots": "pessim(悲观)-istic(具有...性质的)"
     },
     "commander": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "下命令的人 → 指挥员",
       "roots": "command(命令)-er(人)"
     },
     "interrupt": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "从中间打破 → 打断、中断",
       "roots": "inter(在...之间)-rupt(打破)"
     },
     "prescribe": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先写下 → 开药方、规定",
       "roots": "pre(预先)-scribe(写)"
     },
     "accustomed": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝向习惯 → 习惯了的",
       "roots": "ac(朝向)-custom(习惯)-ed(形容词后缀)"
     },
     "combination": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把两个放在一起 → 结合、化合",
       "roots": "com(共同)-bin(两个)-ation(名词后缀)"
     },
     "obtain": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拿住到手 → 获得",
       "roots": "ob(加强)-tain(拿住)"
     },
     "curiosity": {
@@ -1328,8 +1328,8 @@
       "roots": "cur(关心)-iosity(名词后缀)"
     },
     "workshop": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "工作场所 → 车间 → 研讨会",
       "roots": "work(工作)-shop(场所)"
     },
     "resist": {
@@ -1339,12 +1339,12 @@
     },
     "illegal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在合法上加否定 → 非法",
       "roots": "il(不)-legal(合法的)"
     },
     "formal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "合乎形式 → 正式的",
       "roots": "form(形式)-al(形容词后缀)"
     },
     "congratulate": {
@@ -1353,13 +1353,13 @@
       "roots": "con(共同)-gratul(祝贺)-ate(动词后缀)"
     },
     "rainbow": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "雨后天上的弓形 → 彩虹",
       "roots": "rain(雨)-bow(弓)"
     },
     "salesman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做销售的人 → 售货员、推销员",
       "roots": "sales(销售)-man(人)"
     },
     "interference": {
@@ -1374,22 +1374,22 @@
     },
     "altitude": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "高的程度 → 高度、海拔",
       "roots": "alt(高)-itude(名词后缀)"
     },
     "classify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "归入类别 → 分类",
       "roots": "class(类别)-ify(使成为)"
     },
     "critical": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "爱挑剔批评 → 关键处一评定生死 → 决定性的",
       "roots": "critic(批评)-al(形容词后缀)"
     },
     "elsewhere": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "别的地方 → 在别处",
       "roots": "else(其他)-where(哪里)"
     },
     "exceedingly": {
@@ -1399,42 +1399,42 @@
     },
     "introduction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向内引导 → 引入、介绍",
       "roots": "intro(向内)-duct(引导)-ion(行为)"
     },
     "process": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前走 → 走的进程 → 过程",
       "roots": "pro(向前)-cess(走)"
     },
     "philosopher": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "爱智慧的人 → 哲学家",
       "roots": "philo(爱)-soph(智慧)-er(人)"
     },
     "concentration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "聚向同一中心 → 集中、专注",
       "roots": "con(共同)-centr(中心)-ation(行为)"
     },
     "encounter": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "使正对着 → 撞个对面 → 遭遇",
       "roots": "en(使)-counter(相对)"
     },
     "colleague": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "词形经古法语演变，联盟义已断，别硬推，直接记“同事”",
       "roots": "col(共同)-league(联盟)"
     },
     "gratitude": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "怀感激之情的状态 → 感恩",
       "roots": "grat(感激)-itude(状态)"
     },
     "interaction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相互行动 → 相互作用",
       "roots": "inter(相互)-action(行动)"
     },
     "apartment": {
@@ -1454,7 +1454,7 @@
     },
     "developmental": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "发展 + 名词后缀 + 的 → 发展的",
       "roots": "develop(发展)-ment(行为)-al(的)"
     },
     "underline": {
@@ -1464,17 +1464,17 @@
     },
     "innocent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不伤害 → 无害、清白的",
       "roots": "in(不)-noc(伤害)-ent(的)"
     },
     "dental": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "牙齿 + 的 → 牙齿的",
       "roots": "dent(牙齿)-al(属于…的)"
     },
     "predictable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先说出、可做到 → 可预料的",
       "roots": "pre(预先)-dict(说)-able(可…的)"
     },
     "diverse": {
@@ -1484,7 +1484,7 @@
     },
     "railway": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "铁轨铺成的路 → 铁路",
       "roots": "rail(铁轨)-way(路)"
     },
     "preference": {
@@ -1499,12 +1499,12 @@
     },
     "active": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "行动着的 → 活跃的",
       "roots": "act(行动)-ive(有…性质的)"
     },
     "whichever": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无论哪个都行 → 无论哪个",
       "roots": "which(哪个)-ever(无论)"
     },
     "senior": {
@@ -1514,7 +1514,7 @@
     },
     "flexible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可弯曲 → 易弯、灵活",
       "roots": "flex(弯曲)-ible(可…的)"
     },
     "relative": {
@@ -1524,12 +1524,12 @@
     },
     "treatment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "对待 + 结果 → 对待、治疗",
       "roots": "treat(对待)-ment(行为或结果)"
     },
     "pluralism": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "复数的 → 多元主义",
       "roots": "plural(复数)-ism(主义)"
     },
     "influential": {
@@ -1539,32 +1539,32 @@
     },
     "honourable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有荣誉的 → 可敬的",
       "roots": "honour(荣誉)-able(能…的)"
     },
     "characteristic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有特征的 → 典型的",
       "roots": "character(特征)-istic(具有…性质的)"
     },
     "involvement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "卷入其中 → 涉及，牵连",
       "roots": "involve(涉及)-ment(行为或结果)"
     },
     "unlike": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不像 → 不同的",
       "roots": "un(不)-like(像)"
     },
     "hearing": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "听的能力 → 听觉",
       "roots": "hear(听)-ing(行为或结果)"
     },
     "acquisition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "加强式获得 → 获得",
       "roots": "ac(加强)-quisit(获得)-ion(行为或结果)"
     },
     "deadline": {
@@ -1574,27 +1574,27 @@
     },
     "so-called": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "如此被称呼 → 所谓的",
       "roots": "so(如此)-called(被称为)"
     },
     "emotional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关于情感的 → 情绪的",
       "roots": "emotion(情感)-al(…的)"
     },
     "operational": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "操作上的 → 可运转的",
       "roots": "operation(操作)-al(…的)"
     },
     "involve": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "卷进去 → 使卷入、牵涉",
       "roots": "in(进入)-volve(卷)"
     },
     "noticeable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能被注意到的 → 显而易见",
       "roots": "notice(注意)-able(能…的)"
     },
     "complicated": {
@@ -1614,17 +1614,17 @@
     },
     "compete": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同去争取 → 竞争、比赛",
       "roots": "com(共同)-pete(寻求)"
     },
     "accountant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "管账目的人 → 会计",
       "roots": "account(账目)-ant(人)"
     },
     "recreational": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "娱乐 → 加形容词后缀 → 娱乐的",
       "roots": "recreation(娱乐)-al(形容词后缀)"
     },
     "passport": {
@@ -1634,7 +1634,7 @@
     },
     "considerate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "多替别人考虑 → 体贴",
       "roots": "consider(考虑)-ate(形容词后缀)"
     },
     "highway": {
@@ -1649,7 +1649,7 @@
     },
     "finally": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "最后的 → 加副词后缀 → 最后地",
       "roots": "final(最后的)-ly(副词后缀)"
     },
     "conviction": {
@@ -1658,8 +1658,8 @@
       "roots": "convict(定罪)-ion(名词后缀)"
     },
     "scholar": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "源自希腊语学习一词，历史演变，直接记「学者」",
       "roots": "schol(学习)-ar(人)"
     },
     "regarding": {
@@ -1669,77 +1669,77 @@
     },
     "acceptance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "接受的行为 → 接受、认可",
       "roots": "accept(接受)-ance(名词后缀)"
     },
     "beneficial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做好事 → 有益的",
       "roots": "bene(好)-fic(做)-ial(形容词后缀)"
     },
     "confusion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同倒入一处 → 混作一团 → 困惑",
       "roots": "con(共同)-fus(倒)-ion(名词后缀)"
     },
     "landlord": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "土地的领主 → 地主、房东",
       "roots": "land(土地)-lord(领主)"
     },
     "additional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "添加加上后缀 → 附加的",
       "roots": "addition(添加)-al(形容词后缀)"
     },
     "endless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无结束 → 没完没了",
       "roots": "end(结束)-less(无)"
     },
     "expectation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "期待之结果 → 期望、预期",
       "roots": "expect(期待)-ation(名词后缀)"
     },
     "duration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "持续之事 → 持续时间",
       "roots": "dur(持续)-ation(名词后缀)"
     },
     "plantation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "种植之地 → 种植园",
       "roots": "plant(种植)-ation(名词后缀)"
     },
     "nuclear": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "核加后缀 → 核的、核心的",
       "roots": "nucle(核)-ar(形容词后缀)"
     },
     "reception": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "接收之事 → 接待、招待会",
       "roots": "recept(接收)-ion(名词后缀)"
     },
     "outward": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝外之向 → 向外的、外表的",
       "roots": "out(向外)-ward(方向)"
     },
     "poetry": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "诗人写出的东西 → 诗歌",
       "roots": "poet(诗人)-ry(名词后缀)"
     },
     "owner": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拥有的人 → 物主",
       "roots": "own(拥有)-er(人)"
     },
     "spelling": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拼写的行为或方式 → 拼写法",
       "roots": "spell(拼写)-ing(动名词后缀)"
     },
     "relax": {
@@ -1754,12 +1754,12 @@
     },
     "postage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "邮政收取的费用 → 邮费",
       "roots": "post(邮政)-age(费用)"
     },
     "material": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "关乎物质的东西 → 实体的 → 也指材料",
       "roots": "mater(物质)-ial(形容词后缀)"
     },
     "universe": {
@@ -1774,17 +1774,17 @@
     },
     "inherit": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "进入继承关系 → 继承",
       "roots": "in(进入)-herit(继承)"
     },
     "injection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "投进体内 → 注射",
       "roots": "in(进入)-ject(投掷)-ion(行为、结果)"
     },
     "invincible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不可能被征服的 → 无敌的",
       "roots": "in(不)-vinc(征服)-ible(可…的)"
     },
     "discount": {
@@ -1793,13 +1793,13 @@
       "roots": "dis(否定、除去)-count(计算)"
     },
     "convert": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "一起翻转过去 → 形态转变 → 转化",
       "roots": "con(共同)-vert(转)"
     },
     "construct": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同搭建起来 → 建造",
       "roots": "con(共同)-struct(建造)"
     },
     "superficial": {
@@ -1809,37 +1809,37 @@
     },
     "division": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开的行为结果 → 分，分歧",
       "roots": "di(分开)-vis(分)-ion(行为、结果)"
     },
     "navigation": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "驱动船前行 → 掌控行进方向 → 航行，导航",
       "roots": "nav(船)-ig(驱动)-ation(行为、过程)"
     },
     "action": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "行动行为本身 → 行动，作用",
       "roots": "act(行动)-ion(行为、结果)"
     },
     "kindness": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "仁慈的性质 → 仁慈，好意",
       "roots": "kind(仁慈的)-ness(性质、状态)"
     },
     "adoptive": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "朝向而选择收下 → 收养关系的，采用的",
       "roots": "ad(朝向)-opt(选择)-ive(有…性质的)"
     },
     "electrical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与电有关的 → 电的，电气的",
       "roots": "electr(电)-ical(与…有关的)"
     },
     "sensitive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有感觉性质的 → 敏感的",
       "roots": "sens(感觉)-itive(有…性质的)"
     },
     "protest": {
@@ -1849,7 +1849,7 @@
     },
     "classification": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为类别 → 分类，级别",
       "roots": "class(类别)-ific(使成为)-ation(行为、过程)"
     },
     "vacant": {
@@ -1859,12 +1859,12 @@
     },
     "physicist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "从事物理的人 → 物理学家",
       "roots": "physic(物理)-ist(从事…的人)"
     },
     "underground": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "地面之下 → 地下的，秘密的",
       "roots": "under(在…之下)-ground(地面)"
     },
     "impression": {
@@ -1874,12 +1874,12 @@
     },
     "baseball": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "垒上打的球 → 棒球",
       "roots": "base(基础)-ball(球)"
     },
     "machinery": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "机器的集合 → 机器总称",
       "roots": "machin(机器)-ery(集合名词)"
     },
     "upset": {
@@ -1889,7 +1889,7 @@
     },
     "inference": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带进来得出 → 推断出的结论",
       "roots": "in(进入)-fer(带来)-ence(名词后缀)"
     },
     "notify": {
@@ -1904,17 +1904,17 @@
     },
     "accumulate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝一处使堆积 → 积累",
       "roots": "ac(朝向)-cumul(堆积)-ate(使成为)"
     },
     "nourish": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使得到滋养 → 养育",
       "roots": "nour(滋养)-ish(使成为)"
     },
     "cigarette": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "小号雪茄 → 香烟",
       "roots": "cigar(雪茄)-ette(小)"
     },
     "positive": {
@@ -1923,8 +1923,8 @@
       "roots": "posit(放置)-ive(有…性质的)"
     },
     "favourite": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "最受喜爱的 → 偏爱的心头好",
       "roots": "favour(喜爱)-ite(最…的)"
     },
     "prospect": {
@@ -1934,17 +1934,17 @@
     },
     "comparable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可共同比较的 → 类似的",
       "roots": "com(共同)-par(比较)-able(可…的)"
     },
     "specialize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使走向专门 → 专攻一门",
       "roots": "special(专门的)-ize(使成为)"
     },
     "rotate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之旋转 → 转动",
       "roots": "rot(旋转)-ate(使成为)"
     },
     "subject": {
@@ -1964,12 +1964,12 @@
     },
     "arrangement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "安排加名词后缀 → 安排、整理",
       "roots": "arrange(安排)-ment(名词后缀)"
     },
     "continuous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "继续加形容词后缀 → 连续不断的",
       "roots": "continu(继续)-ous(形容词后缀)"
     },
     "opponent": {
@@ -1979,7 +1979,7 @@
     },
     "backward": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向后加方向后缀 → 向后的",
       "roots": "back(向后)-ward(向...方向)"
     },
     "residence": {
@@ -1994,7 +1994,7 @@
     },
     "intensive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "强烈加形容词后缀 → 加强精深的",
       "roots": "intens(强烈)-ive(形容词后缀)"
     },
     "combine": {
@@ -2019,27 +2019,27 @@
     },
     "establishment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "建立加名词后缀 → 建立、机构",
       "roots": "establish(建立)-ment(名词后缀)"
     },
     "pressure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "压加名词后缀 → 压力、压强",
       "roots": "press(压)-ure(名词后缀)"
     },
     "painter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "绘画加表人后缀 → 画工、画家",
       "roots": "paint(绘画)-er(人)"
     },
     "millimetre": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "千分之一加米 → 毫米",
       "roots": "milli(千分之一)-metre(米)"
     },
     "specialist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "专门的加表人后缀 → 专家",
       "roots": "special(专门的)-ist(人)"
     },
     "infer": {
@@ -2069,17 +2069,17 @@
     },
     "nonsense": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有意义的话 → 胡说、废话",
       "roots": "non(不)-sense(意义)"
     },
     "transform": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "转变形状 → 使改观、变换",
       "roots": "trans(转变)-form(形状)"
     },
     "leadership": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "领导者的身份 → 领导",
       "roots": "leader(领导者)-ship(身份或状态)"
     },
     "physical": {
@@ -2089,117 +2089,117 @@
     },
     "spokesman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "发言的人 → 发言人",
       "roots": "spokes(发言)-man(人)"
     },
     "equation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使两边相等的东西 → 等式、方程",
       "roots": "equat(相等)-ion(名词后缀)"
     },
     "impressive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能给人印象的 → 印象深刻的",
       "roots": "impress(给…印象)-ive(形容词后缀)"
     },
     "structure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "建造出来的东西 → 结构、构造",
       "roots": "struct(建造)-ure(名词后缀)"
     },
     "intensity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "强烈的程度 → 强度、剧烈",
       "roots": "intens(强烈)-ity(名词后缀)"
     },
     "extraordinary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "超出普通 → 非同寻常的",
       "roots": "extra(超出)-ordinary(普通的)"
     },
     "concerning": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "涉及之事 → 关于",
       "roots": "concern(涉及)-ing(介词后缀)"
     },
     "attraction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "吸引的行为与结果 → 吸引力",
       "roots": "attract(吸引)-ion(名词后缀)"
     },
     "conventional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按惯例来的 → 常规的",
       "roots": "convention(惯例)-al(形容词后缀)"
     },
     "regulation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "调节、管控的结果 → 规章",
       "roots": "regulat(调节)-ion(名词后缀)"
     },
     "circulation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "循环流动 → 循环、流通",
       "roots": "circulat(循环)-ion(名词后缀)"
     },
     "suburb": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "城市近旁之地 → 郊区",
       "roots": "sub(下)-urb(城市)"
     },
     "simplify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使变得简单 → 简化",
       "roots": "simpl(简单)-ify(使...化)"
     },
     "invention": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "发明出来的东西 → 发明",
       "roots": "invent(发明)-ion(行为/结果)"
     },
     "psychological": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关于心理的 → 心理的",
       "roots": "psycho(心理)-logical(...学的)"
     },
     "contribution": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同出力之果 → 贡献",
       "roots": "contribut(贡献)-ion(行为/结果)"
     },
     "marxist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "马克思的信奉者 → 主义者",
       "roots": "marx(马克思)-ist(主义者)"
     },
     "meaning": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "心中所想之意 → 意义",
       "roots": "mean(意思)-ing(行为/结果)"
     },
     "magnetic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "磁铁的 → 磁的；像磁铁般吸引人",
       "roots": "magnet(磁铁)-ic(形容词后缀)"
     },
     "resident": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "居住者 → 居民的；住院的",
       "roots": "resid(居住)-ent(人/形容词后缀)"
     },
     "receiver": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "接收之物 → 听筒、接收器",
       "roots": "receiv(接收)-er(物/人)"
     },
     "outer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更靠外 → 外面的",
       "roots": "out(外面)-er(比较级)"
     },
     "fluent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "流淌般顺畅 → 流利的",
       "roots": "flu(流)-ent(形容词后缀)"
     },
     "shortcoming": {
@@ -2219,7 +2219,7 @@
     },
     "fireman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与火打交道的人 → 消防员",
       "roots": "fire(火)-man(人)"
     },
     "ministry": {
@@ -2228,8 +2228,8 @@
       "roots": "minist(服务)-ry(场所、领域)"
     },
     "religious": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "宗教本指郑重绑定的信仰 → 虔诚的",
       "roots": "religi(宗教)-ous(具有…性质的)"
     },
     "prominent": {
@@ -2243,18 +2243,18 @@
       "roots": "out(向外)-set(放置)"
     },
     "association": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "联合起来的人事 → 团体、协会",
       "roots": "associ(联合)-ation(行为、状态)"
     },
     "global": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "球的 → 全球的整体的",
       "roots": "glob(球)-al(具有…性质的)"
     },
     "entitle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有题名 → 给题名；使有权 → 给权利",
       "roots": "en(使)-title(标题、权利)"
     },
     "outline": {
@@ -2269,37 +2269,37 @@
     },
     "excess": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走出界限 → 超出 → 过量",
       "roots": "ex(超出)-cess(走)"
     },
     "perspective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "贯穿地看过去 → 视角、透视",
       "roots": "per(贯穿)-spect(看)-ive(具有…性质的)"
     },
     "relationship": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "相互关联牵连的状态 → 关系",
       "roots": "relation(关系)-ship(状态)"
     },
     "equality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相等的性质 → 平等",
       "roots": "equal(相等)-ity(性质)"
     },
     "destruction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把建好的拆掉 → 破坏",
       "roots": "de(去除)-struct(建造)-ion(行为、状态)"
     },
     "dictation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "说出让人记下 → 口授、听写",
       "roots": "dict(说)-ation(行为、状态)"
     },
     "expression": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把内在压出到外面 → 表达",
       "roots": "express(表达)-ion(行为、状态)"
     },
     "invade": {
@@ -2308,33 +2308,33 @@
       "roots": "in(进入)-vade(走)"
     },
     "reaction": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "往回的行动 → 对刺激作出回应 → 反应",
       "roots": "re(再次)-action(行动)"
     },
     "childhood": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "孩子的状态 → 童年",
       "roots": "child(孩子)-hood(状态)"
     },
     "accordance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "心相合的状态 → 一致",
       "roots": "accord(一致)-ance(状态)"
     },
     "democracy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "人民+统治 → 由人民做主的制度",
       "roots": "demo(人民)-cracy(统治)"
     },
     "transportation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨地搬运的行为 → 运输",
       "roots": "trans(跨越)-port(搬运)-ation(行为)"
     },
     "extensive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外伸展开的 → 广阔广泛",
       "roots": "ex(向外)-tens(伸展)-ive(有...性质的)"
     },
     "congratulation": {
@@ -2344,7 +2344,7 @@
     },
     "definitely": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "明确地 → 一定地，肯定地",
       "roots": "definite(明确的)-ly(地)"
     },
     "inspire": {
@@ -2369,22 +2369,22 @@
     },
     "approximate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向接近靠拢 → 大约的，近似",
       "roots": "ap(向)-proximate(接近)"
     },
     "afterward": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝之后的方向 → 后来",
       "roots": "after(之后)-ward(向)"
     },
     "project": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向前投出 → 图样投到眼前 → 方案、工程",
       "roots": "pro(向前)-ject(投掷)"
     },
     "independence": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不依赖的状态 → 独立自主",
       "roots": "in(不)-depend(依赖)-ence(状态)"
     },
     "coordination": {
@@ -2393,8 +2393,8 @@
       "roots": "co(共同)-ordin(顺序)-ation(行为)"
     },
     "presentation": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "呈到面前 → 展示、报告、介绍",
       "roots": "present(呈现)-ation(行为)"
     },
     "diameter": {
@@ -2409,7 +2409,7 @@
     },
     "impatient": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不耐心 → 不耐烦、急躁",
       "roots": "im(不，无)-patient(耐心的)"
     },
     "owing": {
@@ -2419,32 +2419,32 @@
     },
     "collection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "收集在一起 → 收藏品",
       "roots": "collect(收集)-ion(名词后缀)"
     },
     "gardener": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "照料花园的人 → 园丁",
       "roots": "garden(花园)-er(人)"
     },
     "finding": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "发现所得 → 调查结果",
       "roots": "find(发现)-ing(名词后缀)"
     },
     "laboratory": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "劳动做工的场所 → 实验室",
       "roots": "labor(劳动)-atory(场所)"
     },
     "inspect": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向内细看 → 检查",
       "roots": "in(向内)-spect(看)"
     },
     "systematical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "依系统安排 → 有计划的",
       "roots": "system(系统)-atical(形容词后缀)"
     },
     "farewell": {
@@ -2459,12 +2459,12 @@
     },
     "poisonous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带毒的 → 有毒的",
       "roots": "poison(毒)-ous(形容词后缀)"
     },
     "assistance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "帮助之行 → 协助",
       "roots": "assist(帮助)-ance(名词后缀)"
     },
     "organic": {
@@ -2474,12 +2474,12 @@
     },
     "steamer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "靠蒸汽驱动的船 → 汽船",
       "roots": "steam(蒸汽)-er(做…的人或物)"
     },
     "recently": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不久前才发生 → 最近",
       "roots": "recent(最近的)-ly(…地)"
     },
     "overlook": {
@@ -2489,12 +2489,12 @@
     },
     "politician": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搞政治的人 → 政治家、政客",
       "roots": "politic(政治的)-ian(从事…的人)"
     },
     "incredible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不可信 → 难以置信",
       "roots": "in(不)-credible(可信的)"
     },
     "layout": {
@@ -2504,22 +2504,22 @@
     },
     "imaginary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "想象出来的 → 假想的",
       "roots": "imagin(想象)-ary(与...有关的)"
     },
     "removal": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向后移动 → 移走 → 除去、搬迁",
       "roots": "re(再，又)-mov(移动)-al(…的行为)"
     },
     "sunshine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "太阳照耀 → 阳光",
       "roots": "sun(太阳)-shine(照耀)"
     },
     "achievement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "完成的结果 → 成就",
       "roots": "achieve(完成)-ment(…的行为或结果)"
     },
     "desirable": {
@@ -2529,22 +2529,22 @@
     },
     "preparation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先备好 → 准备",
       "roots": "pre(预先)-par(准备)-ation(…的行为或结果)"
     },
     "reliable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能够依靠 → 可靠的",
       "roots": "reli(依赖)-able(能够...的)"
     },
     "elevator": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "升高之物 → 电梯",
       "roots": "elev(升高)-ator(做…的物)"
     },
     "enable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之能够 → 使可能",
       "roots": "en(使)-able(能够)"
     },
     "profession": {
@@ -2554,17 +2554,17 @@
     },
     "calculator": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "计算的物件 → 计算器",
       "roots": "calcul(计算)-ator(做…的物)"
     },
     "biology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生命之学 → 生物学",
       "roots": "bio(生命)-logy(学科)"
     },
     "compress": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起压 → 压缩",
       "roots": "com(共同)-press(压)"
     },
     "constitute": {
@@ -2574,22 +2574,22 @@
     },
     "imagination": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "想象的行为结果 → 想象力",
       "roots": "imagin(想象)-ation(行为/结果)"
     },
     "resistance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "站在反对面 → 抵抗",
       "roots": "re(反对)-sist(站立)-ance(状态)"
     },
     "underneath": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在下＋下方 → 在底下",
       "roots": "under(在…下)-neath(下方)"
     },
     "nursery": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "护理的场所 → 托儿所",
       "roots": "nurse(护理)-ry(场所)"
     },
     "convince": {
@@ -2604,7 +2604,7 @@
     },
     "prolong": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前拉长 → 延长",
       "roots": "pro(向前)-long(长)"
     },
     "distress": {
@@ -2614,37 +2614,37 @@
     },
     "extension": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "伸展的结果 → 延长，分机",
       "roots": "extens(伸展)-ion(行为/结果)"
     },
     "signature": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "作标记之行为结果 → 签名",
       "roots": "sign(标记)-ature(行为/结果)"
     },
     "republican": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共和国的 → 共和政体的；共和党人",
       "roots": "republic(共和国)-an(…的/人)"
     },
     "literary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "文字的 → 与文字相关 → 文学的",
       "roots": "liter(文字)-ary(…的)"
     },
     "architect": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "首要的建造者 → 建筑师",
       "roots": "archi(首要)-tect(建造者)"
     },
     "forehead": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "头的前部 → 额头",
       "roots": "fore(前部)-head(头)"
     },
     "classical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "古典的、第一流的 → 经典的",
       "roots": "classic(古典)-al(…的)"
     },
     "foundation": {
@@ -2659,12 +2659,12 @@
     },
     "naturally": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自然地 → 天生地；当然",
       "roots": "natural(自然的)-ly(…地)"
     },
     "flexibility": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可弯曲之性 → 柔韧性；灵活性",
       "roots": "flex(弯曲)-ibility(可…性)"
     },
     "identity": {
@@ -2674,17 +2674,17 @@
     },
     "installation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放进去安好 → 安装；装置",
       "roots": "in(进入)-stall(放置)-ation(行为/结果)"
     },
     "verify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为真实 → 证实，查证",
       "roots": "veri(真实)-fy(使成为)"
     },
     "collective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同收集到一起 → 集体的",
       "roots": "col(共同)-lect(收集)-ive(有...性质的)"
     },
     "excursion": {
@@ -2704,7 +2704,7 @@
     },
     "sympathize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同感受他人情感 → 同情，体谅",
       "roots": "sym(共同)-path(感情)-ize(使成为)"
     },
     "agency": {
@@ -2714,7 +2714,7 @@
     },
     "railroad": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "铁轨铺成的路 → 铁路",
       "roots": "rail(铁轨)-road(路)"
     },
     "fascinating": {
@@ -2724,22 +2724,22 @@
     },
     "appearance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "出现的状态 → 出现；外表",
       "roots": "appear(出现)-ance(状态)"
     },
     "anonymous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有名字的 → 匿名的",
       "roots": "an(无)-onym(名字)-ous(有...性质的)"
     },
     "fisherman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以捕鱼为业的人 → 渔夫",
       "roots": "fish(鱼)-er(人)-man(男人)"
     },
     "existence": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "存在之态 → 存在，生存",
       "roots": "exist(存在)-ence(状态)"
     },
     "minority": {
@@ -2749,42 +2749,42 @@
     },
     "graceful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满优雅 → 优美的，得体的",
       "roots": "grace(优雅)-ful(充满…的)"
     },
     "fourfold": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "四重折叠 → 四倍",
       "roots": "four(四)-fold(倍)"
     },
     "preferable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更喜欢的 → 更可取的",
       "roots": "prefer(更喜欢)-able(可…的)"
     },
     "reference": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "参考引用之物 → 参考，引文",
       "roots": "refer(参考)-ence(名词后缀)"
     },
     "arrange": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝向并排好 → 安排、整理",
       "roots": "ar(朝向)-range(排列)"
     },
     "publicity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "公众的属性 → 公众注意、宣传",
       "roots": "public(公众的)-ity(名词后缀)"
     },
     "depart": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开离去 → 离开、出发",
       "roots": "de(离开)-part(部分)"
     },
     "capture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "抓住之后的行为 → 捕获、夺得",
       "roots": "capt(抓)-ure(名词后缀)"
     },
     "commitment": {
@@ -2794,12 +2794,12 @@
     },
     "manufacture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "用手做出来 → 制造",
       "roots": "manu(手)-fact(做)-ure(名词后缀)"
     },
     "replacement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "代替的行为或人 → 更换、替代者",
       "roots": "replace(代替)-ment(名词后缀)"
     },
     "insure": {
@@ -2809,7 +2809,7 @@
     },
     "membership": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "成员身份 → 会籍、全体会员",
       "roots": "member(成员)-ship(身份)"
     },
     "platform": {
@@ -2818,38 +2818,38 @@
       "roots": "plat(平坦)-form(形状)"
     },
     "network": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "网连成一体 → 网状物→广播网→网络",
       "roots": "net(网)-work(工作)"
     },
     "modernization": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "变现代的过程 → 现代化",
       "roots": "modern(现代的)-ization(…化)"
     },
     "criminology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "犯罪之学 → 犯罪学",
       "roots": "crimin(犯罪)-ology(…学)"
     },
     "assistant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "帮助的人 → 助手",
       "roots": "assist(帮助)-ant(人)"
     },
     "command": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同托付指令 → 命令，指挥",
       "roots": "com(共同)-mand(命令)"
     },
     "newsstand": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "卖新闻的摊位 → 报摊",
       "roots": "news(新闻)-stand(摊位)"
     },
     "worthless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有价值 → 无价值的",
       "roots": "worth(价值)-less(无)"
     },
     "performance": {
@@ -2864,42 +2864,42 @@
     },
     "variable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能变化的 → 易变的，变量",
       "roots": "vari(变化)-able(能…的)"
     },
     "growth": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生长出来的结果 → 增长",
       "roots": "grow(生长)-th(名词后缀)"
     },
     "landscape": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "土地上的景色 → 风景",
       "roots": "land(土地)-scape(景色)"
     },
     "normally": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "合乎常规之态 → 按常理行事 → 通常",
       "roots": "normal(正常的)-ly(副词后缀)"
     },
     "exception": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拿出来的那份 → 例外",
       "roots": "ex(出)-cept(拿)-ion(名词后缀)"
     },
     "temporary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与时间相关的、只占一时 → 暂时的",
       "roots": "tempor(时间)-ary(…的)"
     },
     "desperate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "去掉希望 → 绝望的、不顾一切的",
       "roots": "de(去掉)-sper(希望)-ate(形容词后缀)"
     },
     "leading": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "领导 → 带头的、最主要的",
       "roots": "lead(领导)-ing(形容词后缀)"
     },
     "accuracy": {
@@ -2919,12 +2919,12 @@
     },
     "absent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不在场 → 缺席的",
       "roots": "ab(离开)-sent(存在)"
     },
     "understanding": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "理解 → 体谅的、通情达理",
       "roots": "understand(理解)-ing(动名词后缀)"
     },
     "instruct": {
@@ -2944,37 +2944,37 @@
     },
     "handwriting": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "手书写出 → 笔迹、书法",
       "roots": "hand(手)-writing(书写)"
     },
     "proportional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有比例 → 成比例的",
       "roots": "proportion(比例)-al(形容词后缀)"
     },
     "packet": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打包的小件 → 小包、小盒",
       "roots": "pack(包)-et(小东西)"
     },
     "airport": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "空中的港口 → 机场",
       "roots": "air(空中)-port(港口)"
     },
     "courtyard": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "庭院里的院子 → 庭院、院子",
       "roots": "court(庭院)-yard(院子)"
     },
     "nationality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "国家的属性 → 国籍、民族",
       "roots": "nation(国家)-al(形容词后缀)-ity(名词后缀)"
     },
     "selection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "选出 → 选择、精选品",
       "roots": "select(选择)-ion(名词后缀)"
     },
     "endure": {
@@ -2994,7 +2994,7 @@
     },
     "appropriate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝着恰当 → 适当的",
       "roots": "ap(向)-propri(适当的)-ate(形容词后缀)"
     },
     "providing": {
@@ -3009,7 +3009,7 @@
     },
     "measurement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "测量的结果 → 测量、尺寸",
       "roots": "measure(测量)-ment(名词后缀)"
     },
     "optimistic": {
@@ -3019,52 +3019,52 @@
     },
     "particle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一小部分 → 微粒",
       "roots": "part(部分)-icle(小东西)"
     },
     "aggressive": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "朝着对方走去 → 步步逼近 → 侵略的、好斗的",
       "roots": "ag(向)-gress(走)-ive(形容词后缀)"
     },
     "musician": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搞音乐的人 → 音乐家",
       "roots": "music(音乐)-ian(人)"
     },
     "minimize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之变小 → 最小化",
       "roots": "mini(小)-mize(使...化)"
     },
     "descend": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向下爬 → 下来、下降",
       "roots": "de(向下)-scend(爬)"
     },
     "density": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "密集的程度 → 密度",
       "roots": "dens(密集)-ity(名词后缀)"
     },
     "logical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "依推理链条说话 → 合理的",
       "roots": "log(逻辑)-ical(形容词后缀)"
     },
     "characterize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有特征化 → 以…为特征；描述特性",
       "roots": "character(特征)-ize(使...化)"
     },
     "handbag": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "手提的包 → 手提包",
       "roots": "hand(手)-bag(包)"
     },
     "invasion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走进去 → 入侵，侵犯",
       "roots": "in(进入)-vas(走)-ion(名词后缀)"
     },
     "register": {
@@ -3074,17 +3074,17 @@
     },
     "restless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有休息 → 静不下来，不安",
       "roots": "rest(休息)-less(无)"
     },
     "persuasive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把劝告贯穿进去 → 有说服力的",
       "roots": "per(贯穿)-suas(劝告)-ive(形容词后缀)"
     },
     "communicate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共用公共 → 交流，传达",
       "roots": "com(共同)-mun(公共)-icate(动词后缀)"
     },
     "official": {
@@ -3094,22 +3094,22 @@
     },
     "historical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与历史有关 → 历史的",
       "roots": "histor(历史)-ical(与...有关的)"
     },
     "repetition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次寻求 → 反复，重复",
       "roots": "re(再次)-pet(寻求)-ition(行为或过程)"
     },
     "fortunately": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以幸运的方式 → 幸亏，幸运地",
       "roots": "fortunate(幸运的)-ly(以...方式)"
     },
     "transmission": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "发送跨越过去 → 传送，传播",
       "roots": "trans(跨越)-miss(发送)-ion(行为或过程)"
     },
     "shortage": {
@@ -3134,7 +3134,7 @@
     },
     "world-wide": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "世界那样宽 → 遍及全球的",
       "roots": "world(世界)-wide(广泛的)"
     },
     "consent": {
@@ -3149,12 +3149,12 @@
     },
     "typewriter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打字的书写者 → 打字机",
       "roots": "type(打字)-writer(书写者)"
     },
     "helpless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有帮助 → 无助的",
       "roots": "help(帮助)-less(没有)"
     },
     "respect": {
@@ -3164,7 +3164,7 @@
     },
     "guideline": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "指引的线 → 指导方针",
       "roots": "guide(指导)-line(线)"
     },
     "exchange": {
@@ -3179,42 +3179,42 @@
     },
     "private": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与公众隔绝 → 归个人所有 → 私人的",
       "roots": "priv(私人的)-ate(具有...的)"
     },
     "breakdown": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打破倒下 → 垮掉、故障",
       "roots": "break(打破)-down(向下)"
     },
     "overtake": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "从上面取过去 → 追上超过 → 突然降临",
       "roots": "over(超过)-take(拿，取)"
     },
     "overnight": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨过一整夜 → 通宵；一夜之间突然",
       "roots": "over(超过)-night(夜晚)"
     },
     "undo": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反着做 → 解开、撤销",
       "roots": "un(否定)-do(做)"
     },
     "mixture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "混合的结果 → 混合物",
       "roots": "mix(混合)-ture(行为或结果)"
     },
     "democratic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "人民加统治 → 民主的",
       "roots": "demo(人民)-crat(统治)-ic(的)"
     },
     "recorder": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再记录之器 → 录音机、记录仪",
       "roots": "re(回，再)-cord(记录)-er(人或物)"
     },
     "identify": {
@@ -3224,17 +3224,17 @@
     },
     "embrace": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "收进双臂之中 → 拥抱",
       "roots": "em(进入)-brace(手臂)"
     },
     "slippery": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有滑的性质 → 滑的，引申狡猾的",
       "roots": "slipp(滑)-ery(有…性质的)"
     },
     "modify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为另一方式 → 修改",
       "roots": "mod(方式)-ify(使成为)"
     },
     "environment": {
@@ -3249,12 +3249,12 @@
     },
     "progressive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前行走 → 前进的、渐进的",
       "roots": "pro(向前)-gress(行走)-ive(有…性质的)"
     },
     "reservoir": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再保存之所 → 水库、蓄水池",
       "roots": "re(回，再)-serv(保存)-oir(场所)"
     },
     "atmosphere": {
@@ -3264,37 +3264,37 @@
     },
     "decorate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使完全装饰 → 装饰",
       "roots": "de(完全)-cor(装饰)-ate(使成为)"
     },
     "copyright": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "复制之权利 → 版权",
       "roots": "copy(复制)-right(权利)"
     },
     "biotechnology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生物加技术 → 生物工艺学",
       "roots": "bio(生物)-technology(技术)"
     },
     "tendency": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "趋向的性质 → 倾向、趋势",
       "roots": "tend(趋向)-ency(性质)"
     },
     "liberate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之自由 → 解放",
       "roots": "liber(自由)-ate(使成为)"
     },
     "variation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "变化的行为或结果 → 变化、变异",
       "roots": "vari(变化)-ation(行为或结果)"
     },
     "decline": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向下倾斜 → 下降、衰退；引申为谢绝",
       "roots": "de(向下)-cline(倾斜)"
     },
     "property": {
@@ -3304,12 +3304,12 @@
     },
     "viewpoint": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "观看的一点 → 观点",
       "roots": "view(观点)-point(点)"
     },
     "anyhow": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "任何方式都行 → 无论如何",
       "roots": "any(任何)-how(如何)"
     },
     "specify": {
@@ -3324,12 +3324,12 @@
     },
     "crossing": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "交叉之处 → 交叉口、人行横道",
       "roots": "cross(交叉)-ing(行为)"
     },
     "submerge": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在下面浸没 → 淹没、潜入水中",
       "roots": "sub(在下面)-merge(浸没)"
     },
     "compose": {
@@ -3339,12 +3339,12 @@
     },
     "roller": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "会滚动的东西 → 滚筒、滚轴",
       "roots": "roll(滚动)-er(人或物)"
     },
     "partial": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "只取一部分 → 偏向一方 → 偏袒的",
       "roots": "part(部分)-ial(有...的)"
     },
     "confident": {
@@ -3359,7 +3359,7 @@
     },
     "skilled": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "掌握技能 → 做起来熟练 → 熟练的",
       "roots": "skill(技能)-ed(具有...的)"
     },
     "remind": {
@@ -3379,12 +3379,12 @@
     },
     "encourage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有勇气 → 鼓励",
       "roots": "en(使)-courage(勇气)"
     },
     "electronic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "电子的 → 与电子有关",
       "roots": "electron(电子)-ic(...的)"
     },
     "vacation": {
@@ -3394,22 +3394,22 @@
     },
     "outcome": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外走出来 → 结果",
       "roots": "out(向外)-come(来)"
     },
     "meantime": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "中间的时间 → 其间",
       "roots": "mean(中间)-time(时间)"
     },
     "powerful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满力量 → 强大的",
       "roots": "power(力量)-ful(充满...的)"
     },
     "preceding": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走在前面 → 在前的",
       "roots": "pre(在前)-ced(走)-ing(正在...的)"
     },
     "acquaintance": {
@@ -3419,12 +3419,12 @@
     },
     "internship": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "实习生的身份 → 实习期",
       "roots": "intern(实习生)-ship(身份)"
     },
     "eyesight": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "眼睛看的能力 → 视力",
       "roots": "eye(眼睛)-sight(视力)"
     },
     "precision": {
@@ -3474,22 +3474,22 @@
     },
     "expense": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外支付 → 花费，开支",
       "roots": "ex(向外)-pense(支付)"
     },
     "contemporary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同处于同一时间 → 同时代的、当代的",
       "roots": "con(共同)-tempor(时间)-ary(与...有关的)"
     },
     "boundary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与边界有关的 → 分界线",
       "roots": "bound(边界)-ary(与...有关的)"
     },
     "elderly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "具有年长性质的 → 较老的",
       "roots": "elder(年长的)-ly(具有...性质的)"
     },
     "respective": {
@@ -3499,12 +3499,12 @@
     },
     "harden": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为硬的 → 变硬、变坚强",
       "roots": "hard(硬的)-en(使成为)"
     },
     "pronoun": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "代替名词的词 → 代词",
       "roots": "pro(代替)-noun(名词)"
     },
     "define": {
@@ -3513,18 +3513,18 @@
       "roots": "de(向下，加强)-fine(界限)"
     },
     "dictate": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "说出让人写下 → 口授；再引申为下指令 → 命令",
       "roots": "dict(说)-ate(动词后缀)"
     },
     "construction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同垒造的行为结果 → 建造、建筑物",
       "roots": "con(共同)-struct(建造)-ion(行为、结果)"
     },
     "predict": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提前说出 → 预言",
       "roots": "pre(前)-dict(说)"
     },
     "universal": {
@@ -3533,8 +3533,8 @@
       "roots": "uni(单一)-vers(转)-al(与...有关的)"
     },
     "radical": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "从根上动手 → 追溯根本 → 根本的、激进的",
       "roots": "radic(根)-al(形容词后缀)"
     },
     "drawer": {
@@ -3544,22 +3544,22 @@
     },
     "requirement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "要求之物 → 必要条件",
       "roots": "require(要求)-ment(名词后缀)"
     },
     "transport": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨越搬运 → 运输",
       "roots": "trans(跨越)-port(搬运)"
     },
     "employment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "雇用一事 → 工作、雇用",
       "roots": "employ(雇用)-ment(名词后缀)"
     },
     "collapse": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "一起滑落 → 整体塌下 → 倒坍、瓦解",
       "roots": "col(共同)-lapse(滑落)"
     },
     "territory": {
@@ -3573,23 +3573,23 @@
       "roots": "con(共同)-cess(走)-ion(名词后缀)"
     },
     "professional": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "公开宣称技艺 → 以此为业 → 专业的",
       "roots": "profess(宣称)-ion(名词后缀)-al(形容词后缀)"
     },
     "elective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "选举的 → 可任选的、选修的",
       "roots": "elect(选举)-ive(形容词后缀)"
     },
     "accusation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "指控的行为 → 指控、谴责",
       "roots": "accus(指控)-ation(名词后缀)"
     },
     "annual": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "年的 → 每年的",
       "roots": "annu(年)-al(形容词后缀)"
     },
     "exclusive": {
@@ -3598,8 +3598,8 @@
       "roots": "ex(向外)-clus(关闭)-ive(形容词后缀)"
     },
     "goodness": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "好的性质 → 善良；引申作感叹 → 天哪",
       "roots": "good(好)-ness(名词后缀)"
     },
     "refine": {
@@ -3609,27 +3609,27 @@
     },
     "atomic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "原子加形容词后缀 → 关于原子的 → 原子的",
       "roots": "atom(原子)-ic(形容词后缀)"
     },
     "deposit": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向下放置 → 沉淀放下 → 存放、押金",
       "roots": "de(向下)-posit(放置)"
     },
     "centimetre": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "百分之一米 → 厘米",
       "roots": "centi(百分之一)-metre(米)"
     },
     "telescope": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "看远处的东西 → 望远镜",
       "roots": "tele(远)-scope(看，观察)"
     },
     "skillful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满技能 → 娴熟的",
       "roots": "skill(技能)-ful(充满的)"
     },
     "recommend": {
@@ -3639,7 +3639,7 @@
     },
     "fertile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能生育的 → 肥沃的、多产的",
       "roots": "fert(生育，肥沃)-ile(形容词后缀)"
     },
     "automobile": {
@@ -3654,17 +3654,17 @@
     },
     "tractor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "用来拉东西的机器 → 拖拉机",
       "roots": "tract(拉)-or(人或物)"
     },
     "patience": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能忍受 → 耐心",
       "roots": "pati(忍受)-ence(名词后缀)"
     },
     "advertisement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做广告的行为 → 广告",
       "roots": "advertise(做广告)-ment(名词后缀)"
     },
     "mechanism": {
@@ -3674,7 +3674,7 @@
     },
     "detection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "探测的行为 → 察觉、侦查",
       "roots": "detect(探测)-ion(名词后缀)"
     },
     "thoughtful": {
@@ -3684,12 +3684,12 @@
     },
     "empower": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有权力 → 授权",
       "roots": "em(使)-power(权力)"
     },
     "ownership": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "所有者的身份 → 所有权",
       "roots": "owner(所有者)-ship(状态、身份)"
     },
     "describe": {
@@ -3709,37 +3709,37 @@
     },
     "spacecraft": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "空间里的船 → 航天器",
       "roots": "space(空间)-craft(船、飞行器)"
     },
     "helpful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满帮助的 → 有用的",
       "roots": "help(帮助)-ful(充满的)"
     },
     "attractive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "吸引的 → 有吸引力的",
       "roots": "attract(吸引)-ive(形容词后缀)"
     },
     "engineering": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "工程师做的事 → 工程",
       "roots": "engineer(工程师)-ing(名词后缀)"
     },
     "whatever": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无论什么 → 任何东西",
       "roots": "what(什么)-ever(无论)"
     },
     "volunteer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自愿的人 → 志愿者",
       "roots": "volunt(自愿)-eer(人)"
     },
     "ignorance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无知的状态 → 无知",
       "roots": "ignor(无知)-ance(状态)"
     },
     "import": {
@@ -3753,33 +3753,33 @@
       "roots": "sub(下)-mit(送)"
     },
     "attract": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向这边拉 → 把注意力拉过来 → 吸引",
       "roots": "at(向)-tract(拉)"
     },
     "edition": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "编辑出版一次的成果 → 版本",
       "roots": "edit(编辑)-ion(行为结果)"
     },
     "simplicity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "简单的性质 → 简单",
       "roots": "simpl(简单)-icity(性质)"
     },
     "cautious": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "小心 → 谨慎的",
       "roots": "caut(小心)-ious(有…性质的)"
     },
     "disappear": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "否定出现 → 不出现 → 消失",
       "roots": "dis(否定)-appear(出现)"
     },
     "recession": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向后走 → 往回退 → 衰退",
       "roots": "re(向后)-cess(走)-ion(行为结果)"
     },
     "conclusion": {
@@ -3789,17 +3789,17 @@
     },
     "typist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打字的人 → 打字员",
       "roots": "typ(打字)-ist(人)"
     },
     "durable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能持久 → 耐久的",
       "roots": "dur(持续)-able(能…的)"
     },
     "negative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "否定性质 → 否定的、消极的",
       "roots": "neg(否定)-ative(有…性质的)"
     },
     "impose": {
@@ -3809,17 +3809,17 @@
     },
     "statement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "陈述的结果 → 声明、报表",
       "roots": "state(陈述)-ment(行为结果)"
     },
     "memorial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与记忆有关 → 用来纪念的",
       "roots": "memor(记忆)-ial(与…有关的)"
     },
     "election": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "选出的行为 → 选举",
       "roots": "elect(选举)-ion(行为结果)"
     },
     "conquer": {
@@ -3829,7 +3829,7 @@
     },
     "learned": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "学得多 → 有学问的",
       "roots": "learn(学习)-ed(有…的)"
     },
     "substance": {
@@ -3839,67 +3839,67 @@
     },
     "furthermore": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "更进一步说 → 此外",
       "roots": "further(更远的)-more(更多的)"
     },
     "container": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "包含之物 → 容器",
       "roots": "contain(包含)-er(表示物)"
     },
     "leader": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "领导的人 → 领袖",
       "roots": "lead(领导)-er(表示人)"
     },
     "usage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使用的行为 → 用法",
       "roots": "us(使用)-age(表示状态或行为)"
     },
     "experimental": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "实验的 → 试验性的",
       "roots": "experiment(实验)-al(形容词后缀)"
     },
     "nearby": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "近处在旁 → 在附近",
       "roots": "near(近的)-by(在附近)"
     },
     "largely": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "大范围地 → 大部分",
       "roots": "large(大的)-ly(副词后缀)"
     },
     "electron": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "电的基本粒子 → 电子",
       "roots": "electr(电)-on(表示粒子)"
     },
     "incline": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向内倾 → 倾斜、倾向于",
       "roots": "in(向内)-cline(倾斜)"
     },
     "suicide": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自己杀自己 → 自杀",
       "roots": "sui(自己)-cide(杀)"
     },
     "saving": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "节省下来存着 → 储蓄",
       "roots": "sav(节省)-ing(动名词后缀)"
     },
     "hospitalize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "送进医院 → 住院治疗",
       "roots": "hospital(医院)-ize(使成为)"
     },
     "utilize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有用 → 拿来利用",
       "roots": "util(有用)-ize(使成为)"
     },
     "excessive": {
@@ -3909,12 +3909,12 @@
     },
     "connexion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同连结在一起 → 连接",
       "roots": "con(共同)-nex(连接)-ion(名词后缀)"
     },
     "hardship": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "处境艰难 → 困苦",
       "roots": "hard(困难)-ship(状态)"
     },
     "confuse": {
@@ -3924,7 +3924,7 @@
     },
     "civilize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之文明 → 教化开化",
       "roots": "civil(文明的)-ize(使成为)"
     },
     "physician": {
@@ -3934,12 +3934,12 @@
     },
     "architecture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "建筑师的工作 → 建筑学",
       "roots": "architect(建筑师)-ure(名词后缀)"
     },
     "electricity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "电的性质 → 电",
       "roots": "electric(电的)-ity(性质)"
     },
     "conductor": {
@@ -3949,22 +3949,22 @@
     },
     "disorder": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有顺序 → 混乱",
       "roots": "dis(否定)-order(顺序)"
     },
     "criticize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "像评论家那样挑毛病 → 批评",
       "roots": "critic(批评)-ize(使成为)"
     },
     "economic": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "词义已断裂，别按经济拆分，直接记",
       "roots": "econom(经济)-ic(形容词后缀)"
     },
     "distinction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开加以区分 → 差别、区分",
       "roots": "dis(分开)-tinct(区分)-ion(名词后缀)"
     },
     "section": {
@@ -3984,12 +3984,12 @@
     },
     "threaten": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "威胁加使动后缀 → 使成威胁",
       "roots": "threat(威胁)-en(使成为)"
     },
     "percentage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按每一百计的数 → 百分比",
       "roots": "per(每)-cent(百)-age(名词后缀)"
     },
     "remonstrate": {
@@ -3999,12 +3999,12 @@
     },
     "package": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打包成的东西 → 包裹",
       "roots": "pack(包)-age(名词后缀)"
     },
     "visible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可以看 → 看得见的",
       "roots": "vis(看)-ible(可…的)"
     },
     "survival": {
@@ -4014,22 +4014,22 @@
     },
     "detective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "做侦查的人 → 侦探",
       "roots": "detect(侦查)-ive(名词后缀)"
     },
     "transfer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "转移着携带 → 搬、转让",
       "roots": "trans(转移)-fer(携带)"
     },
     "footstep": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "脚迈出的一步 → 脚步、足迹",
       "roots": "foot(脚)-step(步)"
     },
     "outside": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "外边 → 在外面、外部的",
       "roots": "out(外)-side(边)"
     },
     "affection": {
@@ -4039,7 +4039,7 @@
     },
     "elementary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "元素即基础 → 基础的，初级的",
       "roots": "element(元素；基础)-ary(属于…的)"
     },
     "perceive": {
@@ -4049,7 +4049,7 @@
     },
     "option": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "选择的行为 → 选择，选择权",
       "roots": "opt(选择)-ion(行为、状态)"
     },
     "politics": {
@@ -4059,7 +4059,7 @@
     },
     "limitation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "限制的状态 → 限制，局限",
       "roots": "limit(限制)-ation(行为、状态)"
     },
     "kindergarten": {
@@ -4069,22 +4069,22 @@
     },
     "unexpected": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没被期待到 → 意外的",
       "roots": "un(不)-expect(期待)-ed(被…的)"
     },
     "contribute": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同给出 → 捐献，投稿",
       "roots": "con(共同)-tribute(给予)"
     },
     "generator": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "产生东西的装置 → 发电机",
       "roots": "gener(产生)-ator(做...的人或物)"
     },
     "insert": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放进其中 → 插入，嵌入",
       "roots": "in(进入)-sert(放置)"
     },
     "remark": {
@@ -4094,7 +4094,7 @@
     },
     "microscope": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "观察微小之物 → 显微镜",
       "roots": "micro(微)-scope(观察仪器)"
     },
     "highlight": {
@@ -4104,17 +4104,17 @@
     },
     "reject": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "扔回来 → 拒绝，退回",
       "roots": "re(回)-ject(投掷)"
     },
     "cashier": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "管现金的人 → 出纳",
       "roots": "cash(现金)-ier(从事…的人)"
     },
     "original": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "起源加形容词后缀 → 最初的、原版的",
       "roots": "origin(起源)-al(…的)"
     },
     "handful": {
@@ -4124,27 +4124,27 @@
     },
     "assignment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分配之事 → 被指派的任务",
       "roots": "assign(分配)-ment(行为或结果)"
     },
     "electric": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "电的属性 → 电的、电动的",
       "roots": "electr(电)-ic(形容词后缀)"
     },
     "terminal": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "到达终点 → 末期不治 → 终端",
       "roots": "termin(终点)-al(形容词或名词后缀)"
     },
     "kingdom": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "国王的领地 → 王国",
       "roots": "king(国王)-dom(领域)"
     },
     "various": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "多变化 → 各种各样的",
       "roots": "vari(变化)-ous(形容词后缀)"
     },
     "depression": {
@@ -4154,12 +4154,12 @@
     },
     "equivalent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "价值相等 → 等价的、等价物",
       "roots": "equi(相等)-val(价值)-ent(形容词或名词后缀)"
     },
     "conversely": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "一起转向另一面 → 反过来 → 相反",
       "roots": "converse(相反的)-ly(副词后缀)"
     },
     "fascinate": {
@@ -4174,7 +4174,7 @@
     },
     "neighbourhood": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "邻居群体所在 → 四邻、附近",
       "roots": "neighbour(邻居)-hood(状态或群体)"
     },
     "assumption": {
@@ -4189,7 +4189,7 @@
     },
     "fluid": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "会流动的东西 → 流体、流动的",
       "roots": "flu(流动)-id(形容词或名词后缀)"
     },
     "outlet": {
@@ -4199,47 +4199,47 @@
     },
     "addition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "加上去 → 加法、附加物",
       "roots": "add(加)-ition(名词后缀)"
     },
     "textile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "编织出来的 → 纺织品",
       "roots": "text(编织)-ile(形容词或名词后缀)"
     },
     "extend": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外伸展 → 延长、扩大",
       "roots": "ex(向外)-tend(伸展)"
     },
     "chemical": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "源自炼金术这门学问 → 化学的",
       "roots": "chem(化学)-ical(形容词后缀)"
     },
     "interpretation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "解释的行为 → 解释、口译",
       "roots": "interpret(解释)-ation(名词后缀)"
     },
     "intermediate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "处在中间 → 中间的、中级的",
       "roots": "inter(在…之间)-mediate(中间的)"
     },
     "consideration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "考虑这件事 → 考虑、体贴",
       "roots": "consider(考虑)-ation(名词后缀)"
     },
     "competitive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带竞争性质 → 竞争的",
       "roots": "compet(竞争)-itive(有...性质的)"
     },
     "enquiry": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使去询问 → 询问",
       "roots": "en(使)-quiry(询问)"
     },
     "abuse": {
@@ -4254,7 +4254,7 @@
     },
     "consequently": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "随之发生 → 因此、所以",
       "roots": "consequent(随之发生的)-ly(副词后缀)"
     },
     "isolate": {
@@ -4264,27 +4264,27 @@
     },
     "sailor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "航行的人 → 水手",
       "roots": "sail(航行)-or(人)"
     },
     "inward": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向内的方向 → 里面的、内心的",
       "roots": "in(向内)-ward(向)"
     },
     "enquire": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使去发问 → 询问",
       "roots": "en(使)-quire(询问)"
     },
     "popularity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "流行的性质 → 普及、声望",
       "roots": "popular(流行的)-ity(名词后缀)"
     },
     "subsequent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跟在后面 → 随后的",
       "roots": "sub(在…之后)-sequent(跟随)"
     },
     "indicate": {
@@ -4293,8 +4293,8 @@
       "roots": "in(向内)-dic(说)-ate(动词后缀)"
     },
     "scarcely": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "稀缺地、勉强够 → 几乎不",
       "roots": "scarce(缺乏的)-ly(副词后缀)"
     },
     "outstanding": {
@@ -4304,22 +4304,22 @@
     },
     "procedure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前一步步走 → 程序、步骤",
       "roots": "pro(向前)-ced(走)-ure(名词后缀)"
     },
     "integrate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使进入完整 → 合并成一体",
       "roots": "in(进入)-tegr(完整)-ate(使成为)"
     },
     "survivor": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在难中活下来的人 → 生还者",
       "roots": "sur(超过)-viv(生存)-or(人)"
     },
     "tropical": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "回归线之间的地带→热带→炎热的",
       "roots": "tropic(热带)-al(的)"
     },
     "diagnose": {
@@ -4334,7 +4334,7 @@
     },
     "clarify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使清楚 → 澄清、阐明",
       "roots": "clar(清楚)-ify(使成为)"
     },
     "humorous": {
@@ -4344,7 +4344,7 @@
     },
     "contact": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同接触 → 取得联系",
       "roots": "con(共同)-tact(接触)"
     },
     "discharge": {
@@ -4354,12 +4354,12 @@
     },
     "exclude": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关在外面 → 排除在外",
       "roots": "ex(向外)-clude(关闭)"
     },
     "criticism": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "批评的行为 → 批评；引申为评论",
       "roots": "critic(批评)-ism(主义)"
     },
     "consultancy": {
@@ -4374,37 +4374,37 @@
     },
     "mainland": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "主要陆地 → 大陆",
       "roots": "main(主要)-land(陆地)"
     },
     "temptation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "诱惑的行为 → 诱惑",
       "roots": "tempt(诱惑)-ation(行为)"
     },
     "popularize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使流行 → 普及",
       "roots": "popular(流行)-ize(使成为)"
     },
     "vigorous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满活力 → 有力的、朝气蓬勃的",
       "roots": "vigor(活力)-ous(充满...的)"
     },
     "necessity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "必要的性质 → 必要性、必需品",
       "roots": "necess(必要)-ity(性质)"
     },
     "industrialize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使工业化 → 实现工业化",
       "roots": "industrial(工业的)-ize(使...化)"
     },
     "compel": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起往前提 → 强迫，迫使",
       "roots": "com(共同)-pel(推)"
     },
     "capable": {
@@ -4419,27 +4419,27 @@
     },
     "precaution": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提前小心 → 预防，防备",
       "roots": "pre(预先)-caution(小心)"
     },
     "personality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "人具有的性质 → 人格、个性",
       "roots": "person(人)-ality(性质)"
     },
     "prosperity": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "繁荣这种状态 → 兴旺发达",
       "roots": "prosper(繁荣)-ity(性质)"
     },
     "divide": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "用力分开 → 分配、产生分歧",
       "roots": "di(分开)-vide(分)"
     },
     "contrary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与…相对而立 → 相反",
       "roots": "contr(相反)-ary(...的)"
     },
     "digital": {
@@ -4449,7 +4449,7 @@
     },
     "management": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "管理的行为 → 管理部门",
       "roots": "manage(管理)-ment(行为或结果)"
     },
     "correspondent": {
@@ -4459,7 +4459,7 @@
     },
     "renew": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再度变新 → 更新，恢复",
       "roots": "re(再次)-new(新的)"
     },
     "comprehensive": {
@@ -4469,7 +4469,7 @@
     },
     "withdraw": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向后拉回 → 撤回，撤退",
       "roots": "with(向后)-draw(拉)"
     },
     "assign": {
@@ -4479,7 +4479,7 @@
     },
     "select": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开挑拣 → 精选，挑选",
       "roots": "se(分开)-lect(选择)"
     },
     "congress": {
@@ -4494,7 +4494,7 @@
     },
     "recommendation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再三托付举荐 → 推荐",
       "roots": "re(再次)-commend(推荐)-ation(行为或结果)"
     },
     "welfare": {
@@ -4504,7 +4504,7 @@
     },
     "output": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外放出 → 输出",
       "roots": "out(向外)-put(放)"
     },
     "striking": {
@@ -4524,22 +4524,22 @@
     },
     "inquire": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向里探问 → 询问、调查",
       "roots": "in(进入)-quire(询问)"
     },
     "lower": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "比低更低 → 降低",
       "roots": "low(低)-er(比较级)"
     },
     "youngster": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "年轻的人 → 年轻人",
       "roots": "young(年轻的)-ster(表示人)"
     },
     "conservation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起守护保存 → 保护",
       "roots": "con(共同)-serv(保存)-ation(行为或状态)"
     },
     "distraction": {
@@ -4554,7 +4554,7 @@
     },
     "judgement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "经判断作出裁定 → 审判、意见",
       "roots": "judge(判断)-ment(行为或结果)"
     },
     "occurrence": {
@@ -4569,7 +4569,7 @@
     },
     "thinking": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "思考的状态 → 想法",
       "roots": "think(思考)-ing(行为或状态)"
     },
     "disposal": {
@@ -4579,17 +4579,17 @@
     },
     "settlement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "解决的结果 → 协议、居留地",
       "roots": "settle(解决)-ment(行为或结果)"
     },
     "delegate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被派遣出去的人 → 代表",
       "roots": "de(离开)-leg(派遣)-ate(人)"
     },
     "literature": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "文字之作的集合 → 文学，文献",
       "roots": "liter(文字)-ature(集合)"
     },
     "prejudice": {
@@ -4604,7 +4604,7 @@
     },
     "immigrant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "迁移进来的人 → 移民",
       "roots": "im(进入)-migr(迁移)-ant(人)"
     },
     "tradition": {
@@ -4619,12 +4619,12 @@
     },
     "suggestion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提出来的想法 → 建议；暗示",
       "roots": "suggest(建议)-ion(行为或状态)"
     },
     "systematic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带系统性质的 → 有系统的",
       "roots": "system(系统)-atic(具有…性质的)"
     },
     "cupboard": {
@@ -4634,17 +4634,17 @@
     },
     "generally": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以一般的方式 → 通常，普遍地",
       "roots": "general(一般的)-ly(以…方式)"
     },
     "likewise": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以相似的方式 → 同样地",
       "roots": "like(像)-wise(方式)"
     },
     "troublesome": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满麻烦的 → 令人烦恼的",
       "roots": "trouble(麻烦)-some(充满…的)"
     },
     "instruction": {
@@ -4669,12 +4669,12 @@
     },
     "mislead": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "错误地引导 → 使误解，带错路",
       "roots": "mis(错误)-lead(引导)"
     },
     "publication": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "公之于众 → 公布，进而出版发行",
       "roots": "public(公共的)-ation(行为/结果)"
     },
     "sufficient": {
@@ -4684,7 +4684,7 @@
     },
     "widespread": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "广泛散布的 → 分布广的，普遍的",
       "roots": "wide(广泛的)-spread(散布)"
     },
     "communication": {
@@ -4694,22 +4694,22 @@
     },
     "directly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "直接的词加副词后缀 → 直接地、立即",
       "roots": "direct(直接的)-ly(以...方式)"
     },
     "tolerance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "忍受加名词后缀 → 忍耐力",
       "roots": "toler(忍受)-ance(状态/性质)"
     },
     "porter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搬运加人 → 搬运工人",
       "roots": "port(搬运)-er(做...的人)"
     },
     "fasten": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使牢固 → 扎牢、扣住",
       "roots": "fast(牢固的)-en(使成为)"
     },
     "contest": {
@@ -4719,22 +4719,22 @@
     },
     "astrophysics": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "天体加物理学 → 天体物理学",
       "roots": "astro(天体)-physics(物理学)"
     },
     "greenhouse": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "绿屋养植物 → 温室",
       "roots": "green(绿色的)-house(房子)"
     },
     "preserve": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "预先存放好 → 长久保存 → 保护",
       "roots": "pre(预先)-serve(保存)"
     },
     "expansion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外扩展的结果 → 扩张",
       "roots": "ex(向外)-pans(扩展)-ion(行为/结果)"
     },
     "synthetic": {
@@ -4749,17 +4749,17 @@
     },
     "expand": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外铺开 → 扩大",
       "roots": "ex(向外)-pand(扩展)"
     },
     "survey": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "自上而下看 → 俯瞰 → 全面审视、勘察",
       "roots": "sur(在上)-vey(看)"
     },
     "thermometer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "测热 → 温度计",
       "roots": "thermo(热)-meter(测量)"
     },
     "postpone": {
@@ -4768,18 +4768,18 @@
       "roots": "post(后)-pone(放置)"
     },
     "favourable": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "受喜爱 → 站这边 → 有利的、赞成的",
       "roots": "favour(喜爱)-able(可...的)"
     },
     "mental": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "心智的 → 精神的、智力的",
       "roots": "ment(心智)-al(...的)"
     },
     "investigate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "进去追踪痕迹 → 调查",
       "roots": "in(进入)-vestig(追踪)-ate(使...)"
     },
     "considerable": {
@@ -4789,32 +4789,32 @@
     },
     "reserve": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "留存下来 → 保留、预订",
       "roots": "re(再)-serve(保留)"
     },
     "somehow": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "某种方式 → 以某种方式；不知怎么就",
       "roots": "some(某个)-how(方式)"
     },
     "sympathy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同感受 → 同情、赞同",
       "roots": "sym(共同)-pathy(感受)"
     },
     "consumer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "消费的人 → 消费者",
       "roots": "consum(消费)-er(人)"
     },
     "highly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "高地 → 高度地、非常",
       "roots": "high(高)-ly(...地)"
     },
     "keyboard": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "键的板 → 键盘",
       "roots": "key(键)-board(板)"
     },
     "recover": {
@@ -4829,67 +4829,67 @@
     },
     "medication": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "医疗的过程 → 药物治疗",
       "roots": "medic(医疗)-ation(行为或过程)"
     },
     "radiation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "辐射的行为 → 放射物，辐射",
       "roots": "radi(辐射)-ation(行为或过程)"
     },
     "spiritual": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与精神有关的 → 心灵的",
       "roots": "spirit(精神)-ual(与…有关的)"
     },
     "worthwhile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有价值花的时间 → 值得做的",
       "roots": "worth(价值)-while(时间)"
     },
     "increasingly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以增加的方式 → 越来越多地",
       "roots": "increasing(增加)-ly(以…方式)"
     },
     "strategic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有战略性质的 → 关键的",
       "roots": "strateg(战略)-ic(具有…性质的)"
     },
     "respondent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "回答的人 → 回答者",
       "roots": "respond(回答)-ent(做…的人)"
     },
     "convenience": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "大家汇到一处来 → 契合需求 → 方便",
       "roots": "conveni(方便)-ence(状态或性质)"
     },
     "determination": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "确定下来的行为 → 决心",
       "roots": "determin(确定)-ation(行为或结果)"
     },
     "evidently": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以明显的方式 → 显然",
       "roots": "evident(明显的)-ly(以…方式)"
     },
     "victimize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为受害者 → 使受害",
       "roots": "victim(受害者)-ize(使成为)"
     },
     "horrible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能引起恐惧的 → 可怕的",
       "roots": "horr(恐惧)-ible(能够…的)"
     },
     "strengthen": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有力量 → 加强",
       "roots": "strength(力量)-en(使成为)"
     },
     "exhibit": {
@@ -4903,13 +4903,13 @@
       "roots": "pro(向前)-pos(放置)-al(名词后缀)"
     },
     "inevitable": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "不＋可避 → 躲不开的 → 必然的",
       "roots": "in(不)-evitable(可避免的)"
     },
     "miserable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "满是痛苦的 → 悲惨的",
       "roots": "miser(痛苦)-able(可...的)"
     },
     "subtract": {
@@ -4924,17 +4924,17 @@
     },
     "portable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可携带的 → 便于携带的",
       "roots": "port(携带)-able(可...的)"
     },
     "secondary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "第二位的 → 次要的",
       "roots": "second(第二)-ary(形容词后缀)"
     },
     "oppose": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "对着放、顶回去 → 反对",
       "roots": "op(相反)-pose(放置)"
     },
     "singular": {
@@ -4944,17 +4944,17 @@
     },
     "mainframe": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "主框架 → 大型主机",
       "roots": "main(主要的)-frame(框架)"
     },
     "conference": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把想法带到一起谈 → 会议",
       "roots": "con(共同)-fer(带来)-ence(名词后缀)"
     },
     "activity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "行动起来 → 活动、活力",
       "roots": "act(行动)-ivity(名词后缀)"
     },
     "primitive": {
@@ -4964,7 +4964,7 @@
     },
     "dormitory": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "睡觉的地方 → 集体寝室",
       "roots": "dorm(睡眠)-itory(地点后缀)"
     },
     "overcome": {
@@ -4974,7 +4974,7 @@
     },
     "cooperate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同操作 → 合作",
       "roots": "co(共同)-operate(操作)"
     },
     "current": {
@@ -4983,8 +4983,8 @@
       "roots": "cur(跑)-rent(形容词后缀)"
     },
     "disturb": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "彻底搅动 → 打乱 → 打扰",
       "roots": "dis(否定)-turb(扰乱)"
     },
     "persist": {
@@ -4994,17 +4994,17 @@
     },
     "civilian": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "公民中的人 → 平民百姓",
       "roots": "civil(公民的)-ian(人)"
     },
     "teenager": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "十几岁的人 → 青少年",
       "roots": "teen(十几岁)-ager(人)"
     },
     "offensive": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "冒犯他人 → 令人不快；引申为攻击性的",
       "roots": "offens(冒犯)-ive(的)"
     },
     "speculate": {
@@ -5014,7 +5014,7 @@
     },
     "beloved": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使被爱 → 深受喜爱的",
       "roots": "be(使)-loved(被爱的)"
     },
     "confirm": {
@@ -5024,7 +5024,7 @@
     },
     "subway": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "地下的路 → 地铁",
       "roots": "sub(下)-way(路)"
     },
     "acquaint": {
@@ -5063,8 +5063,8 @@
       "roots": "reason(理由)-able(可的)"
     },
     "available": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "有用的、能用的 → 随时可取 → 可获得的",
       "roots": "avail(有用，有益)-able(能…的)"
     },
     "confine": {
@@ -5074,32 +5074,32 @@
     },
     "advocate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝向发出声音 → 提倡、拥护",
       "roots": "ad(朝向)-voc(声音)-ate(做)"
     },
     "frequency": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "频繁的状态 → 频率",
       "roots": "frequ(频繁)-ency(状态)"
     },
     "horizontal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "地平线的 → 水平的",
       "roots": "horizont(地平)-al(的)"
     },
     "unusual": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不平常 → 少有的",
       "roots": "un(不)-usual(平常的)"
     },
     "ensure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之确定 → 保证",
       "roots": "en(使)-sure(确定)"
     },
     "coordinate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同排好 → 协调；同列 → 同等",
       "roots": "co(共同)-ordinate(排列)"
     },
     "organism": {
@@ -5118,8 +5118,8 @@
       "roots": "sup(在下面)-pose(放置)"
     },
     "upright": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向上挺直 → 直立 → 为人也“直” → 正直的",
       "roots": "up(向上)-right(直的)"
     },
     "remarkable": {
@@ -5129,17 +5129,17 @@
     },
     "naval": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与船有关的 → 海军的",
       "roots": "nav(船)-al(与...有关的)"
     },
     "failure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "失败的结果 → 失败；故障",
       "roots": "fail(失败)-ure(行为、结果)"
     },
     "accountancy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "管账户的状态 → 会计工作",
       "roots": "account(账户)-ancy(状态、性质)"
     },
     "demonstrate": {
@@ -5154,7 +5154,7 @@
     },
     "yearly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一年一次 → 每年的",
       "roots": "year(年)-ly(每...的)"
     },
     "deceive": {
@@ -5169,47 +5169,47 @@
     },
     "learning": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "学习所得 → 学问",
       "roots": "learn(学习)-ing(动名词后缀)"
     },
     "misconception": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "错误的概念 → 误解",
       "roots": "mis(错误)-conception(概念)"
     },
     "missing": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "错过的、不在的 → 失踪的",
       "roots": "miss(错过)-ing(形容词后缀)"
     },
     "socialist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "信奉社会（主义）的人 → 社会主义者",
       "roots": "social(社会的)-ist(…主义者)"
     },
     "transmit": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨过去发送 → 传送",
       "roots": "trans(跨越)-mit(发送)"
     },
     "socialism": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关于社会的主张 → 社会主义",
       "roots": "social(社会的)-ism(主义)"
     },
     "technology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "技术之学 → 技术",
       "roots": "techno(技术)-logy(学科)"
     },
     "weaken": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使变弱 → 削弱",
       "roots": "weak(弱的)-en(使成为)"
     },
     "voltage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "以伏特计的量 → 电压",
       "roots": "volt(伏特)-age(状态)"
     },
     "superior": {
@@ -5219,17 +5219,17 @@
     },
     "location": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "地方加名词化 → 位置、场所",
       "roots": "loc(地方)-ation(名词后缀)"
     },
     "compensation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起支付补上 → 补偿",
       "roots": "com(共同)-pens(支付)-ation(名词后缀)"
     },
     "bankrupt": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "银行的板凳断了 → 没钱还债 → 破产的",
       "roots": "bank(银行)-rupt(破裂)"
     },
     "advertise": {
@@ -5244,32 +5244,32 @@
     },
     "software": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "软的制品 → 软件",
       "roots": "soft(软的)-ware(制品)"
     },
     "comparative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拉到一起比高低 → 比较的",
       "roots": "com(共同)-par(相等)-ative(形容词后缀)"
     },
     "competition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "众人共同追求 → 竞争、比赛",
       "roots": "com(共同)-pet(追求)-ition(名词后缀)"
     },
     "fruitful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "满是果实 → 多产的",
       "roots": "fruit(果实)-ful(充满)"
     },
     "react": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反过来行动 → 反应",
       "roots": "re(再，又)-act(行动)"
     },
     "hesitant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "犹豫加后缀 → 犹豫的",
       "roots": "hesit(犹豫)-ant(形容词后缀)"
     },
     "feedback": {
@@ -5279,17 +5279,17 @@
     },
     "justify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为正当 → 证明正当",
       "roots": "just(正义，正当)-ify(使成为)"
     },
     "voluntary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "出自自愿 → 志愿的",
       "roots": "volunt(自愿)-ary(形容词后缀)"
     },
     "connection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同连到一起 → 连接、联系",
       "roots": "con(共同)-nect(连接)-ion(名词后缀)"
     },
     "surrounding": {
@@ -5323,13 +5323,13 @@
       "roots": "com(共同)-prehens(抓住)-ion(名词后缀)"
     },
     "beggar": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "乞讨的人 → 行乞谋生 → 乞丐",
       "roots": "beg(乞讨)-gar(名词后缀)"
     },
     "innovative": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "引入新东西 → 不断求新 → 创新的",
       "roots": "in(进入)-nov(新)-ative(形容词后缀)"
     },
     "insight": {
@@ -5344,22 +5344,22 @@
     },
     "following": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跟随 → 跟在后面 → 接着的；追随者",
       "roots": "follow(跟随)-ing(形容词后缀)"
     },
     "indoor": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "门内 → 引申指屋内空间 → 室内",
       "roots": "in(在…内)-door(门)"
     },
     "centigrade": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一百个等级 → 分成一百度 → 百分度",
       "roots": "centi(百)-grade(等级)"
     },
     "sexual": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "性加后缀 → 与性相关的",
       "roots": "sex(性)-ual(形容词后缀)"
     },
     "sympathetic": {
@@ -5369,12 +5369,12 @@
     },
     "distribution": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开+给予 → 分发分配 → 分布",
       "roots": "dis(分开)-tribut(分配)-ion(名词后缀)"
     },
     "overseas": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "海的那一边 → 跨洋之外 → 海外",
       "roots": "over(在…之上)-seas(海)"
     },
     "impress": {
@@ -5389,12 +5389,12 @@
     },
     "recall": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再叫一声 → 召回、回忆",
       "roots": "re(再)-call(叫)"
     },
     "waterproof": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "挡住水的 → 防水的",
       "roots": "water(水)-proof(防…的)"
     },
     "sensible": {
@@ -5404,17 +5404,17 @@
     },
     "objection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反对的行为 → 异议",
       "roots": "object(反对)-ion(行为)"
     },
     "precious": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "满是价值的 → 珍贵的",
       "roots": "preci(价值)-ous(充满)"
     },
     "observation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "观察的行为与所得 → 观察、评论",
       "roots": "observ(观察)-ation(行为)"
     },
     "apologize": {
@@ -5424,32 +5424,32 @@
     },
     "inhabitant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在里面居住的人 → 居民",
       "roots": "in(在内)-habit(居住)-ant(人)"
     },
     "sunlight": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "太阳的光 → 阳光",
       "roots": "sun(太阳)-light(光)"
     },
     "massive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有大量性质的 → 大而重的",
       "roots": "mass(大量)-ive(有…性质的)"
     },
     "mathematical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "数学学问加形容词尾 → 数学的",
       "roots": "mathematic(数学)-al(…的)"
     },
     "vibrate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使振动 → 颤动",
       "roots": "vibr(振动)-ate(动词后缀)"
     },
     "hopeful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满希望 → 有希望的",
       "roots": "hope(希望)-ful(充满的)"
     },
     "condense": {
@@ -5459,22 +5459,22 @@
     },
     "realistic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "真实之态 → 现实的",
       "roots": "real(真实的)-istic(形容词后缀)"
     },
     "justice": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "公正之名 → 正义；司法",
       "roots": "just(公正的)-ice(名词后缀)"
     },
     "create": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生长、造出 → 创造",
       "roots": "cre(创造)-ate(动词后缀)"
     },
     "notebook": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "记笔记的书 → 笔记本",
       "roots": "note(笔记)-book(书)"
     },
     "curious": {
@@ -5484,7 +5484,7 @@
     },
     "indirect": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不直接 → 间接的",
       "roots": "in(不)-direct(直接的)"
     },
     "individual": {
@@ -5499,27 +5499,27 @@
     },
     "earthquake": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "地球震动 → 地震",
       "roots": "earth(地球)-quake(震动)"
     },
     "excitement": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使兴奋的结果 → 兴奋",
       "roots": "excite(使兴奋)-ment(行为或结果)"
     },
     "nightmare": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "夜里梦魔压身 → 可怕经历 → 噩梦",
       "roots": "night(夜晚)-mare(噩梦)"
     },
     "ending": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "结束之状 → 结尾，结局",
       "roots": "end(结束)-ing(名词后缀)"
     },
     "enforce": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使上力量 → 强制执行",
       "roots": "en(使)-force(力量)"
     },
     "departure": {
@@ -5529,12 +5529,12 @@
     },
     "penalty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "惩罚之事 → 处罚；罚金",
       "roots": "penal(惩罚的)-ty(名词后缀)"
     },
     "sociology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "研究社会的学问 → 社会学",
       "roots": "soci(社会)-ology(学科)"
     },
     "distinct": {
@@ -5554,32 +5554,32 @@
     },
     "marriage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "结婚之事 → 婚姻；婚礼",
       "roots": "marri(结婚)-age(名词后缀)"
     },
     "continual": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "持续不断保持 → 连续的",
       "roots": "con(共同)-tin(保持)-ual(形容词后缀)"
     },
     "balloon": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "球加大词缀 → 膨成大球 → 气球",
       "roots": "ball(球)-oon(大物)"
     },
     "motion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "移动之状 → 运动；打手势示意",
       "roots": "mot(移动)-ion(名词后缀)"
     },
     "limited": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被限制过的 → 有限的",
       "roots": "limit(限制)-ed(形容词后缀)"
     },
     "confidence": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "完全信任 → 信心；信赖",
       "roots": "con(共同)-fid(信任)-ence(名词后缀)"
     },
     "arbitrary": {
@@ -5589,22 +5589,22 @@
     },
     "fearful": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "充满害怕 → 可怕的；忧虑的",
       "roots": "fear(害怕)-ful(充满的)"
     },
     "fertilizer": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之肥沃之物 → 肥料",
       "roots": "fertil(肥沃的)-iz(使成为)-er(物)"
     },
     "carrier": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "携带之者/物 → 运载工具、带菌者",
       "roots": "carri(携带)-er(者)"
     },
     "fragment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被打碎之物 → 碎片",
       "roots": "frag(打破)-ment(名词后缀)"
     },
     "corresponding": {
@@ -5629,17 +5629,17 @@
     },
     "disapproval": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "否定赞成 → 不赞成",
       "roots": "dis(否定)-approval(赞成)"
     },
     "rupture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "断裂之行为或结果 → 破裂",
       "roots": "rupt(断裂)-ure(行为或结果)"
     },
     "afflict": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "朝向打击 → 折磨",
       "roots": "af(朝向)-flict(打击)"
     },
     "compartment": {
@@ -5649,7 +5649,7 @@
     },
     "narrative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "叙述相关的 → 叙述、故事",
       "roots": "narrat(叙述)-ive(与...有关的)"
     },
     "coincide": {
@@ -5659,12 +5659,12 @@
     },
     "cooperative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同工作的 → 合作的、合作社",
       "roots": "co(共同)-oper(工作)-ative(有...倾向的)"
     },
     "triple": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "三倍 → 三倍的、增至三倍",
       "roots": "tri(三)-ple(倍)"
     },
     "suffice": {
@@ -5674,7 +5674,7 @@
     },
     "notable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能被注意的 → 值得注意的",
       "roots": "not(注意)-able(能够...的)"
     },
     "equator": {
@@ -5684,7 +5684,7 @@
     },
     "staircase": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "楼梯加箱形框架 → 楼梯整体",
       "roots": "stair(楼梯)-case(容器，箱)"
     },
     "provocative": {
@@ -5694,12 +5694,12 @@
     },
     "overwhelm": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "过度压下淹没 → 使受不了",
       "roots": "over(在…之上，过度)-whelm(淹没，压倒)"
     },
     "deadly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "死一般的性质 → 致命的、极度的",
       "roots": "dead(死的)-ly(具有…性质的)"
     },
     "intersection": {
@@ -5709,12 +5709,12 @@
     },
     "disperse": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开又散开 → 使分散驱散",
       "roots": "dis(分开，散开)-perse(散开)"
     },
     "shipment": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "船运这一行为 → 也指运的货",
       "roots": "ship(船，运输)-ment(行为或结果)"
     },
     "embody": {
@@ -5724,7 +5724,7 @@
     },
     "envisage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使进入眼里看 → 设想",
       "roots": "en(使)-vis(看)-age(行为或状态)"
     },
     "marginal": {
@@ -5739,12 +5739,12 @@
     },
     "permissible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放行通得过 → 可允许的",
       "roots": "per(通过，完全)-miss(发送，允许)-ible(可…的)"
     },
     "inject": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往里投掷 → 注入",
       "roots": "in(进入)-ject(投掷)"
     },
     "exaggeration": {
@@ -5764,7 +5764,7 @@
     },
     "revive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次活过来 → 复苏",
       "roots": "re(再次)-vive(活)"
     },
     "cordial": {
@@ -5773,8 +5773,8 @@
       "roots": "cord(心)-ial(具有…的)"
     },
     "underlying": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "躺在下面 → 引申为潜在含蓄的",
       "roots": "under(在…下面)-lying(躺)"
     },
     "ensue": {
@@ -5784,12 +5784,12 @@
     },
     "booklet": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "书的小件 → 小册子",
       "roots": "book(书)-let(小)"
     },
     "bandage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带子类之物 → 绷带",
       "roots": "band(带子)-age(集合或相关物)"
     },
     "prevalence": {
@@ -5803,8 +5803,8 @@
       "roots": "syn(共同)-drome(跑)"
     },
     "hitherto": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "到此这里，古旧书面用法，词义已固定，直接记「迄今」",
       "roots": "hither(这里)-to(到)"
     },
     "energetic": {
@@ -5814,17 +5814,17 @@
     },
     "linear": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有线的性质 → 线的、线性的",
       "roots": "line(线)-ar(有…性质的)"
     },
     "premier": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "排在前头第一 → 首要的、总理",
       "roots": "pre(前)-mier(第一)"
     },
     "reclaim": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "喊回来要回 → 要回、回收",
       "roots": "re(再次)-claim(喊叫)"
     },
     "denounce": {
@@ -5834,7 +5834,7 @@
     },
     "disable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使不能够 → 丧失能力",
       "roots": "dis(否定)-able(能够)"
     },
     "irrespective": {
@@ -5849,12 +5849,12 @@
     },
     "descendant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往下传下来的人 → 后裔",
       "roots": "descend(下降)-ant(人)"
     },
     "foresee": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先看见 → 预见",
       "roots": "fore(预先)-see(看见)"
     },
     "patriot": {
@@ -5864,22 +5864,22 @@
     },
     "quantify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为数量 → 量化",
       "roots": "quant(数量)-ify(使成为)"
     },
     "paperback": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "纸 + 背面 → 纸面封面书 → 平装本",
       "roots": "paper(纸)-back(背面)"
     },
     "forthcoming": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前走来 → 即将到来的",
       "roots": "forth(向前)-coming(即将到来的)"
     },
     "patriotic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "爱国者 + 性质 → 爱国的",
       "roots": "patriot(爱国者)-ic(具有…性质的)"
     },
     "intimidate": {
@@ -5914,17 +5914,17 @@
     },
     "quantitative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "数量性质 → 定量的",
       "roots": "quant(数量)-itative(有...性质的)"
     },
     "reunion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次联合 → 重聚",
       "roots": "re(再次)-union(联合)"
     },
     "drainage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "排水行为 → 排水系统",
       "roots": "drain(排水)-age(行为或结果)"
     },
     "expedition": {
@@ -5934,7 +5934,7 @@
     },
     "fracture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打破的结果 → 骨折、裂缝",
       "roots": "fract(打破)-ure(行为或结果)"
     },
     "rectify": {
@@ -5949,12 +5949,12 @@
     },
     "notation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "标记的行为 → 记号、标记法",
       "roots": "not(标记)-ation(行为或结果)"
     },
     "recycle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再走一圈 → 循环再用 → 回收",
       "roots": "re(再次)-cycle(循环)"
     },
     "deteriorate": {
@@ -5964,52 +5964,52 @@
     },
     "warehouse": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放商品的房子 → 仓库",
       "roots": "ware(商品)-house(房子)"
     },
     "pollutant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "污染之物 → 污染物质",
       "roots": "pollut(污染)-ant(物)"
     },
     "induce": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向内引导 → 引出；诱导；导致",
       "roots": "in(进入)-duce(引导)"
     },
     "abnormal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "偏离正常 → 反常的",
       "roots": "ab(偏离)-normal(正常的)"
     },
     "safeguard": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "保安全、护其周全 → 保护",
       "roots": "safe(安全)-guard(保护)"
     },
     "indicative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "指出、表明性质的 → 指示的",
       "roots": "in(进入，使)-dic(说，指示)-ative(有…性质的)"
     },
     "graphic": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "写画之图 → 图表；如画般逼真 → 生动的",
       "roots": "graph(写，画，图)-ic(具有…性质的)"
     },
     "retention": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往回持住不放手 → 保留、保持",
       "roots": "re(回，再)-tent(持有)-ion(行为，状态)"
     },
     "creation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "创造之行为与产物 → 创造",
       "roots": "cre(创造)-ation(行为，结果)"
     },
     "consolidate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使其共同坚固 → 巩固、合并",
       "roots": "con(共同，一起)-solid(坚固的)-ate(使成为)"
     },
     "inhibit": {
@@ -6023,23 +6023,23 @@
       "roots": "mistr(主人)-ess(女性)"
     },
     "oxide": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "氧与化合物之名 → 氧化物",
       "roots": "ox(氧)-ide(化合物)"
     },
     "miniature": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "小的东西 → 微型画、缩小模型",
       "roots": "mini(小)-ature(与…相关的)"
     },
     "reassess": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次评估 → 重新评价",
       "roots": "re(再)-assess(评估)"
     },
     "inferiority": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "下等的性质 → 次等、自卑",
       "roots": "inferior(下等的)-ity(性质，状态)"
     },
     "participant": {
@@ -6064,7 +6064,7 @@
     },
     "vitality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生命的性质 → 活力、生机",
       "roots": "vital(生命的)-ity(性质，状态)"
     },
     "locomotive": {
@@ -6079,7 +6079,7 @@
     },
     "radiate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使发出光线 → 辐射、流露",
       "roots": "radi(光线，辐射)-ate(使成为)"
     },
     "perish": {
@@ -6089,32 +6089,32 @@
     },
     "verbal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与词语有关 → 用言辞的、口头的",
       "roots": "verb(词语，动词)-al(与…有关的)"
     },
     "predestine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先注定 → 预先确定",
       "roots": "pre(预先)-destine(注定)"
     },
     "indefinite": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不确定 → 无限期、模糊",
       "roots": "in(不)-definite(确定的)"
     },
     "minimal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "小到不能再小 → 极少的、最低限度的",
       "roots": "minim(最小)-al(形容词后缀)"
     },
     "bypass": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "从旁边通过 → 绕过、旁道",
       "roots": "by(旁边)-pass(通过)"
     },
     "clarity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "清楚＋名词后缀 → 清晰",
       "roots": "clar(清楚)-ity(名词后缀)"
     },
     "commonwealth": {
@@ -6124,57 +6124,57 @@
     },
     "assassination": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "刺客的行径 → 暗杀",
       "roots": "assassin(刺客)-ation(名词后缀)"
     },
     "deprive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "去除使其失去 → 剥夺",
       "roots": "de(去除)-prive(剥夺)"
     },
     "resultant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "结果的＋形容词后缀 → 因而发生的",
       "roots": "result(结果)-ant(形容词后缀)"
     },
     "pedal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "脚用的部件 → 踏板",
       "roots": "ped(脚)-al(名词后缀)"
     },
     "batter": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "反复打 → 连续猛击；打软之物 → 面糊",
       "roots": "batt(打)-er(动词后缀)"
     },
     "heritage": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "继承之物 → 遗产，传统",
       "roots": "herit(继承)-age(名词后缀)"
     },
     "metallic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "金属＋形容词后缀 → 金属的",
       "roots": "metal(金属)-lic(形容词后缀)"
     },
     "regenerate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次产生 → 再生，革新",
       "roots": "re(再次)-generate(产生)"
     },
     "henceforth": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "从此处向前 → 从今以后",
       "roots": "hence(因此)-forth(向前)"
     },
     "unify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "单一化，使合成一体 → 统一",
       "roots": "uni(单一)-fy(使成为)"
     },
     "muddy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "泥一样的 → 泥泞的、浑浊的",
       "roots": "mud(泥)-dy(有...的)"
     },
     "invaluable": {
@@ -6189,7 +6189,7 @@
     },
     "necessitate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成为必要 → 需要",
       "roots": "necessit(必要)-ate(使成为)"
     },
     "statesman": {
@@ -6199,17 +6199,17 @@
     },
     "correlate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "彼此共同关联 → 相关联",
       "roots": "cor(共同)-relate(关联)"
     },
     "outcry": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向外喊叫 → 民众齐声喊 → 强烈抗议",
       "roots": "out(向外)-cry(喊叫)"
     },
     "radiant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "如光线般散发 → 光芒四射的",
       "roots": "radi(光线)-ant(具有…性质的)"
     },
     "uphold": {
@@ -6218,8 +6218,8 @@
       "roots": "up(向上)-hold(保持)"
     },
     "revenge": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "opaque",
+      "bridge": "别硬推词根，历史词义已混入法语来源，直接记报仇",
       "roots": "re(再次)-venge(报仇)"
     },
     "subscribe": {
@@ -6229,12 +6229,12 @@
     },
     "fellowship": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "伙伴间的关系 → 交情、联谊会",
       "roots": "fellow(伙伴)-ship(关系)"
     },
     "radioactive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "放射且活跃的 → 有辐射的",
       "roots": "radio(放射)-active(活跃的)"
     },
     "impulsive": {
@@ -6244,7 +6244,7 @@
     },
     "qualitative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关于性质的 → 定性的",
       "roots": "qualit(性质)-ative(的)"
     },
     "distort": {
@@ -6259,52 +6259,52 @@
     },
     "depict": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向下描画 → 描绘、描述",
       "roots": "de(向下)-pict(描绘)"
     },
     "lubricate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使之润滑 → 上油使滑",
       "roots": "lubric(润滑)-ate(使成为)"
     },
     "medieval": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "中间的时代 → 中世纪",
       "roots": "medi(中间)-eval(时代的)"
     },
     "watertight": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "水都进不去 → 密不透水 → 论证也严密",
       "roots": "water(水)-tight(紧密的)"
     },
     "transition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨过去走 → 从一处转到另一处 → 过渡",
       "roots": "trans(跨越)-it(走)-ion(名词后缀)"
     },
     "repel": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往回推 → 击退、排斥",
       "roots": "re(回)-pel(推)"
     },
     "imaginative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有想象性质的 → 富于想象力的",
       "roots": "imagin(想象)-ative(有...性质的)"
     },
     "masterpiece": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "大师的作品 → 杰作",
       "roots": "master(大师)-piece(作品)"
     },
     "tolerant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能容忍的 → 宽容的",
       "roots": "toler(容忍)-ant(形容词后缀)"
     },
     "interpersonal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "人与人之间的 → 人际的",
       "roots": "inter(相互)-personal(个人的)"
     },
     "exemplary": {
@@ -6319,37 +6319,37 @@
     },
     "wretched": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可怜人一般 → 可怜的、难受的",
       "roots": "wretch(可怜的人)-ed(形容词后缀)"
     },
     "disintegration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "否定整合 → 瓦解、分裂",
       "roots": "dis(否定)-integration(整合)"
     },
     "thereafter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在那之后 → 此后、以后",
       "roots": "there(那里)-after(之后)"
     },
     "distract": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拉开、引开 → 使分心",
       "roots": "dis(分离)-tract(拉)"
     },
     "telecommunications": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "远距离通信 → 电信",
       "roots": "tele(远距离)-communications(通信)"
     },
     "hemisphere": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "半个球体 → 半球",
       "roots": "hemi(半)-sphere(球体)"
     },
     "applaud": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向人鼓掌 → 喝彩、称赞",
       "roots": "ap(向)-plaud(鼓掌)"
     },
     "arrogant": {
@@ -6364,7 +6364,7 @@
     },
     "adjoin": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "连接上去 → 毗连、贴近",
       "roots": "ad(向)-join(连接)"
     },
     "overwhelming": {
@@ -6374,12 +6374,12 @@
     },
     "muscular": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有肌肉的 → 强壮、肌肉发达",
       "roots": "muscul(肌肉)-ar(形容词后缀)"
     },
     "sparkle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "火花反复闪 → 闪耀、焕发活力",
       "roots": "spark(火花)-le(反复动作)"
     },
     "royalty": {
@@ -6389,12 +6389,12 @@
     },
     "rivalry": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "对手→对手间的竞争，即对抗",
       "roots": "rival(对手)-ry(名词后缀)"
     },
     "fluorescent": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "矿物发光→发冷光→荧光的",
       "roots": "fluor(荧光)-escent(形容词后缀)"
     },
     "casualty": {
@@ -6404,17 +6404,17 @@
     },
     "oriental": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "日升之方→东方→东方的",
       "roots": "orient(东方)-al(形容词后缀)"
     },
     "invalid": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "不有效→站不住脚；又指病弱者→无效的",
       "roots": "in(不)-valid(有效的)"
     },
     "legitimate": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "合乎法律→正当认可→使合法",
       "roots": "legit(合法的)-imate(形容词后缀)"
     },
     "appease": {
@@ -6429,17 +6429,17 @@
     },
     "instantaneous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "瞬间→具有瞬间性质的→瞬间的",
       "roots": "instant(瞬间)-aneous(具有…性质的)"
     },
     "quarterly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "季度→每季一次的→季度地",
       "roots": "quarter(季度)-ly(每…的)"
     },
     "bibliography": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "写录书籍→书目清单→参考书目",
       "roots": "biblio(书)-graphy(写，记录)"
     },
     "recur": {
@@ -6449,7 +6449,7 @@
     },
     "generalize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使一般化→由个别推一般→概括归纳",
       "roots": "general(一般的)-ize(使…化)"
     },
     "assimilate": {
@@ -6459,7 +6459,7 @@
     },
     "segregate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "离群→使离开群体→使隔离",
       "roots": "se(分开)-greg(群体)-ate(使…)"
     },
     "withhold": {
@@ -6469,47 +6469,47 @@
     },
     "convene": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同来到一处 → 集合、开会",
       "roots": "con(共同)-vene(来)"
     },
     "monopoly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "独家专卖 → 垄断",
       "roots": "mono(单一)-poly(卖)"
     },
     "supplementary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "补在后面 → 增补的",
       "roots": "supplement(补充)-ary(…的)"
     },
     "dentist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "管牙的人 → 牙科医生",
       "roots": "dent(牙齿)-ist(…的人)"
     },
     "literacy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与文字相关的状态 → 读写能力",
       "roots": "liter(文字)-acy(状态)"
     },
     "originate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有起源 → 起源于、创始",
       "roots": "origin(起源)-ate(使…)"
     },
     "millionaire": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有百万钱财的人 → 百万富翁",
       "roots": "million(百万)-aire(…的人)"
     },
     "transit": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跨越而行 → 运输、载运",
       "roots": "trans(跨越)-it(走)"
     },
     "adolescent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "正在成长的 → 青春期的",
       "roots": "adolesc(成长)-ent(…的)"
     },
     "sentiment": {
@@ -6519,7 +6519,7 @@
     },
     "differentiation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使彼此不同 → 区别、分化",
       "roots": "different(不同的)-iation(名词后缀)"
     },
     "conceive": {
@@ -6529,12 +6529,12 @@
     },
     "reckless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "没有顾虑 → 鲁莽的",
       "roots": "reck(顾虑)-less(没有)"
     },
     "magnitude": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "大的状态 → 巨大，重大",
       "roots": "magn(大)-itude(状态)"
     },
     "justification": {
@@ -6542,14 +6542,19 @@
       "bridge": "使之合乎正义 → 给出正当理由",
       "roots": "just(正义)-ific(使成为)-ation(行为)"
     },
+    "immune": {
+      "kind": "extended",
+      "bridge": "不承担义务→被免除→不受影响",
+      "roots": "im(否定)-mune(服务)"
+    },
     "rotary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与旋转有关 → 旋转的",
       "roots": "rot(旋转)-ary(与...有关)"
     },
     "masculine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "具有男性性质 → 男子气的",
       "roots": "mascul(男性)-ine(具有...性质)"
     },
     "conform": {
@@ -6559,22 +6564,17 @@
     },
     "profess": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在前面公开说 → 宣称，表示",
       "roots": "pro(向前)-fess(说)"
     },
     "credible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能够被相信 → 可信的",
       "roots": "cred(相信)-ible(能够)"
-    },
-    "immune": {
-      "kind": "extended",
-      "bridge": "不承担义务→被免除→不受影响",
-      "roots": "im(否定)-mune(服务)"
     },
     "empirical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与经验有关 → 经验主义的",
       "roots": "empir(经验)-ical(与...有关)"
     },
     "outfit": {
@@ -6589,7 +6589,7 @@
     },
     "reassure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次保证 → 使放心",
       "roots": "re(再次)-assure(保证)"
     },
     "setback": {
@@ -6599,17 +6599,17 @@
     },
     "symbolic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与符号有关 → 象征性的",
       "roots": "symbol(符号)-ic(具有...性质)"
     },
     "enthusiastic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "满含热情 → 热心的",
       "roots": "enthusi(热情)-astic(具有...性质)"
     },
     "processing": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "处理的过程 → 处理",
       "roots": "process(处理)-ing(行为)"
     },
     "crystallize": {
@@ -6619,22 +6619,22 @@
     },
     "infectious": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有感染性质的 → 传染的",
       "roots": "infect(感染)-ious(具有...性质的)"
     },
     "expel": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外推赶 → 驱逐、开除",
       "roots": "ex(向外)-pel(推，驱)"
     },
     "superiority": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "优越的性质状态 → 优越",
       "roots": "superior(优越的)-ity(性质，状态)"
     },
     "partition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分成部分的行为 → 分割、隔板",
       "roots": "part(部分)-ition(行为，结果)"
     },
     "nominal": {
@@ -6644,7 +6644,7 @@
     },
     "rebellion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反叛的行为 → 反叛",
       "roots": "rebel(反叛)-lion(行为，状态)"
     },
     "dedicate": {
@@ -6659,12 +6659,12 @@
     },
     "residential": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与居民相关的 → 居住的",
       "roots": "resident(居民)-ial(属于...的)"
     },
     "collaboration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同劳动 → 合作",
       "roots": "col(共同)-labor(劳动)-ation(行为，结果)"
     },
     "impart": {
@@ -6684,7 +6684,7 @@
     },
     "junction": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "连接之处 → 交叉点、枢纽",
       "roots": "junct(连接)-ion(行为，结果)"
     },
     "abortion": {
@@ -6694,17 +6694,17 @@
     },
     "salvation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拯救的行为 → 拯救、解救",
       "roots": "salv(救)-ation(行为，结果)"
     },
     "nominate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使有名字 → 点名 → 提名",
       "roots": "nomin(名字)-ate(使成为)"
     },
     "stationary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "固定在站点上 → 静止不动的",
       "roots": "station(位置，站)-ary(与...有关的)"
     },
     "beforehand": {
@@ -6719,7 +6719,7 @@
     },
     "discrete": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "分开分辨 → 各自独立 → 分离的",
       "roots": "dis(分开)-crete(分离)"
     },
     "assurance": {
@@ -6729,12 +6729,12 @@
     },
     "psychiatrist": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "治心理的医生 → 精神科医生",
       "roots": "psych(心理)-iatrist(医生)"
     },
     "disrupt": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "打碎拆散 → 使中断、扰乱",
       "roots": "dis(分开)-rupt(打破)"
     },
     "eccentric": {
@@ -6749,17 +6749,17 @@
     },
     "renaissance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次出生 → 复兴、文艺复兴",
       "roots": "re(再次)-naiss(出生)-ance(状态)"
     },
     "propel": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前推 → 推进、驱使",
       "roots": "pro(向前)-pel(推)"
     },
     "uneven": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不平坦 → 崎岖、不一致的",
       "roots": "un(不)-even(平坦)"
     },
     "refuge": {
@@ -6769,12 +6769,12 @@
     },
     "certainty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "确定的性质 → 确信、必然的事",
       "roots": "certain(确定)-ty(性质)"
     },
     "corrode": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起咬噬 → 腐蚀、侵蚀",
       "roots": "cor(共同)-rode(咬)"
     },
     "commend": {
@@ -6814,17 +6814,17 @@
     },
     "terminate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使到达终点 → 终止",
       "roots": "termin(结束)-ate(使成为)"
     },
     "refund": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "钱回到你手里 → 退款",
       "roots": "re(回)-fund(资金)"
     },
     "inhabit": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在里面居住 → 栖居于",
       "roots": "in(在内)-habit(居住)"
     },
     "degenerate": {
@@ -6834,12 +6834,12 @@
     },
     "destructive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把建好的拆掉 → 破坏的",
       "roots": "de(去除)-struct(建造)-ive(有…性质的)"
     },
     "paternity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "父亲的性质 → 父子关系",
       "roots": "patern(父亲)-ity(性质)"
     },
     "defendant": {
@@ -6864,22 +6864,22 @@
     },
     "fixture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "固定住的状态 → 固定装置",
       "roots": "fixt(固定)-ure(状态)"
     },
     "invariably": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不加变化地 → 总是",
       "roots": "in(不)-vari(变化)-ably(可…地)"
     },
     "configuration": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同定型 → 整体构造与布局",
       "roots": "con(共同)-figur(形状)-ation(行为)"
     },
     "interact": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相互行动 → 互相影响",
       "roots": "inter(相互)-act(行动)"
     },
     "commonplace": {
@@ -6894,7 +6894,7 @@
     },
     "seemingly": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "看起来那样地 → 表面上",
       "roots": "seeming(表面上的)-ly(地)"
     },
     "attendant": {
@@ -6914,32 +6914,32 @@
     },
     "degrade": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "等级向下 → 贬低、降级",
       "roots": "de(向下)-grade(等级)"
     },
     "repay": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次付钱 → 归还、报答",
       "roots": "re(再次)-pay(支付)"
     },
     "monetary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "货币的 → 钱的、金融的",
       "roots": "monet(货币)-ary(的)"
     },
     "compulsory": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起推着做 → 强制性的",
       "roots": "com(共同)-puls(推)-ory(的)"
     },
     "serial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "成系列的 → 连续的、连载",
       "roots": "seri(系列)-al(的)"
     },
     "detach": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "去掉系着 → 拆开、分离",
       "roots": "de(去掉)-tach(系)"
     },
     "fabricate": {
@@ -6949,17 +6949,17 @@
     },
     "perfection": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "完美之状态 → 完善",
       "roots": "perfect(完美)-ion(行为)"
     },
     "unanimous": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "心往一处想 → 想法同一 → 全体一致",
       "roots": "un(一)-anim(精神)-ous(的)"
     },
     "thermal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与热有关 → 热的、保暖的",
       "roots": "therm(热)-al(的)"
     },
     "terrain": {
@@ -6969,7 +6969,7 @@
     },
     "upgrade": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "等级向上 → 升级",
       "roots": "up(向上)-grade(等级)"
     },
     "appendix": {
@@ -6979,7 +6979,7 @@
     },
     "agreeable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能同意的 → 乐意的、令人愉快",
       "roots": "agree(同意)-able(能)"
     },
     "conception": {
@@ -6994,32 +6994,32 @@
     },
     "detain": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "拿住不放 → 拘留、耽搁",
       "roots": "de(向下，离开)-tain(拿住)"
     },
     "subculture": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "次级文化 → 亚文化",
       "roots": "sub(下，次)-culture(文化)"
     },
     "symphony": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "多种声音共同响起 → 交响乐 → 和谐",
       "roots": "sym(共同)-phony(声音)"
     },
     "submarine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "潜入海下 → 水底的、潜水艇",
       "roots": "sub(下)-marine(海洋的)"
     },
     "federation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "结成联盟 → 联邦、联合会",
       "roots": "feder(联盟)-ation(名词后缀)"
     },
     "signify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "用标记表明 → 表示、意味",
       "roots": "sign(标记)-ify(使成为)"
     },
     "reconciliation": {
@@ -7028,13 +7028,13 @@
       "roots": "re(再次)-concil(和解)-iation(名词后缀)"
     },
     "descent": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向下爬 → 下降、坡道 → 血统往下传",
       "roots": "de(向下)-scent(爬)"
     },
     "turbulent": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "被搅动 → 波浪翻滚 → 动荡混乱",
       "roots": "turb(搅动)-ulent(形容词后缀)"
     },
     "refute": {
@@ -7044,7 +7044,7 @@
     },
     "precedent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走在前面 → 先例、判例",
       "roots": "pre(前)-ced(走)-ent(名词后缀)"
     },
     "exemplify": {
@@ -7054,12 +7054,12 @@
     },
     "autonomy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自己管理自己 → 自治",
       "roots": "auto(自己)-nomy(管理)"
     },
     "dubious": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "心里存疑 → 可疑、靠不住",
       "roots": "dub(怀疑)-ious(形容词后缀)"
     },
     "intuition": {
@@ -7069,12 +7069,12 @@
     },
     "educational": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "教育加上形容词后缀 → 教育的",
       "roots": "education(教育)-al(形容词后缀)"
     },
     "finite": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有界限的 → 有限的",
       "roots": "fin(界限)-ite(形容词后缀)"
     },
     "exquisite": {
@@ -7084,7 +7084,7 @@
     },
     "collide": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同撞击 → 碰撞、冲突",
       "roots": "col(共同)-lide(碰撞)"
     },
     "fusion": {
@@ -7099,8 +7099,13 @@
     },
     "decimal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按十分之一计 → 十进制",
       "roots": "decim(十分之一)-al(形容词后缀)"
+    },
+    "cynical": {
+      "kind": "extended",
+      "bridge": "犬儒学派嘲讽世人→怀疑一切",
+      "roots": "cynic(犬儒)-al(形容词后缀)"
     },
     "directory": {
       "kind": "extended",
@@ -7114,22 +7119,17 @@
     },
     "expectancy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "期待的状态 → 预料；盼望",
       "roots": "expect(期待)-ancy(状态)"
     },
-    "cynical": {
-      "kind": "extended",
-      "bridge": "犬儒学派嘲讽世人→怀疑一切",
-      "roots": "cynic(犬儒)-al(形容词后缀)"
-    },
     "illuminate": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "把光投进去 → 照亮 → 照明，引申为阐明",
       "roots": "il(进入)-lumin(光)-ate(使)"
     },
     "citizenship": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "公民加身份后缀 → 公民身份",
       "roots": "citizen(公民)-ship(身份)"
     },
     "betray": {
@@ -7149,32 +7149,32 @@
     },
     "electrician": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "弄电的人 → 电工",
       "roots": "electric(电的)-ian(人)"
     },
     "purify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "纯净加使动 → 使纯净",
       "roots": "pur(纯净)-ify(使...化)"
     },
     "outbreak": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向外破开冲出 → 突然爆发",
       "roots": "out(向外)-break(打破)"
     },
     "contradict": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "说相反的话 → 反驳、抵触",
       "roots": "contra(相反)-dict(说)"
     },
     "converge": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同转向一点 → 会聚集拢",
       "roots": "con(共同)-verge(转向)"
     },
     "supersonic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "超过声音的 → 超音速",
       "roots": "super(超)-sonic(声音的)"
     },
     "optimism": {
@@ -7184,52 +7184,52 @@
     },
     "saleable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可销售的 → 适合销售的",
       "roots": "sale(销售)-able(可...的)"
     },
     "morality": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "道德的性质 → 道德、德行",
       "roots": "moral(道德)-ity(性质)"
     },
     "transplant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "转移去种植 → 移栽、移植",
       "roots": "trans(转移)-plant(种植)"
     },
     "incidentally": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "附带地一说 → 顺便提一句",
       "roots": "incidental(附带的)-ly(副词后缀)"
     },
     "cumulative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有堆积性质的 → 积累渐增",
       "roots": "cumul(堆积)-ative(有...性质的)"
     },
     "prototype": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "原始类型 → 最早的样子，即原型",
       "roots": "proto(原始)-type(类型)"
     },
     "overpass": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在上方通过 → 架在上面的桥，天桥",
       "roots": "over(在上方)-pass(通过)"
     },
     "rating": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "评估的结果 → 评定出的等级、收视率",
       "roots": "rat(评估)-ing(行为或结果)"
     },
     "assertive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "爱断言的 → 敢于肯定表达，自信的",
       "roots": "assert(断言)-ive(有...性质的)"
     },
     "autonomous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "自己管自己 → 自治的、独立自主",
       "roots": "auto(自己)-nom(管理)-ous(形容词后缀)"
     },
     "symmetry": {
@@ -7239,7 +7239,7 @@
     },
     "visualize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成视觉 → 在脑中想象出来",
       "roots": "visual(视觉的)-ize(使成为)"
     },
     "complement": {
@@ -7254,7 +7254,7 @@
     },
     "activate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使行动起来 → 激活、使开始作用",
       "roots": "act(行动)-ivate(使成为)"
     },
     "mobilize": {
@@ -7264,22 +7264,22 @@
     },
     "minibus": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "小型公共汽车 → 中巴车",
       "roots": "mini(小)-bus(公共汽车)"
     },
     "facilitate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使容易 → 让事情更顺利、提供便利",
       "roots": "facil(容易)-itate(使成为)"
     },
     "endow": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使给予 → 捐赠钱财、赋予特质",
       "roots": "en(使)-dow(给予)"
     },
     "memorize": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使成记忆 → 熟记，记住",
       "roots": "memor(记忆)-ize(使成为)"
     },
     "undermine": {
@@ -7294,12 +7294,12 @@
     },
     "air-conditioning": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "调节空气 → 空调系统",
       "roots": "air(空气)-conditioning(调节)"
     },
     "productive": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "向前引出成果 → 产出多 → 多产的",
       "roots": "pro(向前)-duct(引导)-ive(有...性质的)"
     },
     "hypothesis": {
@@ -7309,7 +7309,7 @@
     },
     "revolve": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "反复地转 → 旋转",
       "roots": "re(再次)-volve(转)"
     },
     "expertise": {
@@ -7324,12 +7324,12 @@
     },
     "migrant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "迁移之人 → 移民，候鸟",
       "roots": "migr(迁移)-ant(人)"
     },
     "testify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "给出证明 → 作证，表明",
       "roots": "test(证明)-ify(使成为)"
     },
     "conclusive": {
@@ -7344,22 +7344,22 @@
     },
     "disturbance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搅动打散 → 扰乱，骚乱",
       "roots": "dis(否定)-turb(扰乱)-ance(名词后缀)"
     },
     "visceral": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "内脏的感受 → 发自肺腑 → 出自内心的",
       "roots": "viscer(内脏)-al(形容词后缀)"
     },
     "simultaneous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相同时间 → 同时发生的",
       "roots": "simul(相同)-taneous(形容词后缀)"
     },
     "instructional": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "加以指导 → 起教学作用的",
       "roots": "instruct(指导)-ional(形容词后缀)"
     },
     "predecessor": {
@@ -7369,27 +7369,27 @@
     },
     "literal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "文字的 → 照字面的、逐字的",
       "roots": "liter(文字)-al(形容词后缀)"
     },
     "captive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "被抓之人 → 俘虏",
       "roots": "capt(抓)-ive(人或物)"
     },
     "insane": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不理智 → 精神失常、疯狂的",
       "roots": "in(不)-sane(理智)"
     },
     "genetic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "基因的 → 遗传的",
       "roots": "gene(基因)-tic(形容词后缀)"
     },
     "suppress": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向下压 → 压制、抑制",
       "roots": "sup(向下)-press(压)"
     },
     "consensus": {
@@ -7399,7 +7399,7 @@
     },
     "supervise": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在上面看 → 监督",
       "roots": "super(在上面)-vise(看)"
     },
     "dilemma": {
@@ -7414,7 +7414,7 @@
     },
     "disregard": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不注意 → 漠视、忽视",
       "roots": "dis(不)-regard(注意)"
     },
     "incorporate": {
@@ -7424,7 +7424,7 @@
     },
     "vulnerable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能受伤的 → 易受伤、脆弱",
       "roots": "vulner(受伤)-able(能…的)"
     },
     "counterpart": {
@@ -7434,7 +7434,7 @@
     },
     "donate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "给予 → 捐赠",
       "roots": "don(给予)-ate(动词后缀)"
     },
     "duplicate": {
@@ -7444,77 +7444,77 @@
     },
     "overlap": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "上面搭一层 → 重叠",
       "roots": "over(在…上)-lap(重叠)"
     },
     "materialism": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "物质 + 主义 → 唯物主义",
       "roots": "material(物质)-ism(主义)"
     },
     "migrate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "搬家挪窝，人鸟皆可 → 迁徙、移居",
       "roots": "migr(迁移)-ate(动词后缀)"
     },
     "novelty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "新奇的 → 新奇事物",
       "roots": "novel(新奇的)-ty(名词后缀)"
     },
     "magnify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使大 → 放大",
       "roots": "magn(大)-ify(使…)"
     },
     "situated": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "坐落某处 → 处于某种境地 → 位于…的",
       "roots": "situat(位于)-ed(形容词后缀)"
     },
     "doubtless": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "无怀疑 → 无疑地",
       "roots": "doubt(怀疑)-less(无)"
     },
     "trademark": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "贸易标记 → 商品标识 → 商标",
       "roots": "trade(贸易)-mark(标记)"
     },
     "analogous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "类似 → 相似的",
       "roots": "analog(类似)-ous(形容词后缀)"
     },
     "continuity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "继续 → 连续",
       "roots": "continu(继续)-ity(名词后缀)"
     },
     "sculpture": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "刀凿刻凿出来的成果 → 雕塑作品",
       "roots": "sculpt(雕刻)-ure(名词后缀)"
     },
     "sensation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "感觉出来 → 感觉、知觉",
       "roots": "sens(感觉)-ation(名词后缀)"
     },
     "timely": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "合乎时间的 → 及时的",
       "roots": "time(时间)-ly(形容词后缀)"
     },
     "thanksgiving": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "感谢并给予 → 感恩节",
       "roots": "thanks(感谢)-giving(给予)"
     },
     "vocational": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与职业相关 → 职业的",
       "roots": "vocation(职业)-al(形容词后缀)"
     },
     "embed": {
@@ -7534,7 +7534,7 @@
     },
     "practicable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能付诸实践的 → 可行的",
       "roots": "practic(实践)-able(可…的)"
     },
     "contention": {
@@ -7564,22 +7564,22 @@
     },
     "feminine": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "具有女性特质 → 女子气的",
       "roots": "femin(女性)-ine(形容词后缀)"
     },
     "heighten": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使变高 → 提高、加强",
       "roots": "height(高度)-en(使…)"
     },
     "femininity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "女性之特质 → 女性气质",
       "roots": "femin(女性)-inity(名词后缀)"
     },
     "tragic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "悲剧般的 → 悲惨的",
       "roots": "trag(悲剧)-ic(形容词后缀)"
     },
     "reliance": {
@@ -7589,7 +7589,7 @@
     },
     "tentative": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带着尝试性质 → 试探的",
       "roots": "tent(尝试)-ative(形容词后缀)"
     },
     "aggravate": {
@@ -7609,12 +7609,12 @@
     },
     "overflow": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "流得超过边界 → 溢出，泛滥",
       "roots": "over(超过)-flow(流动)"
     },
     "enrich": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使进入富裕状态 → 使富足",
       "roots": "en(使…)-rich(富裕的)"
     },
     "persuasion": {
@@ -7624,7 +7624,7 @@
     },
     "nutrition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "滋养培育的结果 → 营养",
       "roots": "nutri(营养)-tion(行为/状态)"
     },
     "diversion": {
@@ -7634,12 +7634,12 @@
     },
     "terrify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使产生恐怖 → 使惊吓",
       "roots": "terr(恐怖)-ify(使...)"
     },
     "handbook": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "可拿在手里翻的书 → 手册",
       "roots": "hand(手)-book(书)"
     },
     "ascertain": {
@@ -7654,17 +7654,17 @@
     },
     "endurance": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使持续下去的能力 → 耐久力",
       "roots": "en(使)-dur(持续)-ance(行为/状态)"
     },
     "database": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "存放数据的基础设施 → 数据库",
       "roots": "data(数据)-base(基础)"
     },
     "intelligible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能被领会其间 → 可理解",
       "roots": "intellig(理解)-ible(可...的)"
     },
     "hospitality": {
@@ -7674,7 +7674,7 @@
     },
     "imitation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "模仿的行为 → 仿制品",
       "roots": "imitat(模仿)-ion(行为/状态)"
     },
     "compliment": {
@@ -7683,8 +7683,8 @@
       "roots": "compli(赞美)-ment(行为/结果)"
     },
     "surpass": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "从上方越过别人 → 赶超 → 胜过",
       "roots": "sur(超过)-pass(通过)"
     },
     "affiliate": {
@@ -7694,7 +7694,7 @@
     },
     "unfold": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "相反折叠 → 展开；进而显露",
       "roots": "un(相反)-fold(折叠)"
     },
     "sensational": {
@@ -7709,27 +7709,27 @@
     },
     "retrospect": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向后看 → 回顾",
       "roots": "retro(向后)-spect(看)"
     },
     "colonial": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "属于殖民地 → 殖民地的",
       "roots": "colon(殖民地)-ial(属于…的)"
     },
     "warfare": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "战争之事 → 战争、斗争",
       "roots": "war(战争)-fare(进行)"
     },
     "humidity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "潮湿之性质 → 湿度",
       "roots": "humid(潮湿的)-ity(性质)"
     },
     "hazardous": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "具有危险的 → 危险的",
       "roots": "hazard(危险)-ous(具有…的)"
     },
     "locality": {
@@ -7744,7 +7744,7 @@
     },
     "underestimate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往低处估 → 估少了 → 低估",
       "roots": "under(不足)-estimate(估计)"
     },
     "reluctance": {
@@ -7759,42 +7759,42 @@
     },
     "innovation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "引入新东西 → 革新、新事物",
       "roots": "in(进入)-nov(新)-ation(行为)"
     },
     "shutter": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "关闭之物 → 百叶窗、快门",
       "roots": "shut(关闭)-ter(物)"
     },
     "alternate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使交替 → 轮流、交替",
       "roots": "altern(交替)-ate(使成为)"
     },
     "biography": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "把生命写下来 → 传记",
       "roots": "bio(生命)-graphy(写)"
     },
     "skeptical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "怀疑者的 → 抱怀疑态度的",
       "roots": "skeptic(怀疑者)-al(…的)"
     },
     "ultraviolet": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "超出紫色之外 → 紫外的",
       "roots": "ultra(超)-violet(紫色)"
     },
     "planetary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "行星的属性 → 行星的",
       "roots": "planet(行星)-ary(…的)"
     },
     "petition": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "寻求的行为 → 请愿；请愿书",
       "roots": "pet(寻求)-ition(行为)"
     },
     "vicinity": {
@@ -7804,17 +7804,17 @@
     },
     "expenditure": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "支付出去的行为 → 支出、花费",
       "roots": "ex(出)-pend(支付)-iture(行为)"
     },
     "precede": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "走在前面 → 先于",
       "roots": "pre(前)-cede(走)"
     },
     "differentiate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使变得不同 → 区分、使有差异",
       "roots": "different(不同的)-iate(使成为)"
     },
     "enlighten": {
@@ -7824,7 +7824,7 @@
     },
     "prospective": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有前景性质的 → 未来的、可能的",
       "roots": "prospect(前景)-ive(有…性质的)"
     },
     "deduct": {
@@ -7848,8 +7848,8 @@
       "roots": "pro(向前)-found(底部)"
     },
     "vocal": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "有声音的 → 敢发出声音 → 直言不讳的",
       "roots": "voc(声音)-al(有…性质的)"
     },
     "overturn": {
@@ -7869,7 +7869,7 @@
     },
     "conversion": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同转变 → 转变、皈依",
       "roots": "con(共同)-vers(转)-ion(行为)"
     },
     "specification": {
@@ -7879,17 +7879,17 @@
     },
     "deport": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "带离开国境 → 驱逐出境",
       "roots": "de(离开)-port(携带)"
     },
     "layman": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "外行之人 → 门外汉",
       "roots": "lay(外行)-man(人)"
     },
     "conserve": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同保存 → 保藏",
       "roots": "con(共同)-serve(保存)"
     },
     "straightforward": {
@@ -7899,17 +7899,17 @@
     },
     "maturity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "成熟的性质 → 成熟",
       "roots": "matur(成熟)-ity(性质，状态)"
     },
     "amplify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使变大 → 放大、增强",
       "roots": "ampl(大)-ify(使成为)"
     },
     "recede": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向后走 → 退去",
       "roots": "re(向后)-cede(走)"
     },
     "clearance": {
@@ -7919,12 +7919,12 @@
     },
     "customary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "习俗固定下来→照惯例去做→惯常的",
       "roots": "custom(习俗)-ary(与...有关的)"
     },
     "guardian": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "守卫之人 → 监护人",
       "roots": "guard(守卫)-ian(人)"
     },
     "disposition": {
@@ -7944,7 +7944,7 @@
     },
     "certify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使其确定 → 证实、发证书",
       "roots": "cert(确定)-ify(使成为)"
     },
     "intermittent": {
@@ -7952,34 +7952,34 @@
       "bridge": "在间隙间送出 → 时送时停 → 间歇的",
       "roots": "inter(在...之间)-mitt(送)-ent(具有...性质的)"
     },
-    "solitary": {
-      "kind": "derived",
-      "bridge": "",
-      "roots": "sol(单独)-itary(形容词后缀)"
-    },
-    "diffuse": {
-      "kind": "derived",
-      "bridge": "",
-      "roots": "dif(分开)-fuse(流)"
-    },
-    "immerse": {
-      "kind": "derived",
-      "bridge": "",
-      "roots": "im(进入)-merse(浸)"
-    },
     "outrage": {
       "kind": "opaque",
       "bridge": "外形像超出+愤怒，实为民间拆法非真词源，直接记",
       "roots": "out(超出)-rage(愤怒)"
     },
-    "chronic": {
+    "solitary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "单独一个 → 独自的、孤独的",
+      "roots": "sol(单独)-itary(形容词后缀)"
+    },
+    "diffuse": {
+      "kind": "derived",
+      "bridge": "分开流 → 向四处流散 → 扩散",
+      "roots": "dif(分开)-fuse(流)"
+    },
+    "immerse": {
+      "kind": "extended",
+      "bridge": "浸进去 → 浸没；心也浸进去 → 沉浸专注",
+      "roots": "im(进入)-merse(浸)"
+    },
+    "chronic": {
+      "kind": "extended",
+      "bridge": "拖了很久时间 → 病久不愈 → 慢性的",
       "roots": "chron(时间)-ic(形容词后缀)"
     },
     "toxic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "含毒的 → 有毒的",
       "roots": "tox(毒)-ic(形容词后缀)"
     },
     "lever": {
@@ -7989,12 +7989,12 @@
     },
     "proclaim": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向前喊出来 → 公开宣告",
       "roots": "pro(向前)-claim(喊)"
     },
     "magistrate": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "长官、管事之人 → 掌地方司法行政 → 地方法官",
       "roots": "magistr(长官)-ate(名词后缀)"
     },
     "retrieve": {
@@ -8009,32 +8009,32 @@
     },
     "displace": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "挪离原位 → 使离开原位；顶掉旧位 → 取代",
       "roots": "dis(离开)-place(放置)"
     },
     "predominant": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在前头支配一切 → 占主导地位的",
       "roots": "pre(前)-dominant(支配的)"
     },
     "ideology": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "思想体系之学 → 一整套观念 → 思想意识",
       "roots": "ideo(思想)-logy(学科)"
     },
     "productivity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "生产出来 → 产出的效率 → 生产率",
       "roots": "product(产品)-ivity(名词后缀)"
     },
     "console": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "一起抚慰 → 慰问；控制台义另记",
       "roots": "con(共同)-sole(安慰)"
     },
     "clockwise": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按钟针的方向 → 顺时针",
       "roots": "clock(钟)-wise(方向)"
     },
     "embark": {
@@ -8054,12 +8054,12 @@
     },
     "deferential": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "遵从他人 → 恭敬的",
       "roots": "defer(遵从)-ential(形容词后缀)"
     },
     "manuscript": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "用手写的 → 手稿",
       "roots": "manu(手)-script(写)"
     },
     "overthrow": {
@@ -8074,17 +8074,17 @@
     },
     "inland": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "在陆地之内 → 内陆",
       "roots": "in(在内)-land(陆地)"
     },
     "specialty": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "特别的东西 → 特产、专长",
       "roots": "special(特别的)-ty(名词后缀)"
     },
     "coherent": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "共同粘连在一起 → 思路不散 → 连贯一致",
       "roots": "co(共同)-herent(粘着的)"
     },
     "intercourse": {
@@ -8094,7 +8094,7 @@
     },
     "falsehood": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "假的状态 → 虚假、谎言",
       "roots": "false(假的)-hood(状态)"
     },
     "composite": {
@@ -8114,7 +8114,7 @@
     },
     "cognitive": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "知道的、能认识的 → 认知的",
       "roots": "cogn(知道)-itive(有…性质的)"
     },
     "expire": {
@@ -8124,7 +8124,7 @@
     },
     "commentary": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "评论性的内容 → 评论、解说",
       "roots": "comment(评论)-ary(与…有关的)"
     },
     "recite": {
@@ -8149,27 +8149,27 @@
     },
     "prescient": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "提前就知道 → 有预见的",
       "roots": "pre(之前)-sci(知道)-ent(具有…性质的)"
     },
     "consequent": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "跟着一起来的 → 随之发生的",
       "roots": "con(共同)-sequ(跟随)-ent(具有…性质的)"
     },
     "ignite": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使生出火 → 点燃",
       "roots": "ign(火)-ite(使…)"
     },
     "revelation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "揭示的行为 → 揭露、透露",
       "roots": "revelat(揭示)-ion(行为/状态)"
     },
     "innumerable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不可数的 → 数不清的",
       "roots": "in(不)-numer(数)-able(可…的)"
     },
     "relegate": {
@@ -8184,7 +8184,7 @@
     },
     "longevity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "活得年岁长 → 长寿",
       "roots": "long(长)-ev(年龄)-ity(性质)"
     },
     "wardrobe": {
@@ -8204,7 +8204,7 @@
     },
     "extract": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外拉出 → 抽出、提取、摘录",
       "roots": "ex(向外)-tract(拉)"
     },
     "obscure": {
@@ -8214,12 +8214,12 @@
     },
     "expend": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "向外支付 → 花费、消耗",
       "roots": "ex(向外)-pend(支付)"
     },
     "preview": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "预先看 → 预演、预告",
       "roots": "pre(预先)-view(看)"
     },
     "ingenious": {
@@ -8229,17 +8229,17 @@
     },
     "questionnaire": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "问题集合的工具 → 调查问卷",
       "roots": "question(问题)-naire(集合)"
     },
     "breakthrough": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "打破并穿过去 → 冲破难关 → 突破性进展",
       "roots": "break(打破)-through(通过)"
     },
     "privacy": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "私人的性质 → 隐私",
       "roots": "priv(私人)-acy(性质)"
     },
     "reciprocal": {
@@ -8259,7 +8259,7 @@
     },
     "mortal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与死亡相关的 → 终有一死的",
       "roots": "mort(死亡)-al(…的)"
     },
     "coverage": {
@@ -8269,7 +8269,7 @@
     },
     "brutal": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "野兽般的 → 残忍冷酷",
       "roots": "brut(野兽)-al(…的)"
     },
     "corrupt": {
@@ -8284,17 +8284,17 @@
     },
     "commemorate": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "共同记忆 → 纪念",
       "roots": "com(共同)-memor(记忆)-ate(使)"
     },
     "premature": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "未到时间就成熟 → 过早、仓促",
       "roots": "pre(预先)-mature(成熟)"
     },
     "periodical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "按时期出的 → 定期的 → 期刊",
       "roots": "period(时期)-ical(…的)"
     },
     "leaflet": {
@@ -8314,32 +8314,32 @@
     },
     "electrify": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "使带电 → 电气化，也使激动",
       "roots": "electr(电)-ify(使)"
     },
     "dreadful": {
-      "kind": "derived",
-      "bridge": "",
+      "kind": "extended",
+      "bridge": "充满恐惧 → 让人恐惧 → 可怕糟透",
       "roots": "dread(恐惧)-ful(充满…的)"
     },
     "spectacle": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "看的东西 → 壮观景象、演出",
       "roots": "spect(看)-acle(事物)"
     },
     "profitable": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有利润的 → 有利可图的",
       "roots": "profit(利润)-able(可…的)"
     },
     "misfortune": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "运气不好 → 厄运、不幸",
       "roots": "mis(错误)-fortune(运气)"
     },
     "intact": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "未被接触 → 完整无缺",
       "roots": "in(不)-tact(接触)"
     },
     "instrumental": {
@@ -8349,12 +8349,12 @@
     },
     "unemployment": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "不被雇佣的状态 → 失业",
       "roots": "un(不)-employ(雇佣)-ment(行为、状态)"
     },
     "periodic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "围着周期转 → 按固定间隔出现",
       "roots": "period(周期)-ic(…的)"
     },
     "overhear": {
@@ -8364,7 +8364,7 @@
     },
     "rectangular": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "直角的 → 长方形、矩形",
       "roots": "rect(直)-angular(角的)"
     },
     "prescription": {
@@ -8374,12 +8374,12 @@
     },
     "spectator": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "看的人 → 观众、旁观者",
       "roots": "spect(看)-ator(做…的人)"
     },
     "edible": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "能吃进嘴里 → 宜入口的东西",
       "roots": "ed(吃)-ible(可…的)"
     },
     "exposition": {
@@ -8404,12 +8404,12 @@
     },
     "obesity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "肥胖的性质 → 过度肥胖",
       "roots": "obes(肥胖)-ity(性质)"
     },
     "briefcase": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "装简短文件的箱子 → 公文包",
       "roots": "brief(简短的)-case(箱子)"
     },
     "constrain": {
@@ -8419,37 +8419,37 @@
     },
     "reaffirm": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "再次确认 → 重申",
       "roots": "re(再次)-affirm(确认)"
     },
     "repression": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "往回压的行为 → 压制、镇压",
       "roots": "re(回)-press(压)-ion(行为)"
     },
     "fragile": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "易破碎的 → 易碎的、脆弱的",
       "roots": "frag(破碎)-ile(易...的)"
     },
     "gigantic": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "巨大之物的 → 庞大的",
       "roots": "gigant(巨大)-ic(...的)"
     },
     "vegetation": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "植物所处的状态 → 草木、植被",
       "roots": "veget(植物)-ation(状态)"
     },
     "geology": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "研究地球的学科 → 地质学",
       "roots": "geo(地球)-logy(学科)"
     },
     "numerical": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "与数字相关的 → 数字的",
       "roots": "numer(数字)-ical(...的)"
     },
     "orientation": {
@@ -8464,7 +8464,7 @@
     },
     "dignity": {
       "kind": "derived",
-      "bridge": "",
+      "bridge": "有尊严的性质 → 尊严、庄重",
       "roots": "dign(尊严)-ity(性质)"
     }
   },
@@ -8487,131 +8487,5 @@
       ]
     }
   ],
-  "suggested_roots_fixes": [
-    {
-      "word": "recur",
-      "roots": "re(再)-cur(发生)",
-      "suggestion": "cur 应标注为「跑」（来自拉丁词根，意为奔跑），而非「发生」"
-    },
-    {
-      "word": "rebellion",
-      "roots": "rebel(反叛)-lion(行为，状态)",
-      "suggestion": "rebel 不是后缀 lion；更准确拆为 re(反)-bell(战争)-ion(行为，状态)"
-    },
-    {
-      "word": "impart",
-      "roots": "im(向内)-part(部分，给予)",
-      "suggestion": "im 此处为 in- 变体，义为向内/施加；part 取分给之意"
-    },
-    {
-      "word": "discrete",
-      "roots": "dis(分开)-crete(分离)",
-      "suggestion": "dis(分开)-cret(分离，源自cernere分辨)"
-    },
-    {
-      "word": "psychiatrist",
-      "roots": "psych(心理)-iatrist(医生)",
-      "suggestion": "iatrist 建议拆为 iatr(医治)-ist(从事者)，更准确"
-    },
-    {
-      "word": "fixture",
-      "roots": "fixt(固定)-ure(状态)",
-      "suggestion": "fix(固定)-ture(状态)"
-    },
-    {
-      "word": "aggregate",
-      "roots": "ag(向)-greg(群体)-ate(使成为)",
-      "suggestion": "ag 建议标注为 ad(去，向) 的同化形式"
-    },
-    {
-      "word": "attendant",
-      "roots": "at(在)-tend(照料)-ant(人)",
-      "suggestion": "at 建议标注为 ad(去) 的同化形式"
-    },
-    {
-      "word": "fabricate",
-      "roots": "fabric(构造)-ate(使)",
-      "suggestion": "fabric 本义为「作坊、工场」，非「构造」"
-    },
-    {
-      "word": "terrain",
-      "roots": "terr(土地)-ain(的)",
-      "suggestion": "词尾并非形容词后缀，整体源自表「土地」的词根"
-    },
-    {
-      "word": "reconciliation",
-      "roots": "re(再次)-concil(和解)-iation(名词后缀)",
-      "suggestion": "concil 原义为「召集议事、拉拢」，标「和解」属循环释义"
-    },
-    {
-      "word": "rating",
-      "roots": "rat(评估)-ing(行为或结果)",
-      "suggestion": "rate(评估)-ing(结果)"
-    },
-    {
-      "word": "disturbance",
-      "roots": "dis(否定)-turb(扰乱)-ance(名词后缀)",
-      "suggestion": "dis 的「否定」标注不准确，此处应为「加强/分开」"
-    },
-    {
-      "word": "simultaneous",
-      "roots": "simul(相同)-taneous(形容词后缀)",
-      "suggestion": "simul 应标注为「同时」而非「相同」"
-    },
-    {
-      "word": "promising",
-      "roots": "promis(承诺)-ing(形容词后缀)",
-      "suggestion": "promise(承诺)-ing(形容词后缀)"
-    },
-    {
-      "word": "denial",
-      "roots": "de(否定)-ni(说)-al(行为/状态)",
-      "suggestion": "deny(否认)-al(行为/状态)"
-    },
-    {
-      "word": "compliment",
-      "roots": "compli(赞美)-ment(行为/结果)",
-      "suggestion": "compli(赞美)非真词素，实为 com-(加强)+plere(充满)"
-    },
-    {
-      "word": "shutter",
-      "roots": "shut(关闭)-ter(物)",
-      "suggestion": "shut(关闭)+er(表物的后缀，如 blocker 之类比)"
-    },
-    {
-      "word": "suspicious",
-      "roots": "suspic(怀疑)-ious(有…性质的)",
-      "suggestion": "sus(从下)+spec(看)-ious，古义为偷偷仰视，故生猜疑"
-    },
-    {
-      "word": "profound",
-      "roots": "pro(向前)-found(底部)",
-      "suggestion": "pro(向下)-fund(底，为fund变体)"
-    },
-    {
-      "word": "disposition",
-      "roots": "dis(否定)-position(位置，安排)",
-      "suggestion": "dis 此处非「否定」，应标「分开/处理」"
-    },
-    {
-      "word": "outrage",
-      "roots": "out(超出)-rage(愤怒)",
-      "suggestion": "out-rage 是民间词源误解，该词源自拉丁语『越过、过分』，词形被误拆为 out-rage"
-    },
-    {
-      "word": "console",
-      "roots": "con(共同)-sole(安慰)",
-      "suggestion": "「控制台」义为另一词源，与安慰义无关，可加注"
-    },
-    {
-      "word": "oppress",
-      "roots": "op(相反)-press(压)",
-      "suggestion": "op 应标为 ob 的同化形（朝向/压向），非「相反」"
-    },
-    {
-      "word": "reciprocal",
-      "roots": "re(相互)-cip(拿)-rocal(…的)",
-      "suggestion": "re 应标「回」而非「相互」；rocal 并非独立后缀，源自拉丁互惠词根"
-    }
-  ]
+  "suggested_roots_fixes": []
 }

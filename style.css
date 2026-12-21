@@ -2542,6 +2542,10 @@ body[data-lang="ja"] #flash-card .info-row-group > #w-kana {
   overflow: hidden;
 }
 
+.root-bridge.is-derived {
+  color: var(--text-faint);
+}
+
 .dt-roots .root-bridge {
   display: block;
   -webkit-line-clamp: unset;

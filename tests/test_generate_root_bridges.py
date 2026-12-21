@@ -30,17 +30,29 @@ class GenerateRootBridgesValidationTests(unittest.TestCase):
         self.assertTrue(any("kind" in r for r in reasons))
 
     def test_rule2_enforces_length_bounds_per_kind(self):
-        # derived 必须为空字符串
-        ok, reasons, _ = gen.validate_bridge(
+        # derived 必须非空，6–24 字且含 →
+        ok_empty, reasons_empty, _ = gen.validate_bridge(
             self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
-            {"kind": "derived", "bridge": "提前说出来"},
+            {"kind": "derived", "bridge": ""},
         )
-        self.assertFalse(ok)
-        self.assertTrue(any("derived" in r for r in reasons))
+        self.assertFalse(ok_empty)
+        self.assertTrue(any("derived" in r for r in reasons_empty))
+
+        ok_d_short, _, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "前说→预言"},
+        )
+        self.assertFalse(ok_d_short)
+
+        ok_d_long, _, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "在事情真正发生之前就提前把结果说出来 → 预言预告预测"},
+        )
+        self.assertFalse(ok_d_long)
 
         ok_d, reasons_d, _ = gen.validate_bridge(
             self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
-            {"kind": "derived", "bridge": ""},
+            {"kind": "derived", "bridge": "提前说出 → 预言"},
         )
         self.assertTrue(ok_d, reasons_d)
 
@@ -82,6 +94,14 @@ class GenerateRootBridgesValidationTests(unittest.TestCase):
         self.assertFalse(ok_e)
         self.assertTrue(any("英文" in r for r in reasons_e))
 
+        # derived 含英文同样被拒
+        ok_d_en, reasons_d_en, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "提前pre说出 → 预言"},
+        )
+        self.assertFalse(ok_d_en)
+        self.assertTrue(any("英文" in r for r in reasons_d_en))
+
     def test_rule4_anti_circular_and_arrow_for_extended(self):
         # extended 缺少箭头
         ok_no_arrow, reasons, _ = gen.validate_bridge(
@@ -105,6 +125,36 @@ class GenerateRootBridgesValidationTests(unittest.TestCase):
         )
         self.assertFalse(ok_circ2)
         self.assertTrue(any("循环" in r or "释义" in r for r in reasons_c2))
+
+        # derived 缺 → 被拒
+        ok_d_no_arrow, reasons_d_na, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "提前把话讲出来"},
+        )
+        self.assertFalse(ok_d_no_arrow)
+        self.assertTrue(any("→" in r for r in reasons_d_na))
+
+        # derived 的 → 前字面部分为空被拒
+        ok_d_empty_left, reasons_d_el, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "→ 预言，预告"},
+        )
+        self.assertFalse(ok_d_empty_left)
+        self.assertTrue(any("→" in r for r in reasons_d_el))
+
+        # derived 纯抄释义被拒，但允许字面推导以释义收尾
+        ok_d_copy, reasons_d_cp, _ = gen.validate_bridge(
+            self.make_word("predict", "pre(前)-dict(说)", "预言，预告，预测"),
+            {"kind": "derived", "bridge": "预言 → 预告"},
+        )
+        self.assertFalse(ok_d_copy)
+        self.assertTrue(any("循环" in r or "释义" in r for r in reasons_d_cp))
+
+        ok_d_tail, reasons_d_tail, _ = gen.validate_bridge(
+            self.make_word("unhappy", "un(不)-happy(开心)", "不开心的；难过的"),
+            {"kind": "derived", "bridge": "不开心 → 不开心的"},
+        )
+        self.assertTrue(ok_d_tail, reasons_d_tail)
 
     def test_rule5_opaque_honesty_red_line(self):
         w = self.make_word("abandon", "a(去)-ban(禁止)-don(给予)", "放弃；抛弃")
@@ -131,7 +181,7 @@ class GenerateRootBridgesValidationTests(unittest.TestCase):
     def test_rule6_single_letter_or_unreconstructable_roots(self):
         # 单字母片段 a(去) 不许标 derived
         w_single = self.make_word("achieve", "a(去)-chieve(头)", "达到；取得")
-        ok_d, reasons_d, _ = gen.validate_bridge(w_single, {"kind": "derived", "bridge": ""})
+        ok_d, reasons_d, _ = gen.validate_bridge(w_single, {"kind": "derived", "bridge": "走向尽头 → 达到"})
         self.assertFalse(ok_d)
         self.assertTrue(any("derived" in r for r in reasons_d))
 
@@ -139,7 +189,7 @@ class GenerateRootBridgesValidationTests(unittest.TestCase):
         w_mismatch = self.make_word("academic", "academ(学院)-ic(形容词后缀)", "学术的")
         # 故意构造拼不回原词的 roots
         w_broken = self.make_word("administration", "ad(向)-mini(小)-tion(名词)", "管理；行政")
-        ok_b, reasons_b, _ = gen.validate_bridge(w_broken, {"kind": "derived", "bridge": ""})
+        ok_b, reasons_b, _ = gen.validate_bridge(w_broken, {"kind": "derived", "bridge": "向下协助事务 → 管理"})
         self.assertFalse(ok_b)
         self.assertTrue(any("derived" in r for r in reasons_b))
 
@@ -227,7 +277,7 @@ class GenerateRootBridgesResumeAndRetryTests(unittest.TestCase):
             "results": {
                 "predict": {
                     "kind": "derived",
-                    "bridge": "",
+                    "bridge": "提前说出 → 预言",
                     "roots": "pre(前)-dict(说)",
                 },
                 "expose": {
@@ -275,7 +325,71 @@ class GenerateRootBridgesResumeAndRetryTests(unittest.TestCase):
             self.assertEqual(seen_words, ["expose"])
             self.assertEqual(report["summary"]["skipped_resumed"], 1)
             self.assertEqual(report["results"]["predict"]["kind"], "derived")
+            self.assertEqual(report["results"]["predict"]["bridge"], "提前说出 → 预言")
             self.assertEqual(report["results"]["expose"]["roots"], "ex(向外)-pose(放置)")
+
+    def test_resume_reruns_empty_derived_and_keeps_generated_bridge(self):
+        words = [
+            {
+                "_id": "en-1",
+                "word": "predict",
+                "level": "CET-4",
+                "meaning": "预言，预告，预测",
+                "roots": "pre(前)-dict(说)",
+            },
+            {
+                "_id": "en-2",
+                "word": "absolute",
+                "level": "CET-4",
+                "meaning": "绝对的；完全的",
+                "roots": "ab(离去)-solute(松开)",
+            },
+        ]
+        existing = {
+            "results": {
+                "predict": {
+                    "kind": "derived",
+                    "bridge": "",
+                    "roots": "pre(前)-dict(说)",
+                },
+                "absolute": {
+                    "kind": "extended",
+                    "bridge": "彻底松开束缚 → 不受限制 → 绝对的",
+                    "roots": "ab(离去)-solute(松开)",
+                },
+            }
+        }
+        seen_words = []
+
+        class FakeClient:
+            def generate(self, batch):
+                seen_words.extend(w["word"] for w in batch)
+                return {
+                    "predict": {
+                        "word": "predict",
+                        "kind": "derived",
+                        "bridge": "提前说出 → 预言",
+                    }
+                }
+
+            def review(self, batch, proposals):
+                return {
+                    "predict": {
+                        "word": "predict",
+                        "approved": True,
+                        "kind": "derived",
+                        "bridge": "提前说出 → 预言",
+                    }
+                }
+
+        with tempfile.TemporaryDirectory() as td:
+            out_prefix = Path(td) / "resume-derived"
+            Path(f"{out_prefix}.json").write_text(json.dumps(existing, ensure_ascii=False), encoding="utf-8")
+            report = gen.run_pipeline(words, client=FakeClient(), out_prefix=out_prefix, batch_size=5)
+            self.assertEqual(seen_words, ["predict"])
+            self.assertEqual(report["summary"]["skipped_resumed"], 1)
+            self.assertEqual(report["results"]["predict"]["bridge"], "提前说出 → 预言")
+            self.assertEqual(report["results"]["absolute"]["bridge"], "彻底松开束缚 → 不受限制 → 绝对的")
 
     def test_retries_twice_then_records_failure(self):
         words = [

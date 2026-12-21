@@ -488,7 +488,7 @@ def emit_root_bridges_js(repo: Path, results: dict[str, dict[str, Any]]) -> Path
         "/* 钟日 - 英语词根语义桥（仅随英语词库加载） */",
         "(function (root) {",
         "  'use strict';",
-        "  const EN_ROOT_BRIDGES = " + json.dumps(compact, ensure_ascii=False, indent=2) + ";",
+        "  const EN_ROOT_BRIDGES = " + json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + ";",
         "  if (typeof module === 'object' && module.exports) module.exports = EN_ROOT_BRIDGES;",
         "  root.ZhongriEnRootBridges = EN_ROOT_BRIDGES;",
         "})(typeof globalThis !== 'undefined' ? globalThis : this);",

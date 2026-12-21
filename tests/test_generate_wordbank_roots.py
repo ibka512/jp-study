@@ -35,17 +35,107 @@ class GenerateWordbankRootsTests(unittest.TestCase):
         self.assertEqual(status, "verified")
         self.assertEqual(roots, "dis(否定)-courage(勇气)")
 
-    def test_rejects_parts_that_cannot_rebuild_word(self):
-        roots, status, reason = generator.validate_result(self.candidate("pollution"), {
-            "splittable": True,
-            "parts": [
+    def test_accepts_common_spelling_changes_when_rebuilding_word(self):
+        cases = [
+            ("pollution", [
                 {"text": "pollute", "meaning": "污染", "role": "root"},
                 {"text": "ion", "meaning": "名词后缀", "role": "suffix"},
-            ],
-        })
-        self.assertFalse(roots)
-        self.assertFalse(status)
-        self.assertIn("无法原样拼回", reason)
+            ], "pollute(污染)-ion(名词后缀)"),
+            ("creative", [
+                {"text": "create", "meaning": "创造", "role": "root"},
+                {"text": "ive", "meaning": "形容词后缀", "role": "suffix"},
+            ], "create(创造)-ive(形容词后缀)"),
+            ("happiness", [
+                {"text": "happy", "meaning": "快乐", "role": "root"},
+                {"text": "ness", "meaning": "性质", "role": "suffix"},
+            ], "happy(快乐)-ness(性质)"),
+            ("committed", [
+                {"text": "commit", "meaning": "承诺", "role": "root"},
+                {"text": "ed", "meaning": "过去分词", "role": "suffix"},
+            ], "commit(承诺)-ed(过去分词)"),
+        ]
+        for word, parts, expected in cases:
+            with self.subTest(word=word):
+                roots, status, reason = generator.validate_result(self.candidate(word), {
+                    "splittable": True,
+                    "parts": parts,
+                })
+                self.assertFalse(reason)
+                self.assertEqual(status, "verified")
+                self.assertEqual(roots, expected)
+
+    def test_rejects_parts_that_cannot_rebuild_word(self):
+        cases = [
+            ("pollution", [
+                {"text": "pollut", "meaning": "污染", "role": "root"},
+                {"text": "xyz", "meaning": "乱拼", "role": "suffix"},
+            ]),
+            ("happiness", [
+                {"text": "happ", "meaning": "快乐", "role": "root"},
+                {"text": "ness", "meaning": "性质", "role": "suffix"},
+            ]),
+        ]
+        for word, parts in cases:
+            with self.subTest(word=word):
+                roots, status, reason = generator.validate_result(self.candidate(word), {
+                    "splittable": True,
+                    "parts": parts,
+                })
+                self.assertFalse(roots)
+                self.assertFalse(status)
+                self.assertIn("无法拼回", reason)
+
+    def test_accepts_single_letter_affix_with_valid_root(self):
+        cases = [
+            ("amaze", [
+                {"text": "a", "meaning": "去", "role": "prefix"},
+                {"text": "maze", "meaning": "迷宫", "role": "root"},
+            ], "a(去)-maze(迷宫)"),
+            ("restraint", [
+                {"text": "re", "meaning": "回", "role": "prefix"},
+                {"text": "strain", "meaning": "拉紧", "role": "root"},
+                {"text": "t", "meaning": "名词后缀", "role": "suffix"},
+            ], "re(回)-strain(拉紧)-t(名词后缀)"),
+            ("sunny", [
+                {"text": "sun", "meaning": "太阳", "role": "root"},
+                {"text": "y", "meaning": "形容词后缀", "role": "suffix"},
+            ], "sun(太阳)-y(形容词后缀)"),
+        ]
+        for word, parts, expected in cases:
+            with self.subTest(word=word):
+                roots, status, reason = generator.validate_result(self.candidate(word), {
+                    "splittable": True,
+                    "parts": parts,
+                })
+                self.assertFalse(reason)
+                self.assertEqual(status, "verified")
+                self.assertEqual(roots, expected)
+
+    def test_rejects_single_letter_root_or_multiple_single_letter_affixes(self):
+        cases = [
+            ("amaze", [
+                {"text": "a", "meaning": "核心", "role": "root"},
+                {"text": "maze", "meaning": "迷宫", "role": "suffix"},
+            ]),
+            ("amaze", [
+                {"text": "a", "meaning": "核心", "role": "compound"},
+                {"text": "maze", "meaning": "迷宫", "role": "compound"},
+            ]),
+            ("amaze", [
+                {"text": "a", "meaning": "去", "role": "prefix"},
+                {"text": "maz", "meaning": "迷", "role": "root"},
+                {"text": "e", "meaning": "动词后缀", "role": "suffix"},
+            ]),
+        ]
+        for word, parts in cases:
+            with self.subTest(parts=parts):
+                roots, status, reason = generator.validate_result(self.candidate(word), {
+                    "splittable": True,
+                    "parts": parts,
+                })
+                self.assertFalse(roots)
+                self.assertFalse(status)
+                self.assertTrue(reason)
 
     def test_accepts_explicit_not_applicable_without_fake_roots(self):
         roots, status, reason = generator.validate_result(self.candidate("achieve"), {
@@ -96,11 +186,55 @@ class GenerateWordbankRootsTests(unittest.TestCase):
         self.assertIn("en-1", result)
         self.assertFalse(result["en-1"]["splittable"])
 
-    def test_review_prompt_names_known_misleading_splits(self):
+    def test_review_prompt_allows_extended_roots_and_blocks_bad_splits(self):
         prompt = generator.review_prompt()
-        self.assertIn("remote", prompt)
-        self.assertIn("result", prompt)
+        self.assertIn("语义桥", prompt)
+        self.assertIn("伪词根", prompt)
+        self.assertIn("循环解释", prompt)
         self.assertIn("headline", prompt)
+
+    def test_generation_records_review_rejected_instead_of_silently_dropping(self):
+        candidate = self.candidate("achieve")
+        words = [candidate.word]
+        report = generator.RootReport(
+            generated_at="test",
+            model="test",
+            level="CET-4",
+            max_words=1,
+            batch_size=1,
+        )
+
+        class FakeClient:
+            def request(self, _candidates):
+                return {"en-1": {
+                    "splittable": True,
+                    "parts": [
+                        {"text": "a", "meaning": "去", "role": "prefix"},
+                        {"text": "chieve", "meaning": "获得", "role": "root"},
+                    ],
+                }}
+
+            def review(self, _candidates, _proposals):
+                return {"en-1": {"approved": False, "reason": "伪词根，chieve并非有效现代词根"}}
+
+        generator.run_generation(FakeClient(), [candidate], 1, words, report)
+        self.assertEqual(report.generated, 0)
+        self.assertEqual(report.not_applicable, 1)
+        self.assertEqual(report.suggestions[0]["recommendation"], "hide")
+        self.assertEqual(len(report.review_rejected), 1)
+        rejected = report.review_rejected[0]
+        self.assertEqual(rejected["word"], "achieve")
+        self.assertEqual(rejected["proposed_roots"], "a(去)-chieve(获得)")
+        self.assertIn("伪词根", rejected["reason"])
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            generator.write_report(repo, report, out_prefix="reports/trial-check")
+            payload = json.loads((repo / "reports" / "trial-check.json").read_text(encoding="utf-8"))
+            md_text = (repo / "reports" / "trial-check.md").read_text(encoding="utf-8")
+            self.assertEqual(len(payload["review_rejected"]), 1)
+            self.assertIn("二轮驳回", md_text)
+            self.assertIn("achieve", md_text)
+            self.assertIn("伪词根", md_text)
 
     def test_generation_stages_suggestion_without_mutating_wordbank(self):
         candidate = self.candidate("rebuild")

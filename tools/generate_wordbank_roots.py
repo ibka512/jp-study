@@ -22,6 +22,7 @@ from wordbank_compiler import CompilerError, load_js_words, write_wordbank_asset
 ZH_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 PART_RE = re.compile(r"[A-Za-z]{2,24}")
 VALID_ROLES = {"prefix", "root", "suffix", "compound"}
+DEFAULT_OUT_PREFIX = "reports/root-generation-latest"
 
 
 @dataclass
@@ -97,7 +98,50 @@ def coverage(words: list[dict[str, Any]]) -> dict[str, int]:
     }
 
 
-def select_candidates(words: list[dict[str, Any]], level: str, max_words: int) -> list[Candidate]:
+def resolve_target_words(words_arg: str = "", word_list_path: str = "") -> list[str]:
+    raw: list[str] = []
+    if words_arg:
+        raw.extend(part for part in words_arg.split(","))
+    if word_list_path:
+        path = Path(word_list_path)
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#"):
+                raw.append(stripped)
+    seen: set[str] = set()
+    targets: list[str] = []
+    for item in raw:
+        key = clean_text(item).casefold()
+        if key and key not in seen:
+            seen.add(key)
+            targets.append(key)
+    return targets
+
+
+def select_candidates(
+    words: list[dict[str, Any]],
+    level: str,
+    max_words: int,
+    target_words: list[str] | None = None,
+) -> list[Candidate]:
+    if target_words:
+        by_word: dict[str, tuple[int, dict[str, Any]]] = {}
+        for index, word in enumerate(words):
+            key = clean_text(word.get("word")).casefold()
+            if key and word_key(word.get("word")) and key not in by_word:
+                by_word[key] = (index, word)
+        selected: list[Candidate] = []
+        missing: list[str] = []
+        for target in target_words:
+            key = clean_text(target).casefold()
+            match = by_word.get(key)
+            if match is not None:
+                selected.append(Candidate(match[0], match[1]))
+            elif key:
+                missing.append(key)
+        if missing:
+            print(f"::warning::指定词表中未找到 {len(missing)} 词：{', '.join(missing[:10])}", file=sys.stderr)
+        return selected if max_words <= 0 else selected[:max_words]
     normalized_level = clean_text(level).casefold()
     selected = [
         Candidate(index, word)
@@ -393,11 +437,11 @@ def run_generation(client: DeepSeekClient, candidates: list[Candidate], batch_si
         )
 
 
-def write_report(repo: Path, report: RootReport) -> None:
-    reports = repo / "reports"
-    reports.mkdir(exist_ok=True)
+def write_report(repo: Path, report: RootReport, out_prefix: str = DEFAULT_OUT_PREFIX) -> None:
+    prefix = Path(out_prefix) if Path(out_prefix).is_absolute() else (repo / out_prefix)
+    prefix.parent.mkdir(parents=True, exist_ok=True)
     payload = report.payload()
-    (reports / "root-generation-latest.json").write_text(
+    Path(f"{prefix}.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -430,13 +474,16 @@ def write_report(repo: Path, report: RootReport) -> None:
 
 {failures}
 """
-    (reports / "root-generation-latest.md").write_text(markdown, encoding="utf-8")
+    Path(f"{prefix}.md").write_text(markdown, encoding="utf-8")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="补全英语词库中的可靠词根词缀")
     parser.add_argument("--repo", default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--level", default="CET-4")
+    parser.add_argument("--words", default="", help="指定逗号分隔词表（可选中 not-applicable 词）")
+    parser.add_argument("--word-list", default="", help="指定词表文件，每行一词（可选中 not-applicable 词）")
+    parser.add_argument("--out", default=DEFAULT_OUT_PREFIX, help="报告输出前缀（默认 reports/root-generation-latest）")
     parser.add_argument("--max-words", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=20)
     parser.add_argument(
@@ -456,8 +503,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
-    args = build_parser().parse_args()
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     if args.max_words < 0 or not 1 <= args.batch_size <= 40:
         print("::error::max-words 不能为负数，batch-size 必须为 1～40", file=sys.stderr)
         return 2
@@ -465,7 +512,10 @@ def main() -> int:
     try:
         ja_words = load_js_words(repo / "data.js", "DefaultWords")
         en_words = load_js_words(repo / "english-data.js", "DefaultEnglishWords")
-        candidates = select_candidates(en_words, args.level, args.max_words)
+        target_words = resolve_target_words(args.words, args.word_list)
+        candidates = select_candidates(
+            en_words, args.level, args.max_words, target_words=target_words or None
+        )
         report = RootReport(
             generated_at=datetime.now(timezone.utc).isoformat(),
             model=args.model,
@@ -497,7 +547,7 @@ def main() -> int:
                 write_wordbank_assets(repo, ja_words, en_words)
         else:
             report.coverage_after = report.coverage_before
-        write_report(repo, report)
+        write_report(repo, report, out_prefix=args.out)
         print(json.dumps(report.payload(), ensure_ascii=False, indent=2))
         return 0 if not candidates or report.generated + report.not_applicable > 0 else 3
     except CompilerError as exc:

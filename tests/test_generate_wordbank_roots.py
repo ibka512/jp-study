@@ -1,4 +1,7 @@
+import json
+import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -155,6 +158,88 @@ class GenerateWordbankRootsTests(unittest.TestCase):
             {"word": "two", "level": "CET-6", "roots": ""},
         ]
         self.assertEqual(len(generator.select_candidates(words, "ALL", 10)), 2)
+
+    def test_words_and_word_list_select_not_applicable_and_cross_level(self):
+        words = [
+            {"_id": "e1", "word": "conceal", "level": "CET-6", "roots": "", "rootsStatus": "not-applicable"},
+            {"_id": "e2", "word": "able", "level": "专升本", "roots": ""},
+            {"_id": "e3", "word": "other", "level": "CET-4", "roots": ""},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            word_file = Path(tmp) / "sample.txt"
+            word_file.write_text("# comment\nable\n\nconceal\n", encoding="utf-8")
+            targets = generator.resolve_target_words("conceal, missing", str(word_file))
+        selected = generator.select_candidates(words, "CET-4", 100, target_words=targets)
+        self.assertEqual([item.word["word"] for item in selected], ["conceal", "able"])
+
+    def test_main_without_apply_writes_custom_out_and_leaves_wordbank_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "data.js").write_text("const DefaultWords = [];\n", encoding="utf-8")
+            en_payload = [
+                {
+                    "_id": "e1",
+                    "word": "conceal",
+                    "type": "动词",
+                    "meaning": "隐藏",
+                    "level": "CET-6",
+                    "roots": "",
+                    "rootsStatus": "not-applicable",
+                },
+                {
+                    "_id": "e2",
+                    "word": "rebuild",
+                    "type": "动词",
+                    "meaning": "重建",
+                    "level": "专升本",
+                    "roots": "",
+                },
+            ]
+            en_text = f"const DefaultEnglishWords = {json.dumps(en_payload, ensure_ascii=False)};\n"
+            (repo / "english-data.js").write_text(en_text, encoding="utf-8")
+            (repo / "wordbanks").mkdir()
+            wb_file = repo / "wordbanks" / "en-001.js"
+            wb_text = "// untouched\n"
+            wb_file.write_text(wb_text, encoding="utf-8")
+
+            class FakeClient:
+                def __init__(self, _api_key, _model, _base_url, _usage):
+                    pass
+
+                def request(self, _candidates):
+                    return {
+                        "e1": {"splittable": False, "parts": []},
+                        "e2": {
+                            "splittable": True,
+                            "parts": [
+                                {"text": "re", "meaning": "再次", "role": "prefix"},
+                                {"text": "build", "meaning": "建造", "role": "root"},
+                            ],
+                        },
+                    }
+
+                def review(self, _candidates, _proposals):
+                    return {"e2": {"approved": True}}
+
+            with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "fake-key"}, clear=False), \
+                 patch.object(generator, "DeepSeekClient", FakeClient), \
+                 patch.object(generator, "write_wordbank_assets") as mock_write:
+                rc = generator.main([
+                    "--repo", str(repo),
+                    "--words", "conceal,rebuild",
+                    "--out", "reports/root-trial",
+                ])
+
+            self.assertEqual(rc, 0)
+            mock_write.assert_not_called()
+            self.assertEqual((repo / "english-data.js").read_text(encoding="utf-8"), en_text)
+            self.assertEqual(wb_file.read_text(encoding="utf-8"), wb_text)
+            self.assertFalse((repo / "reports" / "root-generation-latest.json").exists())
+            trial_json = json.loads((repo / "reports" / "root-trial.json").read_text(encoding="utf-8"))
+            self.assertEqual(trial_json["selected"], 2)
+            self.assertEqual(trial_json["generated"], 1)
+            self.assertEqual(trial_json["not_applicable"], 1)
+            self.assertTrue((repo / "reports" / "root-trial.md").exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,872 @@
+{
+  "generated_at": "2026-12-21T04:01:45.233064+00:00",
+  "model": "cn:glm-5.3-flash",
+  "level": "CET-4",
+  "max_words": 100,
+  "batch_size": 10,
+  "selected": 100,
+  "generated": 9,
+  "not_applicable": 91,
+  "failures": [],
+  "samples": [
+    {
+      "word": "medium",
+      "roots": "medi(中间)-um(名词后缀)"
+    },
+    {
+      "word": "recreation",
+      "roots": "re(再、又)-creation(创造)"
+    },
+    {
+      "word": "vision",
+      "roots": "vis(看)-ion(名词后缀)"
+    },
+    {
+      "word": "development",
+      "roots": "develop(发展，开发)-ment(名词后缀，表行为或结果)"
+    },
+    {
+      "word": "operation",
+      "roots": "oper(工作，操作)-ation(名词后缀，表示行为或结果)"
+    },
+    {
+      "word": "national",
+      "roots": "nation(国家；民族)-al(……的)"
+    },
+    {
+      "word": "composition",
+      "roots": "com(共同)-pos(放置)-ition(行为/结果)"
+    },
+    {
+      "word": "attend",
+      "roots": "at(朝向)-tend(伸展、趋向)"
+    },
+    {
+      "word": "surface",
+      "roots": "sur(在上面)-face(脸、面)"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "builtin-en-import-f7a5a9c67755fb",
+      "word": "smash",
+      "meaning": "粉碎，打烂；狠打，猛击；破灭，失败；猛撞，猛冲；破碎 ； 猛击， 猛撞； 轰动的演出， 巨大的成功",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-11e47ba9b2c23e",
+      "word": "opaque",
+      "meaning": "不透明的， 不透光的； 难理解的， 晦涩的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ae5fbbf32ab81c",
+      "word": "infant",
+      "meaning": "婴儿的； 幼稚的；婴儿",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-54fb2480e2737a",
+      "word": "trumpet",
+      "meaning": "喇叭，小号；大声宣告， 鼓吹",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-120aa5cf60ab89",
+      "word": "factor",
+      "meaning": "因素； 因子； 系数",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6b92106b46cec3",
+      "word": "scream",
+      "meaning": "尖叫，呼啸；尖叫声",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b9d524bfdb2527",
+      "word": "tragedy",
+      "meaning": "悲剧， 惨事， 惨案； 悲剧艺术",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8dc8075d9d3d6e",
+      "word": "engine",
+      "meaning": "引擎， 发动机； 机车",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8f10c3206c81af",
+      "word": "bat",
+      "meaning": "蝙蝠； 球棒， 球拍",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c08ca82dd221ac",
+      "word": "restraint",
+      "meaning": "抑制， 限制， 克制； 约束措施， 约束条件",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-86b769cb9feedd",
+      "word": "fort",
+      "meaning": "堡垒， 城堡",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3e242548aacbd7",
+      "word": "dilute",
+      "meaning": "稀释的， 冲淡的；稀释，冲淡",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cf66c8853887e7",
+      "word": "appetite",
+      "meaning": "食欲， 胃口； 欲望",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-31396fb54a1f13",
+      "word": "holy",
+      "meaning": "神圣的， 圣洁的， 虔诚的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cc397ad8d92ac6",
+      "word": "lord",
+      "meaning": "领主， 君主， 贵族",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f79ef336449192",
+      "word": "illusion",
+      "meaning": "幻想， 错误的观念； 错觉， 幻觉， 假象",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1c0e3d42560783",
+      "word": "delusion",
+      "meaning": "欺骗； 哄骗",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c5e396ad41bc2b",
+      "word": "medium",
+      "meaning": "中等的；媒体；媒介物，传导体",
+      "level": "CET-4",
+      "roots": "medi(中间)-um(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-468607007476ff",
+      "word": "gland",
+      "meaning": "腺",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f97d62fc7cba32",
+      "word": "marshal",
+      "meaning": "元帅，最高指挥官；总指挥，司仪；执法官，警察局长，消防队长；整理， 排列， 集结",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-70a0d8bae401f0",
+      "word": "earnest",
+      "meaning": "认真的， 诚恳的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3284053c39627b",
+      "word": "exploit",
+      "meaning": "剥削； 利用； 开拓；业绩， 功绩",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bd57ed624c32c2",
+      "word": "sword",
+      "meaning": "剑， 刀",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1f270da1b2d73d",
+      "word": "awful",
+      "meaning": "令人不愉快的， 难过的； 非常的， 极大的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c8a5bc137f49ab",
+      "word": "stride",
+      "meaning": "大踏步走；大步； 步法， 步态； 进展， 进步",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b7fa7ea9f2d78f",
+      "word": "contrive",
+      "meaning": "谋划， 策划； 设法做到； 设计， 想出",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5a374020975a2b",
+      "word": "conquest",
+      "meaning": "攻取， 征服， 克服",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-685872474b9134",
+      "word": "prestige",
+      "meaning": "威信， 威望",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-db7ecd2b7aac84",
+      "word": "disastrous",
+      "meaning": "灾难性的， 造成灾害的； 极坏的， 很糟的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b961b8a3e8cd8c",
+      "word": "emerge",
+      "meaning": "出现， 涌现， 冒出",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8b8d1acb456b9b",
+      "word": "classic",
+      "meaning": "最优秀的，典型的，标准的；传统式样的，典雅的；文学名著， 经典作品， 杰作； 优秀的典范； 古典文学， 古典语文研究",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2ccd1e5e50a21a",
+      "word": "delicious",
+      "meaning": "美味的； 芬芳的， 怡人的； 有趣的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d219774d0ca837",
+      "word": "govern",
+      "meaning": "居支配地位， 占优势；统治，治理，支配",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-70dd4c5c17bc69",
+      "word": "sway",
+      "meaning": "摇，摇动；动摇；摇摆， 摇动； 起支配作用的影响",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0569558ec235cf",
+      "word": "injure",
+      "meaning": "伤害， 损害， 使遭受损伤",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e0b3b1602c89a3",
+      "word": "span",
+      "meaning": "跨距，一段时间；持续， 贯穿； 包括； 横跨， 跨越",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1712178094ea43",
+      "word": "fuss",
+      "meaning": "忙乱； 大惊小怪， 小题大做； 烦恼， 过于忧虑",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d1016492c2208f",
+      "word": "amaze",
+      "meaning": "使惊奇， 使惊愕",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-32ee117ebf566f",
+      "word": "recreation",
+      "meaning": "娱乐活动， 消遣",
+      "level": "CET-4",
+      "roots": "re(再、又)-creation(创造)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ea7079a8ae3c57",
+      "word": "amateur",
+      "meaning": "业余爱好的， 业余的； 外行的；业余爱好者；外行",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-db0c34694957e4",
+      "word": "author",
+      "meaning": "著作家， 作者",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9566db22c1dd51",
+      "word": "reputation",
+      "meaning": "名誉， 名气， 名声",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-94a695e671b780",
+      "word": "vision",
+      "meaning": "想象力； 梦幻； 视力， 视觉",
+      "level": "CET-4",
+      "roots": "vis(看)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-477ba13b517c57",
+      "word": "specimen",
+      "meaning": "样本， 标本， 样品",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8a402a4cd78656",
+      "word": "naive",
+      "meaning": "幼稚的； 天真的； 轻信的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-52987dc1cf8c04",
+      "word": "dizzy",
+      "meaning": "头晕目眩的，眩晕的；头晕的；令人发晕",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8bb11f9b708954",
+      "word": "latter",
+      "meaning": "后者的； 后一半的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f05166ead93b0e",
+      "word": "tempt",
+      "meaning": "吸引， 引起…的兴趣； 引诱， 诱惑",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c85d93b1bc897c",
+      "word": "utmost",
+      "meaning": "最远的；极限",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-75040cc8714af8",
+      "word": "sin",
+      "meaning": "犯戒律， 犯过失；罪，罪孽",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00506",
+      "word": "development",
+      "meaning": "生长，成长，进化; 发展，开发，研制",
+      "level": "专升本",
+      "roots": "develop(发展，开发)-ment(名词后缀，表行为或结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-01895",
+      "word": "taxi",
+      "meaning": "出租汽车，计程车",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-02135",
+      "word": "within",
+      "meaning": "在...之内",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01679",
+      "word": "shit",
+      "meaning": "粪便；胡说，胡言",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01960",
+      "word": "tin",
+      "meaning": "锡; 罐，听；罐头",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00845",
+      "word": "guest",
+      "meaning": "客人",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01851",
+      "word": "sun",
+      "meaning": "太阳，日",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01081",
+      "word": "learn",
+      "meaning": "1. 学习，学 2. (of) 听到，获悉",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01177",
+      "word": "me",
+      "meaning": "\\[I 的宾格\\] 我",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01466",
+      "word": "print",
+      "meaning": "印刷，印刷品 vt.印刷，出版",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01537",
+      "word": "record",
+      "meaning": "最高纪录, 履历；档案；唱片 v.记录, 标明, 将...录音",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01335",
+      "word": "operation",
+      "meaning": "运转，操作，手术",
+      "level": "专升本",
+      "roots": "oper(工作，操作)-ation(名词后缀，表示行为或结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-01619",
+      "word": "search",
+      "meaning": "(for)搜查，搜寻",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-02123",
+      "word": "window",
+      "meaning": "窗, 窗口",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00497",
+      "word": "department",
+      "meaning": "部, 局, 处, 科, 部门; 系, 学部",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01813",
+      "word": "steel",
+      "meaning": "钢",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01191",
+      "word": "method",
+      "meaning": "方式，方法",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01054",
+      "word": "knowledge",
+      "meaning": "1. 知识, 学问 2. 认识, 知道",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01490",
+      "word": "pure",
+      "meaning": "1.纯的，纯洁的 2.纯理论的，抽象的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01710",
+      "word": "sink",
+      "meaning": "沉没，(使)下沉；n.水槽，水池",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01513",
+      "word": "race",
+      "meaning": "赛跑, 比赛 n.种族, 种族特征",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00307",
+      "word": "camp",
+      "meaning": "露营地, 阵营; vi.露营, 扎营",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00159",
+      "word": "beach",
+      "meaning": "海滩，湖滩，河滩",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00245",
+      "word": "bottle",
+      "meaning": "瓶子",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01772",
+      "word": "Spanish",
+      "meaning": "1. 西班牙(人)的，西班牙语的；n. 西班牙语",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01748",
+      "word": "soil",
+      "meaning": "泥土，土壤；v. 弄脏，(使)变脏",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01164",
+      "word": "manage",
+      "meaning": "1. 经营，管理, 处理 2. 设法，对付 vt. 操纵，运用",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00735",
+      "word": "forty",
+      "meaning": "四十",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00218",
+      "word": "bird",
+      "meaning": "鸟，禽",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-02070",
+      "word": "war",
+      "meaning": "战争",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01602",
+      "word": "sand",
+      "meaning": "沙；\\[p1.\\]沙滩，沙地",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01455",
+      "word": "practise/-ice",
+      "meaning": "1.练习，实习 2.实践，实行",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01698",
+      "word": "sick",
+      "meaning": "有病的；恶心的，想呕吐的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00216",
+      "word": "big",
+      "meaning": "大的; 重要的, 量大的, 重要的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01491",
+      "word": "purpose",
+      "meaning": "1.目的，意图 2.用途，效果，意义",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01521",
+      "word": "rapid",
+      "meaning": "迅速的, 飞快的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01241",
+      "word": "national",
+      "meaning": "国家的，民族的; 国立(有)的,全国性的",
+      "level": "专升本",
+      "roots": "nation(国家；民族)-al(……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-01944",
+      "word": "though",
+      "meaning": "虽然；纵然；即使",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00568",
+      "word": "ear",
+      "meaning": "耳朵, 倾听, 听觉, 听力",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01912",
+      "word": "term",
+      "meaning": "1. 学期 2. 期间，期限，特定的期间 3. 名词；术语",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01209",
+      "word": "modern",
+      "meaning": "现代的, 新式的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00418",
+      "word": "composition",
+      "meaning": "作文,乐曲; 写作, 作曲; 构成，组成",
+      "level": "专升本",
+      "roots": "com(共同)-pos(放置)-ition(行为/结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00456",
+      "word": "cruel",
+      "meaning": "残酷的, 残忍的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00124",
+      "word": "attend",
+      "meaning": "出席, 参加; vi.专心, 留意",
+      "level": "专升本",
+      "roots": "at(朝向)-tend(伸展、趋向)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00689",
+      "word": "fine",
+      "meaning": "1 美好的，漂亮的 2. 晴朗的 3. 细致的，精致的 n. 罚款, 罚金 vt.罚款",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00231",
+      "word": "blow",
+      "meaning": "打，一击，打击 v.1. 风吹, 吹响 2. 吹，充气",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01833",
+      "word": "struggle",
+      "meaning": "1. （常与 for, to 连用）斗争，奋斗 2. （常与 with, against 连用）挣扎，搏斗",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-01857",
+      "word": "surface",
+      "meaning": "表面，面；外表，外观",
+      "level": "专升本",
+      "roots": "sur(在上面)-face(脸、面)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00610",
+      "word": "even",
+      "meaning": "\\[加强语气\\]甚至(...也) , 即使，正当 adj.平的，偶数的, 平静的, 平均的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00181",
+      "word": "before",
+      "meaning": "在前, 以前 prep.在...之前 conj.在...之前,与其...宁可",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    }
+  ],
+  "auto_applied": false,
+  "coverage_before": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "coverage_after": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "usage": {
+    "requests": 21,
+    "input_tokens": 13765,
+    "output_tokens": 6841
+  },
+  "failed": 0
+}

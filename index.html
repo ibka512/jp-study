@@ -1200,8 +1200,10 @@
           </div>
           <div class="word-main blur-target" id="w-word">单词</div>
           <div class="info-row-group">
-            <div class="meaning-row blur-target" id="w-meaning">释义</div>
-            <div class="type-row blur-target" id="w-type"></div>
+            <div class="meaning-line">
+              <div class="type-row blur-target" id="w-type"></div>
+              <div class="meaning-row blur-target" id="w-meaning">释义</div>
+            </div>
             <div class="roots-row blur-target" id="w-roots" style="display:none;"></div>
             <div class="kana-row blur-target" id="w-kana">假名</div>
             <div id="vt-status-row" class="vt-status-row hidden" aria-live="polite"></div>
@@ -1450,9 +1452,11 @@
       <div id="dt-meta" class="dt-meta-row"></div>
       <div class="info-row-group">
         <div class="dt-kana" id="dt-kana">假名</div>
-        <div class="dt-type" id="dt-type"></div>
         <div class="dt-roots" id="dt-roots" style="display:none;"></div>
-        <div class="dt-mean" id="dt-mean">释义</div>
+        <div class="meaning-line">
+          <div class="dt-type" id="dt-type"></div>
+          <div class="dt-mean" id="dt-mean">释义</div>
+        </div>
       </div>
       <div class="dt-example-box" id="dt-example-box"></div>
       <div id="dt-root-family-panel" class="dt-root-family-panel" hidden>

@@ -26,7 +26,15 @@ assert.doesNotMatch(readme, /https:\/\/ibka512\.github\.io\/jp-study\//, 'README
 assert.match(readme, /https:\/\/ibka4536\.loc\.cc\//, 'README.md 应指向新域名 https://ibka4536.loc.cc/');
 assert.match(readme, new RegExp(`版本-${release.version.replace('.', '\\.')}-`), 'README.md 版本徽章应与 release-info.js 对齐');
 assert.doesNotMatch(readme, /共\s*29\s*项/, 'README.md 资产数不应滞留在 29 项');
-assert.match(readme, /共\s*49\s*项/, 'README.md 资产数应与 check:assets (49 项) 对齐');
+const swSource = fs.readFileSync(path.resolve(__dirname, '../sw.js'), 'utf8');
+const localBlock = swSource.match(/@sync-shell-assets:local:start([\s\S]*?)@sync-shell-assets:local:end/);
+const localCount = localBlock ? (localBlock[1].match(/'\.\/[^']*'/g) || []).length : 0;
+assert.ok(localCount > 0, 'sw.js 应包含 @sync-shell-assets 资产清单');
+assert.match(
+    readme,
+    new RegExp(`共\\s*${localCount}\\s*项`),
+    `README.md 资产数应与 sw.js 清单 (${localCount} 项) 对齐`
+);
 assert.doesNotMatch(readme, /\b91_Node\b|全部\s*\*\*91\s*项\*\*|#\s*91\s*项\s*Node\.js|\(91\/91\)|（91\/91）/, 'README.md 测试数不应滞留在 91');
 
 console.log('发布信息模块测试通过');

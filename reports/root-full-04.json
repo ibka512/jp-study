@@ -1,0 +1,4234 @@
+{
+  "generated_at": "2026-12-21T10:46:42.570907+00:00",
+  "model": "cn:glm-5.3-flash",
+  "level": "all",
+  "max_words": 0,
+  "batch_size": 10,
+  "selected": 500,
+  "generated": 151,
+  "not_applicable": 342,
+  "failures": [
+    {
+      "id": "builtin-en-import-b13309a39210a3",
+      "word": "metropolitan",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-9e77cd859ca99c",
+      "word": "portray",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-e4e8459d19ae38",
+      "word": "trivial",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-zsb-00282",
+      "word": "business",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-zsb-00353",
+      "word": "chemistry",
+      "reason": "词素角色无效：空"
+    },
+    {
+      "id": "builtin-en-zsb-00359",
+      "word": "Chinese",
+      "reason": "词素格式无效：-ese"
+    },
+    {
+      "id": "builtin-en-zsb-00436",
+      "word": "correct",
+      "reason": "词素中文含义无效：共同、加强（前缀 com- 在 r 前的同化形）"
+    }
+  ],
+  "review_rejected": [
+    {
+      "id": "builtin-en-import-0e6ba37a031ee8",
+      "word": "nickname",
+      "meaning": "绰号，诨名；给…起绰号",
+      "level": "CET-6",
+      "proposed_roots": "nick(附加的，次要的（古义：额外的）)-name(名字)",
+      "reason": "词源为 ekename（eke=额外的），误拆成 nick 属伪词根"
+    },
+    {
+      "id": "builtin-en-import-5b9868909d2f92",
+      "word": "exile",
+      "meaning": "流放，流亡；被流放者，流亡国外者；流放， 放逐， 使流亡",
+      "level": "CET-6",
+      "proposed_roots": "ex(向外)-ile(居留之人)",
+      "reason": "exile 源自拉丁语 exul/exilium，'ile' 并非表示'居留之人'的词根，属伪词根硬拆"
+    },
+    {
+      "id": "builtin-en-zsb-00020",
+      "word": "advice",
+      "meaning": "劝告,忠告, 建议, 通知",
+      "level": "专升本",
+      "proposed_roots": "ad(朝向，去)-vis(看（拉丁 videre/visum，经拼写演变写作 vic-）)-ce(名词词尾)",
+      "reason": "词根vis无法对应原词拼写，advice实为ad+vic(e)，注释中的vic-拼写演变属于编造"
+    },
+    {
+      "id": "builtin-en-zsb-00029",
+      "word": "against",
+      "meaning": "相反, 逆着, 反对; 倚靠; 对比",
+      "level": "专升本",
+      "proposed_roots": "a(朝向)-gain(相反，对抗)-st(形容词/副词后缀)",
+      "reason": "词源为again+-s，拆成a+gain+st属硬切，gain作'对抗'解释构词关系不成立"
+    },
+    {
+      "id": "builtin-en-zsb-00047",
+      "word": "along",
+      "meaning": "往前, 向前；prep. 顺着, 沿着",
+      "level": "专升本",
+      "proposed_roots": "al(全部)-ong(on（在…上）的变体)",
+      "reason": "ong 并非 on 的变体，along 实为 a+long，拆法对应错误"
+    },
+    {
+      "id": "builtin-en-zsb-00052",
+      "word": "altogether",
+      "meaning": "完全地, 全然；总共；总之",
+      "level": "专升本",
+      "proposed_roots": "al(全部)-to(构成整体)-gather(聚集)",
+      "reason": "应拆为 al+together，together 是现成词，to 不是后缀，gather 拆分不当"
+    },
+    {
+      "id": "builtin-en-zsb-00079",
+      "word": "appear",
+      "meaning": "出现, 露面; 看来,似乎",
+      "level": "专升本",
+      "proposed_roots": "ap(朝向)-pear(显现)",
+      "reason": "pear 是'梨'，与原词 appear 的词根 par(显现) 拼写不符，属于伪词根"
+    }
+  ],
+  "samples": [
+    {
+      "word": "esthetic",
+      "roots": "esthe(感觉)-tic(形容词后缀)"
+    },
+    {
+      "word": "comply",
+      "roots": "com(共同，一起)-ply(填，完成)"
+    },
+    {
+      "word": "deviate",
+      "roots": "de(离开，偏离)-via(道路)-te(动词后缀)"
+    },
+    {
+      "word": "preparatory",
+      "roots": "pre(预先，在前)-par(准备)-atory(形容词后缀)"
+    },
+    {
+      "word": "hierarchy",
+      "roots": "hier(神圣的)-arch(统治，首领)-y(名词后缀)"
+    },
+    {
+      "word": "metabolic",
+      "roots": "meta(改变)-bol(投掷，转变)-ic(形容词后缀)"
+    },
+    {
+      "word": "insulate",
+      "roots": "insul(岛，如孤岛般隔离)-ate(动词后缀，使…)"
+    },
+    {
+      "word": "salute",
+      "roots": "sal(健康，完好)-ute(动词后缀)"
+    },
+    {
+      "word": "symposium",
+      "roots": "sym(共同)-pos(喝)-ium(名词后缀)"
+    },
+    {
+      "word": "intricate",
+      "roots": "in(向内)-tric(纠缠)-ate(形容词后缀)"
+    },
+    {
+      "word": "contemplate",
+      "roots": "con(共同)-templ(神庙观天之处)-ate(动词后缀)"
+    },
+    {
+      "word": "verdict",
+      "roots": "ver(真实)-dict(说)"
+    },
+    {
+      "word": "decree",
+      "roots": "de(向下)-cree(裁定)"
+    },
+    {
+      "word": "defy",
+      "roots": "de(否定、背离)-fy(信任)"
+    },
+    {
+      "word": "doctrine",
+      "roots": "doct(教导)-rine(名词后缀)"
+    },
+    {
+      "word": "mediate",
+      "roots": "medi(中间)-ate(动词后缀)"
+    },
+    {
+      "word": "pursuit",
+      "roots": "pur(向前)-suit(跟随)"
+    },
+    {
+      "word": "prophet",
+      "roots": "pro(预先)-phet(说话)"
+    },
+    {
+      "word": "stabilize",
+      "roots": "stabil(稳定)-ize(使成为)"
+    },
+    {
+      "word": "illusion",
+      "roots": "il(向内 进入)-lus(光 游戏)-ion(名词后缀)"
+    },
+    {
+      "word": "proposition",
+      "roots": "pro(向前)-pos(放置 提出)-ition(名词后缀)"
+    },
+    {
+      "word": "decency",
+      "roots": "dec(适宜 体面)-ency(名词后缀)"
+    },
+    {
+      "word": "ponder",
+      "roots": "pond(衡量 权衡)-er(动词后缀 表示反复动作)"
+    },
+    {
+      "word": "adore",
+      "roots": "ad(朝向)-ore(说话、祈祷)"
+    },
+    {
+      "word": "caution",
+      "roots": "caut(小心)-ion(名词后缀)"
+    },
+    {
+      "word": "closet",
+      "roots": "close(关闭)-et(小)"
+    },
+    {
+      "word": "monster",
+      "roots": "mon(警告)-ster(者)"
+    },
+    {
+      "word": "elicit",
+      "roots": "e(向外)-licit(引诱)"
+    },
+    {
+      "word": "burial",
+      "roots": "bury(埋葬)-al(名词后缀)"
+    },
+    {
+      "word": "militant",
+      "roots": "milit(战斗)-ant(形容词/名词后缀)"
+    },
+    {
+      "word": "simulate",
+      "roots": "simul(相似)-ate(动词后缀)"
+    },
+    {
+      "word": "intricacy",
+      "roots": "in(进入)-tric(纠缠、困扰)-acy(名词后缀)"
+    },
+    {
+      "word": "dilute",
+      "roots": "di(离开、分离)-lute(洗)"
+    },
+    {
+      "word": "inclusive",
+      "roots": "in(进入、使)-clus(关闭)-ive(形容词后缀)"
+    },
+    {
+      "word": "susceptible",
+      "roots": "sus(在下面)-cept(拿、取)-ible(可…的)"
+    },
+    {
+      "word": "saturate",
+      "roots": "satur(充满，饱和)-ate(动词后缀)"
+    },
+    {
+      "word": "juvenile",
+      "roots": "juven(年轻)-ile(形容词后缀，表性质)"
+    },
+    {
+      "word": "assert",
+      "roots": "as(朝向，去)-sert(联结，加入)"
+    },
+    {
+      "word": "impetus",
+      "roots": "im(向内)-pet(冲向，寻求)-us(名词后缀)"
+    },
+    {
+      "word": "furious",
+      "roots": "fur(狂怒)-ious(形容词后缀 表性质)"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "builtin-en-import-986683fd6b0625",
+      "word": "shatter",
+      "meaning": "碎裂；使粉碎，砸碎；使破灭；使震惊",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-df86a7dc78908a",
+      "word": "plea",
+      "meaning": "恳求， 请求； 抗辩， 答辩， 辩护； 借口， 托辞",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0d896e4821e4e7",
+      "word": "cereal",
+      "meaning": "加工而成的谷类食物； 谷类植物， 谷物",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-22894432956155",
+      "word": "esthetic",
+      "meaning": "美学的， 审美的； 悦目的， 雅致的",
+      "level": "CET-6",
+      "roots": "esthe(感觉)-tic(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-16c48d8ae12a99",
+      "word": "jog",
+      "meaning": "慢跑； 轻轻碰撞",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-21f8fcf0227ed3",
+      "word": "strive",
+      "meaning": "努力， 奋斗， 力求",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f950c135aca8f8",
+      "word": "blunder",
+      "meaning": "跌跌撞撞地走， 慌乱地走； 犯错误；错误",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9733efac197661",
+      "word": "breach",
+      "meaning": "破坏，违反；破裂，不和；缺口，裂口；攻破， 在…造成缺口； 破坏， 违反",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-953ce9525b2ca1",
+      "word": "comply",
+      "meaning": "遵从， 依从， 服从",
+      "level": "CET-6",
+      "roots": "com(共同，一起)-ply(填，完成)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-079fb59c409bc7",
+      "word": "deviate",
+      "meaning": "背离， 偏离",
+      "level": "CET-6",
+      "roots": "de(离开，偏离)-via(道路)-te(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-0c0466c6437635",
+      "word": "album",
+      "meaning": "粘贴簿， 集邮簿， 相册",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f768598d0c85ff",
+      "word": "stimulus",
+      "meaning": "促进； 刺激",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a49408f0287589",
+      "word": "wedge",
+      "meaning": "楔；楔入， 塞入",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-764f870311acfe",
+      "word": "brink",
+      "meaning": "边缘， 边沿",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-06180b37066bb3",
+      "word": "plague",
+      "meaning": "瘟疫，鼠疫；灾难，祸患；使痛苦， 给…造成困难",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-77275f2ccd4fe9",
+      "word": "pamphlet",
+      "meaning": "小册子",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-88ef9473e04f8b",
+      "word": "bewilder",
+      "meaning": "使迷惑； 使难住",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2822f482ea2153",
+      "word": "regiment",
+      "meaning": "团；大量；严格地管制， 严密地编组",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3360409d0fdca6",
+      "word": "diminish",
+      "meaning": "变少，变小，降低；减少， 减小， 降低",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-762c427ec63a60",
+      "word": "perpetual",
+      "meaning": "永久的， 永恒的， 长期的； 无休止的， 没完没了的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0d53b95319c9c5",
+      "word": "preparatory",
+      "meaning": "预备的",
+      "level": "CET-6",
+      "roots": "pre(预先，在前)-par(准备)-atory(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d7c730795de274",
+      "word": "vein",
+      "meaning": "静脉， 血管； 叶脉； 纹理， 纹路； 方式， 风格",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1830846feaa5bd",
+      "word": "carve",
+      "meaning": "切， 把…切碎； 雕刻， 刻",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-debd999f123e39",
+      "word": "veil",
+      "meaning": "面纱，面罩；遮盖物，掩饰物；掩盖， 掩饰",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2c8c32bcbc9d8a",
+      "word": "hierarchy",
+      "meaning": "等级制度； 统治集团， 领导层",
+      "level": "CET-6",
+      "roots": "hier(神圣的)-arch(统治，首领)-y(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f0bd85891c6379",
+      "word": "artery",
+      "meaning": "动脉； 干线， 要道",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5dd328442885cc",
+      "word": "transient",
+      "meaning": "短暂的， 转瞬即逝的； 临时的， 暂住的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4346f1e0f5cd55",
+      "word": "hurl",
+      "meaning": "猛投， 狠掷； 大声叫骂",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9e428631af8a6b",
+      "word": "dean",
+      "meaning": "教长， 主任牧师； 学院院长， 系主任， 训导主任",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4c1d05975c897b",
+      "word": "sponge",
+      "meaning": "用湿海绵擦， 揩； 过寄生生活；海绵",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f88feaddb292c0",
+      "word": "rape",
+      "meaning": "强奸",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0e6ba37a031ee8",
+      "word": "nickname",
+      "meaning": "绰号，诨名；给…起绰号",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-dee0486cd7445e",
+      "word": "litter",
+      "meaning": "乱扔废弃物；乱扔东西；废弃物， 被胡乱扔掉的东西； 一窝； 杂乱的东西",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d0f064d93e14c2",
+      "word": "visa",
+      "meaning": "签证",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-595b01b0f71b51",
+      "word": "vent",
+      "meaning": "通风口，排放口；开衩；表达， 发泄",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-30bdf0c178187c",
+      "word": "haunt",
+      "meaning": "常出没于；使苦恼，使担忧；萦绕在心头，缠绕；常去的地方",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ac2b39a7f3f592",
+      "word": "gasp",
+      "meaning": "喘气，倒抽气；喘着气说出；喘气， 倒抽气",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-59d60a8b6afee4",
+      "word": "metabolic",
+      "meaning": "代谢作用的， 新陈代谢的",
+      "level": "CET-6",
+      "roots": "meta(改变)-bol(投掷，转变)-ic(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8a402a4cd78656",
+      "word": "naive",
+      "meaning": "幼稚的； 天真的； 轻信的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-505bd8e2cf3ace",
+      "word": "insulate",
+      "meaning": "使绝缘， 使隔热， 使隔音； 隔离， 使隔绝",
+      "level": "CET-6",
+      "roots": "insul(岛，如孤岛般隔离)-ate(动词后缀，使…)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6d5d2127829638",
+      "word": "stroll",
+      "meaning": "散步， 闲逛",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-14e3d9d46150a8",
+      "word": "garment",
+      "meaning": "衣服",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a24af6e579c8f6",
+      "word": "plaster",
+      "meaning": "灰浆，灰泥；石膏；橡皮膏，膏药；在…上抹灰泥， 厚厚地涂抹",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-35f3f109666c0b",
+      "word": "scrub",
+      "meaning": "用力擦洗，把…擦净；取消；矮树丛， 灌木丛",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-df5cfc82534711",
+      "word": "marble",
+      "meaning": "大理石； 弹子； 弹子游戏",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-27d042cc5b8bc3",
+      "word": "deem",
+      "meaning": "认为， 视为",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-579e0cadb206aa",
+      "word": "salute",
+      "meaning": "敬礼，致意；向…敬礼，向…致意；赞扬，颂扬；敬礼， 致意",
+      "level": "CET-6",
+      "roots": "sal(健康，完好)-ute(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8efa59e8955e83",
+      "word": "clasp",
+      "meaning": "扣子，钩子；紧抱，紧握；抱紧， 握紧； 扣住， 扣紧",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1538d212f1826f",
+      "word": "hover",
+      "meaning": "翱翔； 逗留在近旁， 徘徊； 彷徨， 犹豫",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-28e7a4b7fe4a17",
+      "word": "random",
+      "meaning": "任意的， 随机的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c2cd5300ddb74a",
+      "word": "dine",
+      "meaning": "进餐；宴请",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d7b0064aacb4e5",
+      "word": "oak",
+      "meaning": "栎树， 橡树； 栎木， 橡木",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-413ada16f6ac46",
+      "word": "sip",
+      "meaning": "小口地喝，抿，呷；小口喝， 一小口的量",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1cb8856edbea0e",
+      "word": "gamble",
+      "meaning": "赌博，打赌；投机，冒险；赌，以…为赌注；赌博； 投机， 冒险",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-636d6f0585f3b7",
+      "word": "tease",
+      "meaning": "戏弄， 取笑； 挑逗， 撩拨",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d0b75f9ab1272a",
+      "word": "rash",
+      "meaning": "轻率的，鲁莽的；疹， 皮疹； 爆发的一连串",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-09aa39e5d2116f",
+      "word": "fragrance",
+      "meaning": "芳香， 香味； 香水",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7a2061e509704b",
+      "word": "symposium",
+      "meaning": "讨论会， 专题报告会； 专题论文集",
+      "level": "CET-6",
+      "roots": "sym(共同)-pos(喝)-ium(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3456e551e0cd78",
+      "word": "cylinder",
+      "meaning": "圆柱体， 圆筒； 气缸， 泵体",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-86b769cb9feedd",
+      "word": "fort",
+      "meaning": "堡垒， 城堡",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-985dbf37ebc6cb",
+      "word": "divine",
+      "meaning": "神的， 神授的， 天赐的； 极好的， 极美的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6ce59e0224f9aa",
+      "word": "slaughter",
+      "meaning": "屠杀， 杀戮； 屠宰",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d8ea179d9965d0",
+      "word": "foul",
+      "meaning": "难闻的，发臭的；令人不愉快的，糟透了的；污浊的，肮脏的；下流的，辱骂性的；恶劣的，有暴风雨的；邪恶的，罪恶的；对…犯规；弄脏，弄污；犯规",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0b73f9c962ac94",
+      "word": "zinc",
+      "meaning": "锌",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e718aa03fc4945",
+      "word": "costume",
+      "meaning": "服装， 服饰； 戏装， 成套服装",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-70b5d8ad74954b",
+      "word": "intricate",
+      "meaning": "错综复杂的， 复杂精细的",
+      "level": "CET-6",
+      "roots": "in(向内)-tric(纠缠)-ate(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fc569f9508abb3",
+      "word": "agony",
+      "meaning": "痛苦， 苦恼",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a4c4500596ff70",
+      "word": "contemplate",
+      "meaning": "盘算， 计议； 思量， 对…周密考虑； 注视， 凝视",
+      "level": "CET-6",
+      "roots": "con(共同)-templ(神庙观天之处)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-45d4ef6b27805a",
+      "word": "clamp",
+      "meaning": "夹紧，夹住，固定；夹头， 夹具， 夹钳",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-84b0bdcd34d306",
+      "word": "verdict",
+      "meaning": "裁定； 定论， 判断性意见",
+      "level": "CET-6",
+      "roots": "ver(真实)-dict(说)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-be6e8676cdc03e",
+      "word": "stereo",
+      "meaning": "立体的；立体声的；立体声",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6a9ad4df538676",
+      "word": "lure",
+      "meaning": "吸引，引诱，诱惑；吸引力， 诱惑物； 诱饵， 鱼饵",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b9f9d819d98a9c",
+      "word": "decree",
+      "meaning": "法令，政令；判决，裁决；判决， 命令",
+      "level": "CET-6",
+      "roots": "de(向下)-cree(裁定)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-556783df7f3cb7",
+      "word": "defy",
+      "meaning": "违抗， 蔑视； 使成为不可能； 惹， 激",
+      "level": "CET-6",
+      "roots": "de(否定、背离)-fy(信任)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-31261af77dad66",
+      "word": "doctrine",
+      "meaning": "教义， 教条； 主义",
+      "level": "CET-6",
+      "roots": "doct(教导)-rine(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fa565beaa31a89",
+      "word": "mediate",
+      "meaning": "调解，斡旋；经调解解决； 经斡旋促成",
+      "level": "CET-6",
+      "roots": "medi(中间)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-0ce760827ea3f5",
+      "word": "pursuit",
+      "meaning": "追求， 寻求； 追赶， 追逐； 事， 嗜好， 消遣",
+      "level": "CET-6",
+      "roots": "pur(向前)-suit(跟随)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-64724bb17362bb",
+      "word": "prophet",
+      "meaning": "先知； 预言者",
+      "level": "CET-6",
+      "roots": "pro(预先)-phet(说话)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-37310a5f6d8e86",
+      "word": "whirl",
+      "meaning": "旋转，急转；发晕，变混乱；旋转， 回旋； 混乱； 一连串的事",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d7e52b282aa0d9",
+      "word": "slump",
+      "meaning": "大幅度下降，暴跌；突然倒下；萧条期， 低潮",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d7e40f0ea1372f",
+      "word": "veto",
+      "meaning": "否决",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-73ddd72910efce",
+      "word": "thorn",
+      "meaning": "刺， 荆棘； 带刺小灌木",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5a66cada5967a9",
+      "word": "bribe",
+      "meaning": "向…贿赂，买通；贿赂， 行贿物",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-679aafeb4a2af8",
+      "word": "scramble",
+      "meaning": "攀登，爬；争夺，抢夺；扰乱，搞乱；攀登， 爬行； 争夺， 抢夺",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f97d62fc7cba32",
+      "word": "marshal",
+      "meaning": "元帅，最高指挥官；总指挥，司仪；执法官，警察局长，消防队长；整理， 排列， 集结",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1aabaa94a96418",
+      "word": "champagne",
+      "meaning": "香槟酒",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a83f1d42f3fcaa",
+      "word": "wrench",
+      "meaning": "猛拧，猛扭；挣脱；使扭伤；痛苦， 难受； 猛扭， 猛拉； 扳手",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d9c742f25cae22",
+      "word": "stabilize",
+      "meaning": "稳定， 稳固",
+      "level": "CET-6",
+      "roots": "stabil(稳定)-ize(使成为)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6cc958920daf03",
+      "word": "spy",
+      "meaning": "当间谍；暗中监视；间谍；看见， 发现",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-09935480f2c47f",
+      "word": "recipe",
+      "meaning": "烹饪法， 食谱； 方法， 秘诀， 诀窍",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-86fc57ffd63c7d",
+      "word": "seam",
+      "meaning": "缝， 接缝； 煤层",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-02b21c4682a829",
+      "word": "savage",
+      "meaning": "残暴的，凶猛的，粗鲁的；未开化的，野蛮的；野蛮人，粗鲁的人；乱咬； 激烈抨击",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a4b46487de5678",
+      "word": "knit",
+      "meaning": "编结， 编织； 愈合；编结，编织；使紧密地结合，使紧凑；皱紧，皱",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-40adfaff3602fe",
+      "word": "stumble",
+      "meaning": "绊脚， 绊倒； 跌跌撞撞地走； 结结巴巴",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f79ef336449192",
+      "word": "illusion",
+      "meaning": "幻想， 错误的观念； 错觉， 幻觉， 假象",
+      "level": "CET-6",
+      "roots": "il(向内 进入)-lus(光 游戏)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fd1fc2b03c7ae1",
+      "word": "proposition",
+      "meaning": "论点， 主张； 建议， 提案； 命题",
+      "level": "CET-6",
+      "roots": "pro(向前)-pos(放置 提出)-ition(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-df10d75f4755bf",
+      "word": "decency",
+      "meaning": "得体；宽容，大方；正派，合乎礼仪，体面；",
+      "level": "CET-6",
+      "roots": "dec(适宜 体面)-ency(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-85da1e618dcdc6",
+      "word": "ponder",
+      "meaning": "思索， 考虑， 沉思",
+      "level": "CET-6",
+      "roots": "pond(衡量 权衡)-er(动词后缀 表示反复动作)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-cf0394c5c7933f",
+      "word": "hinder",
+      "meaning": "阻碍， 妨碍",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3707d1db90e1df",
+      "word": "scent",
+      "meaning": "香味，气味；臭迹；踪迹，线索；香水；嗅到， 察觉",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-dd4fa5207f3fa6",
+      "word": "diploma",
+      "meaning": "毕业文凭， 毕业证书， 资格证书",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2536eb38b6fbc3",
+      "word": "trench",
+      "meaning": "沟， 沟渠",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-24eccdd61bedb5",
+      "word": "hurricane",
+      "meaning": "飓风",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-94d9654e4f3883",
+      "word": "hike",
+      "meaning": "徒步旅行；徒步旅行；增加，上升；提高",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-894f208607096b",
+      "word": "smuggle",
+      "meaning": "走私， 非法私运； 偷运， 偷带",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-aa93da0435e763",
+      "word": "hustle",
+      "meaning": "催促，赶紧做；猛推，挤，强迫；忙碌， 奔忙； 挤",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-93778736ad1515",
+      "word": "sue",
+      "meaning": "控告， 起诉； 要求， 请求",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a10b76a3ea27f2",
+      "word": "belly",
+      "meaning": "肚子， 腹部",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f974be4f4fb09c",
+      "word": "knob",
+      "meaning": "球形把手， 球形柄； 旋钮； 小块",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ebc94aa5dd2160",
+      "word": "gloom",
+      "meaning": "昏暗， 阴暗； 忧郁， 沮丧",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ded1bd571f545f",
+      "word": "bud",
+      "meaning": "发芽， 萌芽；花蕾，叶芽",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0a91a84890b440",
+      "word": "bug",
+      "meaning": "虫子；小病；故障，缺陷；窃听器；烦扰， 纠缠； 在…装窃听器",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-dde9d38b5f096d",
+      "word": "quest",
+      "meaning": "寻找， 搜索； 追求",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-674cf8c01ef92b",
+      "word": "adore",
+      "meaning": "崇拜， 敬慕； 爱慕， 热爱； 非常喜欢",
+      "level": "CET-6",
+      "roots": "ad(朝向)-ore(说话、祈祷)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-55f4aa797dd05d",
+      "word": "caution",
+      "meaning": "小心，谨慎；注意，警告；警告， 劝…小心",
+      "level": "CET-6",
+      "roots": "caut(小心)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-479cb5b625848e",
+      "word": "closet",
+      "meaning": "私下的；隐蔽的；橱，壁橱；把…引进密室会谈",
+      "level": "CET-6",
+      "roots": "close(关闭)-et(小)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-956185abcf6a7f",
+      "word": "monster",
+      "meaning": "大的， 庞大的；怪物；极其残酷的人；巨人，巨兽，巨大的东西",
+      "level": "CET-6",
+      "roots": "mon(警告)-ster(者)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-65b7c3a13eb5c5",
+      "word": "elicit",
+      "meaning": "诱出， 探出",
+      "level": "CET-6",
+      "roots": "e(向外)-licit(引诱)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9dd2828b1af1f4",
+      "word": "tuck",
+      "meaning": "把边塞到下面；把…夹入，把…藏入；褶， 裥",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-01c6082163289a",
+      "word": "dismay",
+      "meaning": "失望，气馁；惊恐；使失望， 使气馁； 使惊恐",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b99e17cd0c1119",
+      "word": "snack",
+      "meaning": "快餐， 小吃， 点心",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-657748d043b03f",
+      "word": "yoke",
+      "meaning": "牛轭；束缚，枷锁；结合， 联结",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-726a159f0a4d4b",
+      "word": "throne",
+      "meaning": "御座， 宝座； 王位， 王权",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-860d1d9e753a03",
+      "word": "flush",
+      "meaning": "发红；齐平的， 同高的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-29ce94113bd8a5",
+      "word": "heir",
+      "meaning": "继承人",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-db846c9db3f8df",
+      "word": "kit",
+      "meaning": "成套工具，成套用品；配套元件；装备",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b202ac59679b47",
+      "word": "burial",
+      "meaning": "葬， 掩埋； 葬礼",
+      "level": "CET-6",
+      "roots": "bury(埋葬)-al(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f15b94b95fbe2a",
+      "word": "regime",
+      "meaning": "政治制度， 政权",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7d9b323d5c59da",
+      "word": "drought",
+      "meaning": "干旱， 旱灾",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-48cdd4d6ce58ed",
+      "word": "fringe",
+      "meaning": "附加的；刘海；饰以流苏的边；边缘，外围；成为…的边缘",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f027008750a861",
+      "word": "ethnic",
+      "meaning": "种族的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8ae8d13c7342af",
+      "word": "militant",
+      "meaning": "激进的；好斗的；激进分子， 斗士",
+      "level": "CET-6",
+      "roots": "milit(战斗)-ant(形容词/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-59c7d8e47ff704",
+      "word": "simulate",
+      "meaning": "模仿， 模拟； 假装， 冒充",
+      "level": "CET-6",
+      "roots": "simul(相似)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-635d6834a297a0",
+      "word": "intricacy",
+      "meaning": "错综复杂；",
+      "level": "CET-6",
+      "roots": "in(进入)-tric(纠缠、困扰)-acy(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3e242548aacbd7",
+      "word": "dilute",
+      "meaning": "稀释的， 冲淡的；稀释，冲淡",
+      "level": "CET-6",
+      "roots": "di(离开、分离)-lute(洗)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2893849b1be0d0",
+      "word": "inclusive",
+      "meaning": "包括一切的， 包括一切费用在内的； 所有数目包括在内的",
+      "level": "CET-6",
+      "roots": "in(进入、使)-clus(关闭)-ive(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-15bf96f8619038",
+      "word": "susceptible",
+      "meaning": "易受影响的； 过敏的； 能经受的， 容许的",
+      "level": "CET-6",
+      "roots": "sus(在下面)-cept(拿、取)-ible(可…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9022872bb559b1",
+      "word": "dart",
+      "meaning": "猛冲，飞奔；投射；飞镖， 飞镖游戏； 急驰， 飞奔",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-618e7f988b23fd",
+      "word": "flaw",
+      "meaning": "缺点， 瑕疵， 缺陷",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f9ad1fe7d2aa92",
+      "word": "saturate",
+      "meaning": "使湿透， 浸透； 使充满， 使饱和",
+      "level": "CET-6",
+      "roots": "satur(充满，饱和)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d0398891e417bb",
+      "word": "climax",
+      "meaning": "高潮， 最令人兴奋的部分",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c7abc8bc55e5d7",
+      "word": "flap",
+      "meaning": "飘动， 拍动； 振翅；片状垂悬物；飘动，摆动，振动；激动，慌忙状态；使拍动，使飘动",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b7fa7ea9f2d78f",
+      "word": "contrive",
+      "meaning": "谋划， 策划； 设法做到； 设计， 想出",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9ba4e4164284c5",
+      "word": "token",
+      "meaning": "象征性的， 装样子的；筹码；信物，标志，纪念品；代金券，礼券",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b0c484d492d093",
+      "word": "mingle",
+      "meaning": "混合起来， 相混合； 相交往， 相往来；使混合，使相混",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5341598dec00e3",
+      "word": "juvenile",
+      "meaning": "少年的，少年特有的；幼稚的，不成熟的；未成年人， 少年",
+      "level": "CET-6",
+      "roots": "juven(年轻)-ile(形容词后缀，表性质)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3c3210bc054909",
+      "word": "assert",
+      "meaning": "肯定地说， 断言； 维护， 坚持； 坚持己见",
+      "level": "CET-6",
+      "roots": "as(朝向，去)-sert(联结，加入)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3e2ecce3e4acc9",
+      "word": "prone",
+      "meaning": "易于…的， 很有可能…的； 俯卧的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a3a9bb547739d6",
+      "word": "chorus",
+      "meaning": "合唱队；合唱，合唱曲；副歌，叠句；齐声，齐声说的话；齐声说， 随声附和",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b6b736c3240c7c",
+      "word": "owl",
+      "meaning": "猫头鹰",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-18275433809df9",
+      "word": "cork",
+      "meaning": "软木，软木塞；用瓶塞塞住",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2f98ef0eb83d85",
+      "word": "norm",
+      "meaning": "标准， 规范； 准则",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d22416cb7acd8f",
+      "word": "impetus",
+      "meaning": "推动， 促进， 刺激； 推动力",
+      "level": "CET-6",
+      "roots": "im(向内)-pet(冲向，寻求)-us(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-70711b6afa0d25",
+      "word": "verse",
+      "meaning": "诗， 诗句",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7570859641fc73",
+      "word": "tan",
+      "meaning": "晒成棕褐色；使晒成棕褐色；硝制；棕褐色， 棕黄色； 晒成棕褐色， 晒黑",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-af375c68eba5f2",
+      "word": "brace",
+      "meaning": "做好准备；振作精神；使防备，使受锻炼；支住，撑牢，使绷紧；支架， 托架",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2a01fb2918a9a6",
+      "word": "furious",
+      "meaning": "狂怒的， 暴怒的； 强烈的， 激烈的",
+      "level": "CET-6",
+      "roots": "fur(狂怒)-ious(形容词后缀 表性质)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8b53102956aff9",
+      "word": "brisk",
+      "meaning": "轻快的， 生气勃勃的； 兴隆的， 繁忙活跃的； 寒冷而清新的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-685872474b9134",
+      "word": "prestige",
+      "meaning": "威信， 威望",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-172371b04ed1a4",
+      "word": "insulation",
+      "meaning": "绝缘",
+      "level": "CET-6",
+      "roots": "in(进入、使)-sul(岛屿)-ation(名词后缀，动作/结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f1f82d8a4ef952",
+      "word": "startle",
+      "meaning": "使惊吓， 使吃惊",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2a50f5df31ec0a",
+      "word": "fraud",
+      "meaning": "欺诈， 诈骗； 骗子",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-382011ad59d6e7",
+      "word": "testimony",
+      "meaning": "证词； 见证， 证明",
+      "level": "CET-6",
+      "roots": "test(见证、检验)-imony(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-afc4195f1fc891",
+      "word": "destined",
+      "meaning": "命中注定的， 预定的； 以…为目的地的",
+      "level": "CET-6",
+      "roots": "de(加强、向下)-stin(固定、站定)-ed(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d1bd6803fea02f",
+      "word": "interim",
+      "meaning": "暂时的，临时的；间歇， 过渡期间",
+      "level": "CET-6",
+      "roots": "inter(在…之间)-im(拉丁语指代词，指其时)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-16079f0fd447cf",
+      "word": "glitter",
+      "meaning": "闪闪发光，闪耀；闪光， 灿烂的光辉； 耀眼， 辉煌",
+      "level": "CET-6",
+      "roots": "glitt(光，闪耀)-er(表反复动作)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5b9868909d2f92",
+      "word": "exile",
+      "meaning": "流放，流亡；被流放者，流亡国外者；流放， 放逐， 使流亡",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-fd9c2de6057578",
+      "word": "hoist",
+      "meaning": "举起，升起，吊起；起重器械； 举起， 升起， 吊起",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-82b93a249be5c3",
+      "word": "quart",
+      "meaning": "夸脱",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f4601b6f549024",
+      "word": "buck",
+      "meaning": "猛然弓背跃起；美元，澳元；雄鹿，雄兔",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4ac805dd712651",
+      "word": "feeble",
+      "meaning": "虚弱的， 衰弱的， 无力的； 无效的， 无益的",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-889f967c22967e",
+      "word": "herb",
+      "meaning": "药草， 香草； 草本植物",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4b7d2bac4b8390",
+      "word": "prose",
+      "meaning": "散文",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d685faf295cd31",
+      "word": "oath",
+      "meaning": "誓言， 誓约； 咒骂， 诅咒语",
+      "level": "CET-6",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a0fac5e9adec55",
+      "word": "eligible",
+      "meaning": "有条件被选中的； 合适的， 合意的",
+      "level": "CET-6",
+      "roots": "e(向外)-lig(选择)-ible(可…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fd7d7143efb9ec",
+      "word": "appraisal",
+      "meaning": "估计， 估量； 评价",
+      "level": "CET-6",
+      "roots": "ap(朝向)-prais(赞扬，价值评估)-al(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e1fa5b1a2c6621",
+      "word": "intent",
+      "meaning": "专心的， 专注的； 急切的；意图，意向，目的",
+      "level": "CET-6",
+      "roots": "in(朝向，加强)-tent(伸展，意向)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00002",
+      "word": "able",
+      "meaning": "有能力的,能干的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00003",
+      "word": "about",
+      "meaning": "在…附近,在…周围；关于,对于",
+      "level": "专升本",
+      "roots": "a(在、于)-bout(外面、周围)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00004",
+      "word": "above",
+      "meaning": "在…之上, 超过上面的；adv. 以上,在上面",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00006",
+      "word": "accept",
+      "meaning": "接受,收下；承认,同意",
+      "level": "专升本",
+      "roots": "ac(朝、向)-cept(拿取)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00009",
+      "word": "across",
+      "meaning": "1. 横过 2. 到对面, 在对面",
+      "level": "专升本",
+      "roots": "a(在、处于)-cross(十字、交叉)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00010",
+      "word": "act",
+      "meaning": "行为,举动 v.行为，动作",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00012",
+      "word": "actor",
+      "meaning": "男演员",
+      "level": "专升本",
+      "roots": "act(行动、表演)-or(做…的人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00013",
+      "word": "actress",
+      "meaning": "女演员",
+      "level": "专升本",
+      "roots": "act(行动、表演)-ress(女性)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00014",
+      "word": "actual",
+      "meaning": "现实的, 实际的",
+      "level": "专升本",
+      "roots": "act(做、行动)-ual(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00016",
+      "word": "add",
+      "meaning": "(to)增加 vt.补充说,又说",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00018",
+      "word": "adjective",
+      "meaning": "形容词",
+      "level": "专升本",
+      "roots": "ad(朝向)-ject(投、掷)-ive(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00019",
+      "word": "adverb",
+      "meaning": "副词",
+      "level": "专升本",
+      "roots": "ad(朝向)-verb(动词)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00021",
+      "word": "advise",
+      "meaning": "劝告, 忠告；通知, 告知",
+      "level": "专升本",
+      "roots": "ad(朝向)-vis(看)-e(词尾)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00025",
+      "word": "after",
+      "meaning": "在...之后, 在...后面 adv. 1. (一段时间)以后，后来 2. 后面 conj. 在...之后, 在...后面",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00027",
+      "word": "afternoon",
+      "meaning": ". 午后, 下午; adv. 下午的, 晚期",
+      "level": "专升本",
+      "roots": "after(之后)-noon(正午)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00028",
+      "word": "again",
+      "meaning": "又, 再次, 此外, 再一次",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00017",
+      "word": "address",
+      "meaning": "地址,住址 vt. 1.写姓名、地址 2.向…讲话",
+      "level": "专升本",
+      "roots": "ad(朝向)-dress(整理、摆正)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00023",
+      "word": "affair",
+      "meaning": "事务,事情,事件",
+      "level": "专升本",
+      "roots": "af(朝向)-fair(做)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00024",
+      "word": "afraid",
+      "meaning": "1.(of) 害怕的 2.担心的",
+      "level": "专升本",
+      "roots": "a(使动)-fraid(惊扰、骚扰)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00020",
+      "word": "advice",
+      "meaning": "劝告,忠告, 建议, 通知",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00029",
+      "word": "against",
+      "meaning": "相反, 逆着, 反对; 倚靠; 对比",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00030",
+      "word": "age",
+      "meaning": "年龄, 成年; 时期,年代; vi.变老, 上年纪,",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00031",
+      "word": "ago",
+      "meaning": "& adj.以前",
+      "level": "专升本",
+      "roots": "a(表示完成或状态)-go(走，过去)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00035",
+      "word": "agreement",
+      "meaning": "一致,同意; 协定,协议",
+      "level": "专升本",
+      "roots": "a(去，向)-gree(高兴，满意)-ment(名词后缀，表行为或结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00038",
+      "word": "ahead",
+      "meaning": "在前,向前; 提前",
+      "level": "专升本",
+      "roots": "a(朝向)-head(头，前方)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00039",
+      "word": "aim",
+      "meaning": "（at, for）1.瞄准,对准 2.企图, 旨在 n.目标,目的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00040",
+      "word": "air",
+      "meaning": "空气; vt. 通风",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00041",
+      "word": "alive",
+      "meaning": "活的，活着的",
+      "level": "专升本",
+      "roots": "a(处于…状态)-live(活，生活)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00042",
+      "word": "all",
+      "meaning": "全部的, 所有的, 整个的 adv.完全, 更加,越发 pro.全部",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00033",
+      "word": "agree",
+      "meaning": "同意, 赞成",
+      "level": "专升本",
+      "roots": "a(去)-gree(满意)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00046",
+      "word": "alone",
+      "meaning": "单独地，独自 adj. (只做表语)单独, 独一无二",
+      "level": "专升本",
+      "roots": "al(全部)-one(一个)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00047",
+      "word": "along",
+      "meaning": "往前, 向前；prep. 顺着, 沿着",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00049",
+      "word": "already",
+      "meaning": "已经",
+      "level": "专升本",
+      "roots": "al(全部)-ready(准备好)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00050",
+      "word": "also",
+      "meaning": "也，同样；还",
+      "level": "专升本",
+      "roots": "al(全部)-so(如此)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00051",
+      "word": "although",
+      "meaning": "虽然,尽管",
+      "level": "专升本",
+      "roots": "al(全部)-though(虽然)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00052",
+      "word": "altogether",
+      "meaning": "完全地, 全然；总共；总之",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00053",
+      "word": "always",
+      "meaning": "总是,一直; 永远",
+      "level": "专升本",
+      "roots": "al(全部)-way(路)-s(副词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00055",
+      "word": "America",
+      "meaning": "美洲; 美国",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00045",
+      "word": "almost",
+      "meaning": "几乎",
+      "level": "专升本",
+      "roots": "all(全部)-most(最多)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00048",
+      "word": "aloud",
+      "meaning": "大声",
+      "level": "专升本",
+      "roots": "a(加强)-loud(大声的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00057",
+      "word": "among",
+      "meaning": "在…之中",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00060",
+      "word": "and",
+      "meaning": "和, 并; 那么; 又",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00062",
+      "word": "anger",
+      "meaning": "愤怒,怒气",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00067",
+      "word": "answer",
+      "meaning": "答案, 回答; v. 回答, 答复",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00056",
+      "word": "American",
+      "meaning": "美国人, 美洲人; adj.美国的, 美洲的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00058",
+      "word": "amount",
+      "meaning": "数量 vi.（与 to 连用） 等于；总计,合计",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00063",
+      "word": "angry",
+      "meaning": "生气的, 愤怒的; 狂暴的(风雨等)",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00064",
+      "word": "animal",
+      "meaning": "动物",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00065",
+      "word": "announce",
+      "meaning": "发表,宣布",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00066",
+      "word": "another",
+      "meaning": "另外的, 又一; 不同的 pro.另一个；另一个人",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00069",
+      "word": "ant",
+      "meaning": "蚂蚁",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00071",
+      "word": "any",
+      "meaning": "什么,一些; 任何的,任一的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00072",
+      "word": "anybody",
+      "meaning": "任何人,无论谁",
+      "level": "专升本",
+      "roots": "any(任何)-body(人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00074",
+      "word": "anything",
+      "meaning": "东西,任何事物",
+      "level": "专升本",
+      "roots": "any(任何)-thing(事物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00076",
+      "word": "anywhere",
+      "meaning": "在什么地方,在任何地方",
+      "level": "专升本",
+      "roots": "any(任何)-where(地方)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00080",
+      "word": "apple",
+      "meaning": "苹果",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00081",
+      "word": "approximately",
+      "meaning": "近似地, 大约",
+      "level": "专升本",
+      "roots": "ap(朝向，加强)-proxim(接近)-ate(形容词后缀)-ly(副词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00082",
+      "word": "April",
+      "meaning": "四月（缩写 Apr.）",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00073",
+      "word": "anyone",
+      "meaning": "任何人,无论谁",
+      "level": "专升本",
+      "roots": "any(任何)-one(一)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00079",
+      "word": "appear",
+      "meaning": "出现, 露面; 看来,似乎",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00083",
+      "word": "area",
+      "meaning": "范围, 区域, 面积",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00085",
+      "word": "arm",
+      "meaning": "武器",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00086",
+      "word": "army",
+      "meaning": "军队, 群",
+      "level": "专升本",
+      "roots": "arm(武器)-y(名词后缀，表集合)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00087",
+      "word": "around",
+      "meaning": "到处；周围, 四周；大约, 左右 prep.在...周围, 四处",
+      "level": "专升本",
+      "roots": "a(加强/方向)-round(圆；环绕)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00088",
+      "word": "arrive",
+      "meaning": "到达, 抵达",
+      "level": "专升本",
+      "roots": "ar(朝向)-rive(岸)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00089",
+      "word": "art",
+      "meaning": "艺术, 美术; 技术; 人文学科",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00091",
+      "word": "artist",
+      "meaning": "艺术家, 画家",
+      "level": "专升本",
+      "roots": "art(艺术)-ist(从事者)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00092",
+      "word": "as",
+      "meaning": "同样 prep. 当做, 像…conj.1.像 2. 因为 3.当...之时 4. 虽然, 尽管",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00097",
+      "word": "ask",
+      "meaning": "询问, 问；要求；vt.要求, 邀请",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00090",
+      "word": "article",
+      "meaning": "文章, 论文; 物品; 项目; 冠词",
+      "level": "专升本",
+      "roots": "art(技艺)-icle(小)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00100",
+      "word": "asleep",
+      "meaning": "睡着的, 睡熟的",
+      "level": "专升本",
+      "roots": "a(处于…状态)-sleep(睡觉)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00106",
+      "word": "astronaut",
+      "meaning": "太空人, 宇航员",
+      "level": "专升本",
+      "roots": "astro(星、太空)-naut(航行者、船员)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00111",
+      "word": "at",
+      "meaning": "1. 在 2. 在…方面 3. 对准 4. 以",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00122",
+      "word": "atom",
+      "meaning": "原子",
+      "level": "专升本",
+      "roots": "a(否定)-tom(切、割)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00124",
+      "word": "attend",
+      "meaning": "出席, 参加; vi.专心, 留意",
+      "level": "专升本",
+      "roots": "at(朝向、去)-tend(伸展、趋向)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00126",
+      "word": "attention",
+      "meaning": "注意, 关心",
+      "level": "专升本",
+      "roots": "at(朝向)-tent(伸展)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00130",
+      "word": "August",
+      "meaning": "八月（缩写 Aug.）",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00131",
+      "word": "aunt",
+      "meaning": "姑妈, 伯母, 舅妈, 阿姨",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00132",
+      "word": "auto(mobile)",
+      "meaning": "汽车",
+      "level": "专升本",
+      "roots": "auto(自动、自己)-mobile(可移动的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00133",
+      "word": "autumn",
+      "meaning": "秋天",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00134",
+      "word": "awake",
+      "meaning": "醒, 觉醒；领会, 觉悟 vt.唤醒 adj.警觉的,醒的",
+      "level": "专升本",
+      "roots": "a(加强/处于状态)-wake(醒, 唤醒)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00135",
+      "word": "away",
+      "meaning": "离去; 在远处, 到远处",
+      "level": "专升本",
+      "roots": "a(朝向)-way(路, 方向)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00136",
+      "word": "baby",
+      "meaning": "婴孩",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00137",
+      "word": "back",
+      "meaning": "后面的 adv. 1. 向后地；在后 2. 回; 回原处，回原状；3. 以前 n.背部, 后面 v.（使）后退,倒退 vt.支持",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00139",
+      "word": "bad",
+      "meaning": "1. 坏的,恶的 2. 低劣的，拙劣的 3. 不舒服的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00140",
+      "word": "badly",
+      "meaning": "1. 坏；恶劣地 2. 严重的，非常",
+      "level": "专升本",
+      "roots": "bad(坏的)-ly(副词化)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00141",
+      "word": "bag",
+      "meaning": "袋子,包",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00142",
+      "word": "ball",
+      "meaning": "球, 球状物; 舞会",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00143",
+      "word": "banana",
+      "meaning": "香蕉",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00144",
+      "word": "bank",
+      "meaning": "1. 银行 2. 堤, 岸",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00145",
+      "word": "bar",
+      "meaning": "1. 条, 棒 2. 酒吧间 3. 栅, 障碍物 vt. 阻挡拦住",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00146",
+      "word": "base",
+      "meaning": "1. 底部, 基础 2. 根据地, 基地 vt.以...作基础, 以…为根据",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00148",
+      "word": "basic",
+      "meaning": "基本的，基础的",
+      "level": "专升本",
+      "roots": "bas(基础)-ic(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00149",
+      "word": "basin",
+      "meaning": "1. 盆, 脸盆 2. 盆地",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00150",
+      "word": "basket",
+      "meaning": "篮, 一篮",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00151",
+      "word": "basketball",
+      "meaning": "篮球",
+      "level": "专升本",
+      "roots": "basket(篮)-ball(球)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00152",
+      "word": "bath",
+      "meaning": "1. 浴，洗澡 2. 浴缸",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00153",
+      "word": "bathroom",
+      "meaning": "浴室，盥洗室",
+      "level": "专升本",
+      "roots": "bath(浴，洗澡)-room(房间)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00154",
+      "word": "battle",
+      "meaning": "战役，战争，战斗 v. 搏斗, 斗争",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00155",
+      "word": "be",
+      "meaning": "1. 是 2. 在, 存在 3. 到达，来到 4. 发生",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00159",
+      "word": "beach",
+      "meaning": "海滩，湖滩，河滩",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00160",
+      "word": "bear",
+      "meaning": "熊 v.1. 负担 2. 忍受 3. 结（果实），生（孩子）",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00162",
+      "word": "beat",
+      "meaning": "1 敲打 2.（心脏等）跳动 v.打,敲 vt. 打败，战胜 vi. (心脏等)跳动",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00163",
+      "word": "beautiful",
+      "meaning": "美丽的, 很好的",
+      "level": "专升本",
+      "roots": "beauty(美)-ful(充满…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00164",
+      "word": "beauty",
+      "meaning": "美; 美人, 美好的东西",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00168",
+      "word": "because",
+      "meaning": "因为",
+      "level": "专升本",
+      "roots": "be(凭借)-cause(原因)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00170",
+      "word": "become",
+      "meaning": "变成, 成为, 变得",
+      "level": "专升本",
+      "roots": "be(变得)-come(来)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00172",
+      "word": "bed",
+      "meaning": "床；苗床，花圃，河床，矿床",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00175",
+      "word": "bee",
+      "meaning": "蜜蜂",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00177",
+      "word": "beef",
+      "meaning": "牛肉",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00179",
+      "word": "beer",
+      "meaning": "啤酒",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00181",
+      "word": "before",
+      "meaning": "在前, 以前 prep.在...之前 conj.在...之前,与其...宁可",
+      "level": "专升本",
+      "roots": "be(在，处于)-fore(前，前面)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00182",
+      "word": "beg",
+      "meaning": "1. 请求 2. 乞求",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00183",
+      "word": "begin",
+      "meaning": "(with)从….开始",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00186",
+      "word": "behind",
+      "meaning": "在后 prep.在...之后",
+      "level": "专升本",
+      "roots": "be(在，处于)-hind(后，后面)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00188",
+      "word": "believe",
+      "meaning": "1. 相信 2. 认为",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00190",
+      "word": "bell",
+      "meaning": "铃, 钟",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00193",
+      "word": "below",
+      "meaning": "在...下面 adv.在下, 在页底",
+      "level": "专升本",
+      "roots": "be(在，处于)-low(低)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00191",
+      "word": "belong",
+      "meaning": "属于",
+      "level": "专升本",
+      "roots": "be(加强语气)-long(属于)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00184",
+      "word": "beginning",
+      "meaning": "开始",
+      "level": "专升本",
+      "roots": "be(使、加强)-gin(开始)-n(连接字母)-ing(名词化后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00195",
+      "word": "belt",
+      "meaning": "带子; 地带",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00197",
+      "word": "bench",
+      "meaning": "长凳",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00198",
+      "word": "bend",
+      "meaning": "弯曲, 专心于, 屈服 n.弯曲，弯曲处",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00205",
+      "word": "beside",
+      "meaning": "在…旁边, 和...附近; 与…相比",
+      "level": "专升本",
+      "roots": "be(by, 在旁)-side(边, 侧)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00207",
+      "word": "best",
+      "meaning": "最好的; adv. 最好地; 最",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00210",
+      "word": "better",
+      "meaning": "较好的; adv.更好的, 更多的, 更佳的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00211",
+      "word": "between",
+      "meaning": "在...之间",
+      "level": "专升本",
+      "roots": "be(前缀, 表位置)-twe(二, 两)-en(后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00215",
+      "word": "bicycle",
+      "meaning": "脚踏车, 自行车",
+      "level": "专升本",
+      "roots": "bi(二, 双)-cycle(轮, 圆环)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00216",
+      "word": "big",
+      "meaning": "大的; 重要的, 量大的, 重要的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00217",
+      "word": "bill",
+      "meaning": "1. 账单 2. 纸币 3. 议案, 法案",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00218",
+      "word": "bird",
+      "meaning": "鸟，禽",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00219",
+      "word": "birth",
+      "meaning": "1. 出生, 产生 2. 出身，血统",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00220",
+      "word": "birthday",
+      "meaning": "生日",
+      "level": "专升本",
+      "roots": "birth(出生)-day(日子)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00221",
+      "word": "biscuit",
+      "meaning": "饼干, 小点心",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00222",
+      "word": "bit",
+      "meaning": "一点，一些，小片",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00223",
+      "word": "bite",
+      "meaning": "咬 v.咬",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00225",
+      "word": "black",
+      "meaning": "黑色; 黑人 adj. 黑色的; 黑暗的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00226",
+      "word": "blackboard",
+      "meaning": "黑板",
+      "level": "专升本",
+      "roots": "black(黑色的)-board(板)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00227",
+      "word": "blame",
+      "meaning": "指责，责备; (过错,事故等的)责任 vt.1. 责备, 指责，责怪 2. (on, onto)归咎于，把…归咎于",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00224",
+      "word": "bitter",
+      "meaning": "1. 苦的 2. 痛苦的, 怀恨的",
+      "level": "专升本",
+      "roots": "bit(咬)-t(连接字母)-er(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00228",
+      "word": "blind",
+      "meaning": "1. 瞎的 2. 盲目的 vt.使失明, 缺乏眼光或判断力",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00229",
+      "word": "block",
+      "meaning": "1. 木块, 石块, 块 2. 街区 3. 阻塞 障碍物 vt.妨碍, 阻塞",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00230",
+      "word": "blood",
+      "meaning": "1. 血, 血液 2. 血统, 家庭，门第",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00231",
+      "word": "blow",
+      "meaning": "打，一击，打击 v.1. 风吹, 吹响 2. 吹，充气",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00232",
+      "word": "blue",
+      "meaning": "蓝色 adj.1. 蓝色的 2. 忧郁的, 沮丧的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00233",
+      "word": "boat",
+      "meaning": "小船, 艇",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00234",
+      "word": "body",
+      "meaning": "1. 身体, 肉体, 人 2. 尸体 3. 物体",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00235",
+      "word": "boil",
+      "meaning": "煮沸, 激动",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00236",
+      "word": "bomb",
+      "meaning": "炸弹 vt.投弹于, 轰炸",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00237",
+      "word": "bone",
+      "meaning": "骨",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00238",
+      "word": "book",
+      "meaning": "书, 书籍, 卷, 篇 v.登记, 预订",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00239",
+      "word": "born",
+      "meaning": "天生就...的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00240",
+      "word": "borrow",
+      "meaning": "借, 借入",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00241",
+      "word": "boss",
+      "meaning": "老板, 上司",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00242",
+      "word": "both",
+      "meaning": "两者, 双方的; pro. 双方, 两者",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00244",
+      "word": "bother",
+      "meaning": "烦扰, 打扰 vi.烦恼, 操心 n.麻烦, 烦扰",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00245",
+      "word": "bottle",
+      "meaning": "瓶子",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00246",
+      "word": "bottom",
+      "meaning": "基础，根基; 底部 底; 海底，湖底，河床",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00247",
+      "word": "bow",
+      "meaning": "弓",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00248",
+      "word": "bowl",
+      "meaning": "碗; 碗状物",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00249",
+      "word": "box",
+      "meaning": "盒子, 箱 v. 拳击",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00250",
+      "word": "boy",
+      "meaning": "男孩",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00251",
+      "word": "brain",
+      "meaning": "脑, 头脑; (常 pl.)脑力，智能",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00252",
+      "word": "branch",
+      "meaning": "1. 枝, 分枝; 分部, 分店 2. 支流，支脉，支线",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00253",
+      "word": "bread",
+      "meaning": "面包",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00254",
+      "word": "break",
+      "meaning": "休息 v.打破，打断 vt.1 使中止，打断 2 破坏，破除",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00256",
+      "word": "breakfast",
+      "meaning": "早餐",
+      "level": "专升本",
+      "roots": "break(打破, 中止)-fast(斋戒, 禁食)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00260",
+      "word": "breath",
+      "meaning": "呼吸, 气息",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00261",
+      "word": "breathe",
+      "meaning": "呼吸",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00262",
+      "word": "bridge",
+      "meaning": "桥, 船桥",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00263",
+      "word": "bright",
+      "meaning": "1. 明亮的, 辉煌的 2. 欢快的, 聪明的 3.伶俐的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00264",
+      "word": "bring",
+      "meaning": "拿来, 带来; 引起，导致",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00271",
+      "word": "brother",
+      "meaning": "兄弟",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00272",
+      "word": "brown",
+      "meaning": "褐色; adj.褐色的, 棕色的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00273",
+      "word": "brush",
+      "meaning": "刷子, 毛刷, 画笔; vt.刷, 掸, 拂",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00274",
+      "word": "build",
+      "meaning": "建造, 建筑",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00277",
+      "word": "burn",
+      "meaning": "烧, 烧焦, 点(灯), 使感觉烧热; n.烧伤, 灼伤",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00279",
+      "word": "bury",
+      "meaning": "埋葬; 掩埋, 隐藏",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00270",
+      "word": "broadcast",
+      "meaning": "广播, 播音; v. (无线电或电视)广播；播送,播放",
+      "level": "专升本",
+      "roots": "broad(宽的)-cast(投掷)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00275",
+      "word": "building",
+      "meaning": "建筑物,房屋; 建筑",
+      "level": "专升本",
+      "roots": "build(建造)-ing(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00280",
+      "word": "bus",
+      "meaning": "公共汽车",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00281",
+      "word": "bush",
+      "meaning": "矮树丛，灌木",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00283",
+      "word": "busy",
+      "meaning": "忙碌的, 热闹的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00284",
+      "word": "but",
+      "meaning": "除...以外 conj.而是, 但是 adv.几乎, 仅仅",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00286",
+      "word": "butter",
+      "meaning": "黄油, 牛油 vt. 涂黄油于...上",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00287",
+      "word": "button",
+      "meaning": "钮扣, 按钮; v.扣住, 扣紧",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00288",
+      "word": "buy",
+      "meaning": "买; n.购买, 买卖",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00289",
+      "word": "by",
+      "meaning": "1. 在….旁边,靠近 2. 被，由 3. 经过…旁边 4. 不迟于，到…时（为止） adv. 通过, 经过, 附近",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00300",
+      "word": "cake",
+      "meaning": "蛋糕, 饼, 块",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00301",
+      "word": "call",
+      "meaning": "1. 叫, 喊 2. 打电话 vt. 把…叫做，称呼 n. 1.叫, 喊 2. 访问 3. 打电话",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00308",
+      "word": "can",
+      "meaning": "aux. 1.能，会 2.可以，能够 3.可能 n.罐头, 铁罐",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00309",
+      "word": "candle",
+      "meaning": "蜡烛",
+      "level": "专升本",
+      "roots": "cand(发白光、燃烧)-le(小/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00311",
+      "word": "capital",
+      "meaning": "1.首都, 首府 2.大写字母 3.资本, 资金,资产 adj.首位的, 重要的",
+      "level": "专升本",
+      "roots": "capit(头)-al(形容词/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00312",
+      "word": "captain",
+      "meaning": "队长, 首领; 船长; v.指挥, 统帅",
+      "level": "专升本",
+      "roots": "capt(头)-ain(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00313",
+      "word": "car",
+      "meaning": "汽车, 小汽车; （火车）车厢",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00314",
+      "word": "care",
+      "meaning": "1.注意 2.照料, 烦恼 , 忧虑 , 由...转交 vi. (about) 关心，介意",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00306",
+      "word": "camera",
+      "meaning": "照相机",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00307",
+      "word": "camp",
+      "meaning": "露营地, 阵营; vi.露营, 扎营",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00310",
+      "word": "cap",
+      "meaning": "军帽,便帽; 罩, 套 vt.戴帽子, 盖在...顶上",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00316",
+      "word": "careful",
+      "meaning": "1.小心的, 仔细的 2.细致的，精心的",
+      "level": "专升本",
+      "roots": "care(关心,在意)-ful(充满…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00317",
+      "word": "careless",
+      "meaning": "粗心的, 疏忽的",
+      "level": "专升本",
+      "roots": "care(关心,在意)-less(无,不)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00318",
+      "word": "carry",
+      "meaning": "提，抱，背; 运送",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00322",
+      "word": "case",
+      "meaning": "1. 箱子, 盒子, 容器 2. 情况, 事实 3. 病例 4. 案例",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00323",
+      "word": "castle",
+      "meaning": "城堡",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00324",
+      "word": "cat",
+      "meaning": "猫",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00325",
+      "word": "catch",
+      "meaning": "1.捕获; 赶上; 感染（疾病）2.理解，听到",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00327",
+      "word": "cause",
+      "meaning": "引起, 使(发生) n. 1.原因, 理由 2.事件，事业",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00328",
+      "word": "cave",
+      "meaning": "洞穴, 窑洞",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00329",
+      "word": "ceiling",
+      "meaning": "天花板, 最高限度",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00330",
+      "word": "celebrate",
+      "meaning": "庆祝",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00331",
+      "word": "cell",
+      "meaning": "细胞; (尤指监狱或寺院的)单人房间; 电池",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00332",
+      "word": "cent",
+      "meaning": "(货币单位)分",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00334",
+      "word": "central",
+      "meaning": "1.中心的, 中央的 2.主要的",
+      "level": "专升本",
+      "roots": "centr(中心)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00336",
+      "word": "century",
+      "meaning": "世纪, (一)百年",
+      "level": "专升本",
+      "roots": "cent(百)-ury(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00337",
+      "word": "certain",
+      "meaning": "1.某一个 2.(of) 无疑的,必然的",
+      "level": "专升本",
+      "roots": "cert(确定)-ain(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00338",
+      "word": "certainly",
+      "meaning": "的确, (口语)当然, 行",
+      "level": "专升本",
+      "roots": "certain(确定的)-ly(副词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00339",
+      "word": "chain",
+      "meaning": "1.链(条); 镣铐 2.一连串, 一系列 3.连锁店 vt.用链条拴住",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00340",
+      "word": "chair",
+      "meaning": "1.椅子; 2.主席",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00341",
+      "word": "chairman",
+      "meaning": "主席, 会长",
+      "level": "专升本",
+      "roots": "chair(椅子，席位)-man(人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00342",
+      "word": "chalk",
+      "meaning": "粉笔",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00343",
+      "word": "chance",
+      "meaning": "1.机会 2.可能性 vi. 碰巧, 偶然发生",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00344",
+      "word": "change",
+      "meaning": "改变, 变化; 找回的零钱, 找头 vt. 1.改变 2.兑换 3.更换，调整",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00345",
+      "word": "chat",
+      "meaning": "聊天 v.聊天",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00346",
+      "word": "cheap",
+      "meaning": "便宜的, 不值钱的; 低劣的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00347",
+      "word": "check",
+      "meaning": "1.检查, 核对 2.制止 n. 格子织物，方格图案; 支票, 帐单",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00350",
+      "word": "cheek",
+      "meaning": "面颊",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00351",
+      "word": "cheer",
+      "meaning": "(使)快活, (使)高兴 v. 欢呼，喝彩",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00352",
+      "word": "cheese",
+      "meaning": "干酪",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00354",
+      "word": "cheque",
+      "meaning": "支票，帐单",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00355",
+      "word": "chicken",
+      "meaning": "小鸡; 鸡肉",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00356",
+      "word": "child",
+      "meaning": "孩子, 儿女",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00357",
+      "word": "chimney",
+      "meaning": "烟囱",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00358",
+      "word": "china",
+      "meaning": "陶瓷, 瓷器",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00360",
+      "word": "chocolate",
+      "meaning": "巧克力; 巧克力色",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00361",
+      "word": "choice",
+      "meaning": "1.选择, 抉择, 精选品 2.供选择的种类 adj.精选的, 上等的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00362",
+      "word": "choose",
+      "meaning": "1. 选择, 挑选 2. \\[后跟不定式\\] 决定, 下决心",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00363",
+      "word": "Christmas",
+      "meaning": "圣诞节",
+      "level": "专升本",
+      "roots": "christ(基督)-mas(弥撒)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00364",
+      "word": "church",
+      "meaning": "教堂; 教会, 教派",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00365",
+      "word": "cigaret(te)",
+      "meaning": "纸烟",
+      "level": "专升本",
+      "roots": "cigar(雪茄)-ette(小)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00366",
+      "word": "cinema",
+      "meaning": "电影院; 电影",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00367",
+      "word": "circle",
+      "meaning": "1.圆周, 圆形物 2.圈子，集团 v. 环绕，盘旋",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00368",
+      "word": "citizen",
+      "meaning": "市民, 公民",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00369",
+      "word": "city",
+      "meaning": "城市, 都市",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00371",
+      "word": "class",
+      "meaning": "班级; (一节)课; 阶级, 社会等级 vt.把...分类(或分等级)",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00372",
+      "word": "classmate",
+      "meaning": "同班同学",
+      "level": "专升本",
+      "roots": "class(班级)-mate(同伴)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00373",
+      "word": "classroom",
+      "meaning": "教室",
+      "level": "专升本",
+      "roots": "class(班级)-room(房间)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00374",
+      "word": "clean",
+      "meaning": "1. 清洁的, 干净的 2. 清白的 v. 打扫, 使干净",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00375",
+      "word": "clear",
+      "meaning": "1.清楚的, 清晰的 2.晴朗的 3.清澈的, 光亮的 4.畅通的 vt. 扫除, 清除; 使清澈",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00377",
+      "word": "clever",
+      "meaning": "机灵的, 聪明的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00378",
+      "word": "climb",
+      "meaning": "攀登, 爬 n. 攀登, 爬",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00379",
+      "word": "clinic",
+      "meaning": "门诊部",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00380",
+      "word": "clock",
+      "meaning": "时钟",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00381",
+      "word": "close",
+      "meaning": "关, 关闭 adj. 1.(to)近的, 接近的 2.秘密的，不公开的 3.紧密的, 精密的 4.关闭着的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00382",
+      "word": "cloth",
+      "meaning": "布, 织物, 衣料",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00383",
+      "word": "clothes",
+      "meaning": "衣服",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00385",
+      "word": "cloud",
+      "meaning": "云, 烟云; 遮暗物，阴影",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00384",
+      "word": "clothing",
+      "meaning": "衣服",
+      "level": "专升本",
+      "roots": "cloth(布)-ing(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00387",
+      "word": "club",
+      "meaning": "俱乐部, 夜总会; 棍棒",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00388",
+      "word": "coal",
+      "meaning": "煤",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00389",
+      "word": "coast",
+      "meaning": "海岸",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00390",
+      "word": "coat",
+      "meaning": "1.外套 2. (动物的)皮毛, (植物的)表皮, (漆等的)层, 涂层 vt.涂上, 包上",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00391",
+      "word": "cock",
+      "meaning": "公鸡; (水)龙头,",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00392",
+      "word": "code",
+      "meaning": "1. 准则，法规 2．代码, 密码, 编码",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00393",
+      "word": "coffee",
+      "meaning": "咖啡; 咖啡色",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00394",
+      "word": "coin",
+      "meaning": "硬币 vt.铸造(硬币)",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00395",
+      "word": "cold",
+      "meaning": "寒冷; 感冒 adj.寒冷的; 冷淡的, 不热情的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00386",
+      "word": "cloudy",
+      "meaning": "多云的, 阴天的",
+      "level": "专升本",
+      "roots": "cloud(云)-y(形容词后缀，表多……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00396",
+      "word": "collar",
+      "meaning": "1.衣领 2.环状物",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00398",
+      "word": "college",
+      "meaning": "(综合大学中的)学院,高等专科学院",
+      "level": "专升本",
+      "roots": "col(共同，一起)-lege(聚集，选拔)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00399",
+      "word": "color",
+      "meaning": "1.颜色 2.颜料,染料 3.气色,肤色,脸色 vt.把...涂颜色, 粉饰",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00400",
+      "word": "come",
+      "meaning": "来, 来临, 到达; 出现, 来(自); 是，成为;开始,终于",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00409",
+      "word": "comfort",
+      "meaning": "安慰, 舒适 vt.安慰, 使(痛苦等)缓和",
+      "level": "专升本",
+      "roots": "com(加强语气)-fort(强壮，坚强)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00410",
+      "word": "comfortable",
+      "meaning": "舒适的",
+      "level": "专升本",
+      "roots": "comfort(舒适)-able(可…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00411",
+      "word": "common",
+      "meaning": "1. 普通的 2. 共同的, 公共的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00412",
+      "word": "communism",
+      "meaning": "共产主义",
+      "level": "专升本",
+      "roots": "commun(共同，公共)-ism(主义，学说)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00413",
+      "word": "communist",
+      "meaning": "共产主义者, 共产党员; adj.共产主义者的",
+      "level": "专升本",
+      "roots": "commun(共同，公共)-ist(…主义者，从事…的人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00397",
+      "word": "collect",
+      "meaning": "1.收集, 搜集 2.聚集, 集中",
+      "level": "专升本",
+      "roots": "col(共同，一起)-lect(收集，挑选)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00414",
+      "word": "company",
+      "meaning": "公司; 连, 连队; 陪伴",
+      "level": "专升本",
+      "roots": "com(共同)-pan(面包)-y(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00417",
+      "word": "complete",
+      "meaning": "全部的, 完全的, 完成的 vt.完成, 使完善",
+      "level": "专升本",
+      "roots": "com(完全)-ple(充满，填满)-te(无实义后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00418",
+      "word": "composition",
+      "meaning": "作文,乐曲; 写作, 作曲; 构成，组成",
+      "level": "专升本",
+      "roots": "com(共同)-pos(放置)-ition(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00419",
+      "word": "computer",
+      "meaning": "计算机, 电脑",
+      "level": "专升本",
+      "roots": "com(共同)-put(计算，思考)-er(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00420",
+      "word": "comrade",
+      "meaning": "朋友, 同志, 伙伴",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00421",
+      "word": "concert",
+      "meaning": "音乐会",
+      "level": "专升本",
+      "roots": "con(共同)-cert(和谐，一致)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00422",
+      "word": "consider",
+      "meaning": "1. 认为，把…看作 2. 考虑, 细想 3. 照顾, 体谅",
+      "level": "专升本",
+      "roots": "con(加强意义)-sid(坐)-er(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00423",
+      "word": "contain",
+      "meaning": "1.包含, 容纳, 容忍 2.等于，相当于",
+      "level": "专升本",
+      "roots": "con(共同)-tain(握，持)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00424",
+      "word": "content",
+      "meaning": "（with）满足的,愿意的",
+      "level": "专升本",
+      "roots": "con(共同)-tent(握持，容纳)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00425",
+      "word": "continent",
+      "meaning": "大陆, 陆地",
+      "level": "专升本",
+      "roots": "con(共同)-tin(握持，连成一体)-ent(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00426",
+      "word": "continue",
+      "meaning": "继续, 连续, 延伸",
+      "level": "专升本",
+      "roots": "con(共同、一起)-tin(持、握)-ue(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00427",
+      "word": "control",
+      "meaning": "(over)控制, 支配; vt.控制, 支配",
+      "level": "专升本",
+      "roots": "con(共同、一起)-trol(滚动、转动)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00428",
+      "word": "convenient",
+      "meaning": "(to)便利的, 方便的",
+      "level": "专升本",
+      "roots": "con(共同、一起)-ven(来)-ient(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00429",
+      "word": "conversation",
+      "meaning": "会话, 交谈",
+      "level": "专升本",
+      "roots": "con(共同、一起)-vers(转、交谈)-ation(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00430",
+      "word": "cook",
+      "meaning": "厨师; v.烹调, 煮",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00431",
+      "word": "cool",
+      "meaning": "凉爽; 淡漠的; v.使冷, 使变凉",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00432",
+      "word": "cooperation",
+      "meaning": "合作, 协作",
+      "level": "专升本",
+      "roots": "co(共同)-oper(工作、操作)-ation(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00433",
+      "word": "copy",
+      "meaning": "1.副本, 拷贝 2.(一)册,(一)本 v.复印, 复制,拷贝, 抄袭",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00434",
+      "word": "corn",
+      "meaning": "玉米, 谷物; vt.腌(肉等)",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00435",
+      "word": "corner",
+      "meaning": "角落, (街道)拐角处",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00437",
+      "word": "cost",
+      "meaning": "价值为, 花费 n.成本, 价钱, 代价",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00438",
+      "word": "cottage",
+      "meaning": "村舍, 小别墅",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00439",
+      "word": "cotton",
+      "meaning": "棉花, 棉线",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00440",
+      "word": "cough",
+      "meaning": "咳嗽; v.咳嗽",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00441",
+      "word": "could",
+      "meaning": "aux. 1.(can 的过去式) 2.(用于语气婉转的请求)能 3.(用于虚拟语气) 能,可以",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00442",
+      "word": "count",
+      "meaning": "1. 数, 计算 2. 清点, 总计达 3. 认为, 有价值 n. 计数",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00444",
+      "word": "country",
+      "meaning": "国家; 乡村, 农村",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00445",
+      "word": "countryside",
+      "meaning": "乡下,农村",
+      "level": "专升本",
+      "roots": "country(乡村)-side(边、地区)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00446",
+      "word": "couple",
+      "meaning": "1.(一)对, (一)双 2.夫妇 vt.连合, 连接, 结合",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00447",
+      "word": "courage",
+      "meaning": "勇气, 精神",
+      "level": "专升本",
+      "roots": "cour(心)-age(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00448",
+      "word": "course",
+      "meaning": "1.课程 2. 过程, 进程 3. 路线",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00449",
+      "word": "cousin",
+      "meaning": "堂兄弟姊妹, 表兄弟姊妹",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00450",
+      "word": "cover",
+      "meaning": "盖子; 封面 vt. 1.（常与 with 连用）盖；覆盖 2.包括, 包含",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00451",
+      "word": "cow",
+      "meaning": "母牛",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00452",
+      "word": "crazy",
+      "meaning": "1.疯狂的, 古怪的 2.(about) 狂热的",
+      "level": "专升本",
+      "roots": "craze(狂热, 疯狂)-y(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-zsb-00453",
+      "word": "cream",
+      "meaning": "乳酪; 奶油色",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00454",
+      "word": "crop",
+      "meaning": "1.农作物, 庄稼 2. (谷类等的)收成，一熟",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00455",
+      "word": "cross",
+      "meaning": "十字, 交叉, 十字架, 十字形物 v.1．越过，穿过 2．使交叉, 使相交,错过",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-zsb-00456",
+      "word": "cruel",
+      "meaning": "残酷的, 残忍的",
+      "level": "专升本",
+      "roots": "",
+      "recommendation": "hide"
+    }
+  ],
+  "auto_applied": false,
+  "coverage_before": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "coverage_after": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "usage": {
+    "requests": 180,
+    "input_tokens": 134000,
+    "output_tokens": 53863
+  },
+  "failed": 7
+}

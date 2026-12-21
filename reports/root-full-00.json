@@ -1,0 +1,4229 @@
+{
+  "generated_at": "2026-12-21T06:59:43.237961+00:00",
+  "model": "cn:glm-5.3-flash",
+  "level": "all",
+  "max_words": 0,
+  "batch_size": 10,
+  "selected": 500,
+  "generated": 166,
+  "not_applicable": 320,
+  "failures": [
+    {
+      "id": "builtin-en-import-05ca3e7c80c471",
+      "word": "ambition",
+      "reason": "词素无法拼回 ambition"
+    },
+    {
+      "id": "builtin-en-import-a9df5f505c8829",
+      "word": "sophisticated",
+      "reason": "词素角色无效：空"
+    },
+    {
+      "id": "builtin-en-import-fd3f82b4a5ef10",
+      "word": "suspicion",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-68c3642c222de4",
+      "word": "provide",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-86266840327585",
+      "word": "summarize",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-3854594dbc1d14",
+      "word": "entertain",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-ac6fd11ea28c75",
+      "word": "alternative",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-ec6fc909568ea8",
+      "word": "approve",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-efd454f40db658",
+      "word": "interfere",
+      "reason": "词素中文含义无效：空"
+    },
+    {
+      "id": "builtin-en-import-e9ecce38c5e58a",
+      "word": "compare",
+      "reason": "词素无法拼回 compare"
+    },
+    {
+      "id": "builtin-en-import-0b53fd1f14362d",
+      "word": "assemble",
+      "reason": "词素含义包含禁止的分隔符"
+    },
+    {
+      "id": "builtin-en-import-cc4991cc0754ea",
+      "word": "session",
+      "reason": "词素中文含义无效：坐（拉丁词根 sed/sess，坐下）"
+    },
+    {
+      "id": "builtin-en-import-c4991010f28919",
+      "word": "primarily",
+      "reason": "词素中文含义无效：第一、首要（拉丁词根 primus）"
+    },
+    {
+      "id": "builtin-en-import-d454a1082926ad",
+      "word": "revenue",
+      "reason": "词素中文含义无效：来（源自拉丁语 venire 的分词形式）"
+    }
+  ],
+  "review_rejected": [
+    {
+      "id": "builtin-en-import-6b6ee0fa5b064c",
+      "word": "romantic",
+      "meaning": "浪漫的； 多情的； 有浪漫色彩的， 传奇性的； 不切实际的， 空想的",
+      "level": "CET-4",
+      "proposed_roots": "roman(传奇故事（罗曼司），罗马风格)--t(连接字母)--ic(形容词后缀)",
+      "reason": "二轮审校未批准"
+    },
+    {
+      "id": "builtin-en-import-75905249b58de5",
+      "word": "despair",
+      "meaning": "绝望；绝望，感到无望",
+      "level": "CET-4",
+      "proposed_roots": "de(否定，去除)-spair(希望)",
+      "reason": "spair 并非真实词根，词根应为 sper（希望），spair 属于硬造拼写，无法合理对应"
+    },
+    {
+      "id": "builtin-en-import-a6782a74576bb5",
+      "word": "instant",
+      "meaning": "立即的； 紧急的； 可以速食的；瞬间",
+      "level": "CET-4",
+      "proposed_roots": "vin(酒（vine：葡萄藤/酒）)-egar(酸的)",
+      "reason": "拆分内容与原词完全不符：vin+egar 是 vinegar 的拆法，与 instant 无关，词素无法对应原词"
+    },
+    {
+      "id": "builtin-en-import-ea7e7297797c00",
+      "word": "canal",
+      "meaning": "运河， 沟渠； 管",
+      "level": "CET-4",
+      "proposed_roots": "can(管)-al(名词后缀)",
+      "reason": "can 与 canal 无真实构词关系，canal 源自拉丁语 canalis（芦苇/管），can 并非词根，属伪词根硬拆"
+    },
+    {
+      "id": "builtin-en-import-888d53312c2ee0",
+      "word": "enhance",
+      "meaning": "提高， 增加， 加强",
+      "level": "CET-4",
+      "proposed_roots": "en(使，加强)-hance(机会、优势（源自hance）)",
+      "reason": "伪词根：hance 并非英语构词成分，enhance 源自古法语 enhaucier（境界词根 haut/拉丁 altus），拆分不成立"
+    },
+    {
+      "id": "builtin-en-import-4bdfe501cc1c08",
+      "word": "possession",
+      "meaning": "有， 所有； 所有物",
+      "level": "CET-4",
+      "proposed_roots": "pos(放置)-sess(坐)-ion(名词后缀)",
+      "reason": "pos 并非“放置”，possession 词源为 potis(能够)+sedere(坐)，pos 词义错误"
+    },
+    {
+      "id": "builtin-en-import-3a59d7d7f85b88",
+      "word": "sacrifice",
+      "meaning": "牺牲，舍身；献祭，供奉；牺牲； 供奉； 祭品",
+      "level": "CET-4",
+      "proposed_roots": "sacr(神圣的)-ifice(做)",
+      "reason": "ifice不是独立词素，应为sacr+i+fic+e，fic表做，拆成sacr+ifice属词素错切"
+    },
+    {
+      "id": "builtin-en-import-f8ec33dff73624",
+      "word": "opportunity",
+      "meaning": "机会， 良机",
+      "level": "CET-4",
+      "proposed_roots": "op(朝向（ob- 的同化形式）)-port(港口)-unity(名词后缀，表性质状态)",
+      "reason": "词根 port 应为「携带」（portare），不是「港口」；后缀应为 -ity，拆成 unity 不成立，属伪词根"
+    },
+    {
+      "id": "builtin-en-import-bc7cbfffb82cd1",
+      "word": "prior",
+      "meaning": "在前的； 优先的",
+      "level": "CET-4",
+      "proposed_roots": "prior(更早的，在前的)",
+      "reason": "整个词当作词根，词义与原词同义反复，属循环解释"
+    }
+  ],
+  "samples": [
+    {
+      "word": "analyse",
+      "roots": "ana(分开，遍及)-lyse(松解，分解)"
+    },
+    {
+      "word": "resemble",
+      "roots": "re(强调，再)-semble(相似)"
+    },
+    {
+      "word": "remote",
+      "roots": "re(向后，远离)-mote(移动)"
+    },
+    {
+      "word": "salary",
+      "roots": "sal(盐)-ary(与…相关之物)"
+    },
+    {
+      "word": "pretend",
+      "roots": "pre(预先，提前)-tend(伸展，展开)"
+    },
+    {
+      "word": "conceal",
+      "roots": "con(加强语气)-ceal(隐藏)"
+    },
+    {
+      "word": "audience",
+      "roots": "audi(听)-ence(名词后缀，表人/行为)"
+    },
+    {
+      "word": "possess",
+      "roots": "pos(能够)-sess(坐)"
+    },
+    {
+      "word": "competent",
+      "roots": "com(共同，一起)-pet(追求，争取)-ent(形容词后缀)"
+    },
+    {
+      "word": "neutral",
+      "roots": "neutr(两者都不， neither)-al(形容词后缀)"
+    },
+    {
+      "word": "calculate",
+      "roots": "calcul(石子，古人用小石子计数)-ate(动词后缀)"
+    },
+    {
+      "word": "require",
+      "roots": "re(反复)-quire(寻求，求取)"
+    },
+    {
+      "word": "circular",
+      "roots": "circul(圆环)-ar(形容词后缀)"
+    },
+    {
+      "word": "analysis",
+      "roots": "ana(向上、完全)-lys(松开，分解)-is(名词后缀)"
+    },
+    {
+      "word": "apparent",
+      "roots": "ap(朝向)-par(显现，出现)-ent(形容词后缀)"
+    },
+    {
+      "word": "exposure",
+      "roots": "ex(向外)-pos(放置)-ure(名词后缀)"
+    },
+    {
+      "word": "sideways",
+      "roots": "side(边，侧)-ways(方向方式)"
+    },
+    {
+      "word": "object",
+      "roots": "ob(对着，逆)-ject(投，掷)"
+    },
+    {
+      "word": "humble",
+      "roots": "hum(地面，土地)-ble(形容词后缀)"
+    },
+    {
+      "word": "concede",
+      "roots": "con(共同、完全)-cede(走，让步)"
+    },
+    {
+      "word": "elect",
+      "roots": "e(出)-lect(选择)"
+    },
+    {
+      "word": "result",
+      "roots": "re(回、反)-sult(跳，弹回)"
+    },
+    {
+      "word": "commission",
+      "roots": "com(共同、一起)-miss(送、派出)-ion(名词后缀)"
+    },
+    {
+      "word": "connect",
+      "roots": "con(共同、相互)-nect(绑，系)"
+    },
+    {
+      "word": "rational",
+      "roots": "ration(理性，计算)-al(形容词后缀)"
+    },
+    {
+      "word": "resume",
+      "roots": "re(再，重新)-sume(拿取)"
+    },
+    {
+      "word": "namely",
+      "roots": "name(名字)-ly(……地)"
+    },
+    {
+      "word": "plentiful",
+      "roots": "plenty(丰富，充足)-ful(充满……的)"
+    },
+    {
+      "word": "obvious",
+      "roots": "ob(对着，靠近)-vi(路)-ous(……的)"
+    },
+    {
+      "word": "illustration",
+      "roots": "il(进入，使)-lustr(光，照亮)-ation(名词后缀)"
+    },
+    {
+      "word": "disguise",
+      "roots": "dis(相反，去除)-guise(装束，姿态)"
+    },
+    {
+      "word": "committee",
+      "roots": "com(共同)-mit(送出，委派)-tee(被指派的人)"
+    },
+    {
+      "word": "component",
+      "roots": "com(共同)-pon(放置)-ent(构成物)"
+    },
+    {
+      "word": "resolve",
+      "roots": "re(再、回)-solve(松开、解开)"
+    },
+    {
+      "word": "confront",
+      "roots": "con(共同、一起)-front(前面、正面)"
+    },
+    {
+      "word": "provocation",
+      "roots": "pro(向前)-voc(喊叫、呼唤)-ation(名词后缀)"
+    },
+    {
+      "word": "exceed",
+      "roots": "ex(出，超出)-ceed(走，行进)"
+    },
+    {
+      "word": "besides",
+      "roots": "be(在，于)-side(边，侧)-s(复数)"
+    },
+    {
+      "word": "implement",
+      "roots": "im(进入)-ple(填满，充实)-ment(名词后缀)"
+    },
+    {
+      "word": "enormous",
+      "roots": "e(超出)-norm(标准)-ous(形容词后缀)"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "builtin-en-import-57fa9b81f84c6d",
+      "word": "cancel",
+      "meaning": "取消， 撤销； 删去",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d219774d0ca837",
+      "word": "govern",
+      "meaning": "居支配地位， 占优势；统治，治理，支配",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-271a6e99968a5b",
+      "word": "analyse",
+      "meaning": "分析； 分解； 解析",
+      "level": "CET-4",
+      "roots": "ana(分开，遍及)-lyse(松解，分解)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-aa77e60d4104e4",
+      "word": "resemble",
+      "meaning": "像， 类似于",
+      "level": "CET-4",
+      "roots": "re(强调，再)-semble(相似)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6c18be3cbcd393",
+      "word": "remote",
+      "meaning": "遥远的； 偏僻的； 关系疏远的； 脱离的； 微乎其微的； 孤高的， 冷淡的； 遥控的",
+      "level": "CET-4",
+      "roots": "re(向后，远离)-mote(移动)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-377baeaa085e47",
+      "word": "salary",
+      "meaning": "薪金， 薪水",
+      "level": "CET-4",
+      "roots": "sal(盐)-ary(与…相关之物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-45e8430c2c5e5c",
+      "word": "pretend",
+      "meaning": "装作， 假装",
+      "level": "CET-4",
+      "roots": "pre(预先，提前)-tend(伸展，展开)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-31aba8d7c1368c",
+      "word": "kettle",
+      "meaning": "水壶",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c831833d31f48f",
+      "word": "wreck",
+      "meaning": "失事；残骸；精神或身体已垮的人；破坏",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-aa6a640762e686",
+      "word": "drunk",
+      "meaning": "醉的； 陶醉的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4413d83b6105cd",
+      "word": "sake",
+      "meaning": "缘故， 理由",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1088b597aade9b",
+      "word": "conceal",
+      "meaning": "把…隐藏起来， 掩盖， 隐瞒",
+      "level": "CET-4",
+      "roots": "con(加强语气)-ceal(隐藏)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-65a38b3e350bfe",
+      "word": "audience",
+      "meaning": "听众， 观众， 读者",
+      "level": "CET-4",
+      "roots": "audi(听)-ence(名词后缀，表人/行为)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4a451c12916d9b",
+      "word": "possess",
+      "meaning": "占用， 拥有",
+      "level": "CET-4",
+      "roots": "pos(能够)-sess(坐)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b7da39e18846cf",
+      "word": "competent",
+      "meaning": "有能力的， 能胜任的",
+      "level": "CET-4",
+      "roots": "com(共同，一起)-pet(追求，争取)-ent(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7d00ac29d96a32",
+      "word": "neutral",
+      "meaning": "中立的； 中性的",
+      "level": "CET-4",
+      "roots": "neutr(两者都不， neither)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-40f98a2ea476f5",
+      "word": "scratch",
+      "meaning": "抓，搔，扒；刮，擦；刻出；抓痕， 划痕； 抓， 搔， 刮",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-85039033bd0162",
+      "word": "calculate",
+      "meaning": "计算； 估计； 计划",
+      "level": "CET-4",
+      "roots": "calcul(石子，古人用小石子计数)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-85a1f187aa6451",
+      "word": "require",
+      "meaning": "需要； 要求； 命令",
+      "level": "CET-4",
+      "roots": "re(反复)-quire(寻求，求取)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-a914f4a5ea5258",
+      "word": "circular",
+      "meaning": "圆的；循环的；兜圈子的；通知， 通告",
+      "level": "CET-4",
+      "roots": "circul(圆环)-ar(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-117f030e4cb9a8",
+      "word": "analysis",
+      "meaning": "分析， 分析报告； 分解； 解析",
+      "level": "CET-4",
+      "roots": "ana(向上、完全)-lys(松开，分解)-is(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-40c8306aa26c6a",
+      "word": "click",
+      "meaning": "发出咔嗒声；点击；咔嗒声",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7dd4b0cf861127",
+      "word": "devise",
+      "meaning": "设计， 发明",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a9e804a8078894",
+      "word": "apparent",
+      "meaning": "表面上的， 明显的",
+      "level": "CET-4",
+      "roots": "ap(朝向)-par(显现，出现)-ent(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-88328af0a1cd15",
+      "word": "exposure",
+      "meaning": "暴露， 揭露； 曝光",
+      "level": "CET-4",
+      "roots": "ex(向外)-pos(放置)-ure(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-70c0ad3f365c81",
+      "word": "temper",
+      "meaning": "韧度；心情，情绪；调和， 使缓和； 【冶】使回火",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-60e32a1e2b98e6",
+      "word": "sideways",
+      "meaning": "从一边， 向一边； 在一边； 斜着， 侧身",
+      "level": "CET-4",
+      "roots": "side(边，侧)-ways(方向方式)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-13218ba7184bb6",
+      "word": "object",
+      "meaning": "反对， 不赞成；实物， 物体； 目的， 目标； 对象， 客体； 宾语",
+      "level": "CET-4",
+      "roots": "ob(对着，逆)-ject(投，掷)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-27a968ddc82ac6",
+      "word": "humble",
+      "meaning": "谦逊的； 地位低下的； 简陋的",
+      "level": "CET-4",
+      "roots": "hum(地面，土地)-ble(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4e32e5dccafc95",
+      "word": "chapter",
+      "meaning": "章， 回， 篇",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-749cd86caf9af5",
+      "word": "harbour",
+      "meaning": "海港，港口；庇护； 心怀",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c8cd1e3c349968",
+      "word": "cliff",
+      "meaning": "悬崖， 峭壁",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-06492ba8b31e7f",
+      "word": "concede",
+      "meaning": "承认， 承认…为真； 承认失败； 允许， 让予； 让步， 认输",
+      "level": "CET-4",
+      "roots": "con(共同、完全)-cede(走，让步)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-093f7e9a496004",
+      "word": "elect",
+      "meaning": "选举， 推选； 选择",
+      "level": "CET-4",
+      "roots": "e(出)-lect(选择)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b0a38077ff53fd",
+      "word": "result",
+      "meaning": "发生； 结果；结果；成果；比分",
+      "level": "CET-4",
+      "roots": "re(回、反)-sult(跳，弹回)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-812b9f48423ff3",
+      "word": "golf",
+      "meaning": "高尔夫球运动",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-94c6c3f17eff6f",
+      "word": "commission",
+      "meaning": "委任状；委员会；佣金，回扣；授权，委托；委任， 委托",
+      "level": "CET-4",
+      "roots": "com(共同、一起)-miss(送、派出)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-672bf0ac83fedf",
+      "word": "connect",
+      "meaning": "连接， 结合， 联系； 给…接通电话",
+      "level": "CET-4",
+      "roots": "con(共同、相互)-nect(绑，系)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2233d79dc98796",
+      "word": "rational",
+      "meaning": "理性的， 理智的； 合理的",
+      "level": "CET-4",
+      "roots": "ration(理性，计算)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3917f7439197bc",
+      "word": "policy",
+      "meaning": "政策， 方针； 保险单",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-847ce4f6e57b32",
+      "word": "resume",
+      "meaning": "重新开始， 继续， 恢复；摘要， 概要； 简历",
+      "level": "CET-4",
+      "roots": "re(再，重新)-sume(拿取)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9f1ebd4e1b1596",
+      "word": "namely",
+      "meaning": "即， 也就是",
+      "level": "CET-4",
+      "roots": "name(名字)-ly(……地)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6db538d8a7ed3b",
+      "word": "union",
+      "meaning": "工会， 联盟； 联合， 团结； 一致",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d0a4b8c13f230a",
+      "word": "plentiful",
+      "meaning": "丰富的， 充足的； 大量的",
+      "level": "CET-4",
+      "roots": "plenty(丰富，充足)-ful(充满……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fa22f4c71c81d9",
+      "word": "halt",
+      "meaning": "停止，立定；停住",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-00725ad8d4f862",
+      "word": "obvious",
+      "meaning": "明显的",
+      "level": "CET-4",
+      "roots": "ob(对着，靠近)-vi(路)-ous(……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-979502bb8887e2",
+      "word": "illustration",
+      "meaning": "说明， 图解， 例证",
+      "level": "CET-4",
+      "roots": "il(进入，使)-lustr(光，照亮)-ation(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9653b02c2ddf5e",
+      "word": "disguise",
+      "meaning": "假扮，化装，伪装；掩盖，掩饰；用来伪装的东西； 伪装， 掩饰",
+      "level": "CET-4",
+      "roots": "dis(相反，去除)-guise(装束，姿态)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-82a3295a801cd0",
+      "word": "committee",
+      "meaning": "委员会， 全体委员",
+      "level": "CET-4",
+      "roots": "com(共同)-mit(送出，委派)-tee(被指派的人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-29ffb9188b2fb6",
+      "word": "component",
+      "meaning": "组成的， 构成的；组成部分，部件，组件",
+      "level": "CET-4",
+      "roots": "com(共同)-pon(放置)-ent(构成物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-69cd27d170fa1b",
+      "word": "wrap",
+      "meaning": "裹，包，捆；披肩",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5731d92ad950c2",
+      "word": "surgery",
+      "meaning": "外科， 外科手术； 手术室",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-63ac7c211b4adb",
+      "word": "harmony",
+      "meaning": "调和， 协调， 和谐",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4571416b84c32f",
+      "word": "resolve",
+      "meaning": "解决， 解答； 决定， 决意",
+      "level": "CET-4",
+      "roots": "re(再、回)-solve(松开、解开)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-58b9da236d90bf",
+      "word": "chill",
+      "meaning": "变冷，感到冷；寒冷， 寒气； 风寒， 寒战",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-46f57fdff91f0e",
+      "word": "confront",
+      "meaning": "迎面遇到， 遭遇； 勇敢地面对， 正视； 使对质， 使当面对证",
+      "level": "CET-4",
+      "roots": "con(共同、一起)-front(前面、正面)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5a9712a3109ab1",
+      "word": "imitate",
+      "meaning": "模仿， 仿效， 仿制",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0cafaa88cf34b7",
+      "word": "pad",
+      "meaning": "垫，衬垫；便笺本；发射台，直升机起落场；填塞",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-97e8da1a7a5675",
+      "word": "provocation",
+      "meaning": "激怒， 刺激； 挑衅， 挑拨",
+      "level": "CET-4",
+      "roots": "pro(向前)-voc(喊叫、呼唤)-ation(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-dd420281c62eff",
+      "word": "exceed",
+      "meaning": "超过， 胜过， 超出",
+      "level": "CET-4",
+      "roots": "ex(出，超出)-ceed(走，行进)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b01b80e2068dd2",
+      "word": "besides",
+      "meaning": "而且；除…之外",
+      "level": "CET-4",
+      "roots": "be(在，于)-side(边，侧)-s(复数)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c2a89d72b93371",
+      "word": "implement",
+      "meaning": "工具， 器具， 用具；使生效， 履行， 实施",
+      "level": "CET-4",
+      "roots": "im(进入)-ple(填满，充实)-ment(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9ef33cc0b4e369",
+      "word": "Christ",
+      "meaning": "基督， 救世主",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-689316d24d6ce5",
+      "word": "murder",
+      "meaning": "谋杀，凶杀；谋杀罪；谋杀；杀害",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-dc64e479caceed",
+      "word": "pat",
+      "meaning": "非常恰当的， 适时的；轻拍",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5e048ec43c7950",
+      "word": "fantasy",
+      "meaning": "想象， 幻想； 想象的产物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5935db32149be7",
+      "word": "paw",
+      "meaning": "用爪子抓， 用蹄扒； 翻找；爪子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-98c9abe2dcc42f",
+      "word": "enormous",
+      "meaning": "巨大的， 庞大的",
+      "level": "CET-4",
+      "roots": "e(超出)-norm(标准)-ous(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b9b00942fef292",
+      "word": "toast",
+      "meaning": "烤面包；祝酒，祝酒词；烘， 烤； 向…祝酒， 为…干杯",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-34d0ce7e257032",
+      "word": "harm",
+      "meaning": "伤害， 损害",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3865d8cb3981d9",
+      "word": "rope",
+      "meaning": "绳，索；用绳捆",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7b5930249e35db",
+      "word": "lens",
+      "meaning": "透镜， 镜片， 镜头",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6b6ee0fa5b064c",
+      "word": "romantic",
+      "meaning": "浪漫的； 多情的； 有浪漫色彩的， 传奇性的； 不切实际的， 空想的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9a38fb96ecf3ab",
+      "word": "spoil",
+      "meaning": "损坏，糟蹋；宠坏，溺爱；变质；战利品， 掠夺物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-02568ac8587c02",
+      "word": "frustrate",
+      "meaning": "使沮丧， 使灰心； 挫败， 使受挫折",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d22b4bd28cbb6b",
+      "word": "provided",
+      "meaning": "假如， 若是",
+      "level": "CET-4",
+      "roots": "pro(向前)-vid(看)-ed(过去分词后缀，表条件)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-79452794cb06be",
+      "word": "instrument",
+      "meaning": "仪器， 工具； 乐器",
+      "level": "CET-4",
+      "roots": "in(加强/在内)-stru(建造)-ment(名词后缀，表物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c5e396ad41bc2b",
+      "word": "medium",
+      "meaning": "中等的；媒体；媒介物，传导体",
+      "level": "CET-4",
+      "roots": "med(中间)-ium(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c40e04bdd33b95",
+      "word": "gasoline",
+      "meaning": "汽油",
+      "level": "CET-4",
+      "roots": "gas(气体)-ol(油)-ine(化学物质后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-717212fa423764",
+      "word": "ridge",
+      "meaning": "脊， 山脊； 垄， 埂， 脊状突起",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d9aac3ef3eeefd",
+      "word": "pilot",
+      "meaning": "试验性的， 试点的；引航员；飞行员；驾驶；为引航；试验，试用",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bb7696f1b8a6d1",
+      "word": "peak",
+      "meaning": "达到高峰， 达到最大值；最大值的，高峰的；山顶，顶点",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2c2233a7996d45",
+      "word": "magnet",
+      "meaning": "磁铁， 磁体； 有吸引力的人或事物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0622980f398754",
+      "word": "weld",
+      "meaning": "焊接， 熔接",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-fb565c1d6ae928",
+      "word": "cancer",
+      "meaning": "癌， 癌症； 肿瘤",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-da8360569f5047",
+      "word": "personnel",
+      "meaning": "人员， 员工",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-514fb4be2b8305",
+      "word": "umbrella",
+      "meaning": "伞， 雨伞",
+      "level": "CET-4",
+      "roots": "umbr(阴影)-ella(小，指小后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e3fb5501f37b22",
+      "word": "approval",
+      "meaning": "赞成， 同意， 批准",
+      "level": "CET-4",
+      "roots": "ap(朝向)-prov(认可)-al(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c4ea8e5d4ee0c7",
+      "word": "portrait",
+      "meaning": "肖像， 画像",
+      "level": "CET-4",
+      "roots": "por(向前)-trait(拉画)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5bc35dc6a2ef88",
+      "word": "fountain",
+      "meaning": "泉水； 喷泉； 源泉",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ac3758ed4858b7",
+      "word": "channel",
+      "meaning": "海峡， 水道， 航道； 渠道， 途径； 频道",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cc9c7b7fafb2eb",
+      "word": "focus",
+      "meaning": "聚焦；集中；焦点； 中心",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a08aaac453fff3",
+      "word": "entire",
+      "meaning": "全部的， 整个的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ac3cc02c27e882",
+      "word": "pea",
+      "meaning": "豌豆",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8088fb3118c369",
+      "word": "pill",
+      "meaning": "药丸",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-14739b95f69346",
+      "word": "wrist",
+      "meaning": "腕， 腕关节",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2ed244475ba6c6",
+      "word": "myth",
+      "meaning": "杜撰出来的人； 神话",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-77a743133480d1",
+      "word": "flour",
+      "meaning": "面粉； 粉， 粉状物质",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-43ac4aa045cab3",
+      "word": "camel",
+      "meaning": "骆驼",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-738a172f95c19d",
+      "word": "fierce",
+      "meaning": "凶猛的； 狂热的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-39ec8cf90ba8b6",
+      "word": "bump",
+      "meaning": "碰，撞；颠簸着前进；碰撞， 猛撞； 肿块； 隆起物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cf50a9628aa7fb",
+      "word": "per",
+      "meaning": "每， 每一",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-fbb35e6de42a69",
+      "word": "bulb",
+      "meaning": "电灯泡， 球状物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3d8e267f733305",
+      "word": "intelligence",
+      "meaning": "智力； 理解力； 情报",
+      "level": "CET-4",
+      "roots": "intellig(理解、智力)-ence(名词后缀，表性质)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2d6e1870c054f9",
+      "word": "draught",
+      "meaning": "穿堂风，冷风；〔啤酒〕桶装的，散装的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-efcf95b7fc4dab",
+      "word": "integration",
+      "meaning": "综合",
+      "level": "CET-4",
+      "roots": "integr(完整、整体)-ation(名词后缀，表动作或结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-203a00194a564c",
+      "word": "bulk",
+      "meaning": "变得越来越大； 使更大；物体；体积；大批",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-728cce4519ab52",
+      "word": "coach",
+      "meaning": "长途公共汽车；教练，指导；旅客车厢；训练， 指导， 辅导",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-75905249b58de5",
+      "word": "despair",
+      "meaning": "绝望；绝望，感到无望",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ac03a85dc49797",
+      "word": "champion",
+      "meaning": "冠军， 得胜者； 捍卫者， 拥护者",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d44e71d351e5ed",
+      "word": "gum",
+      "meaning": "口香糖； 树胶",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6af8b2f3eac10d",
+      "word": "circuit",
+      "meaning": "电路， 线路； 环行， 巡行",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-dbf3cdb61ca084",
+      "word": "pine",
+      "meaning": "消瘦， 衰弱； 痛苦， 悲哀； 渴望；松树，松木",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2ab4967555c7c7",
+      "word": "guy",
+      "meaning": "家伙， 伙计",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5bf47091535fd5",
+      "word": "pint",
+      "meaning": "品脱",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a6782a74576bb5",
+      "word": "instant",
+      "meaning": "立即的； 紧急的； 可以速食的；瞬间",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a10920f83bf6a2",
+      "word": "roast",
+      "meaning": "烤，炙，烘；烤过的， 烘过的；烤肉",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1ef724adb44a43",
+      "word": "peer",
+      "meaning": "仔细看， 费力地看；同龄人，同等地位的人；贵族",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7654d78e80783a",
+      "word": "vinegar",
+      "meaning": "醋",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ff9d67292a9da9",
+      "word": "cheat",
+      "meaning": "欺骗；作弊；哄，行骗；欺骗， 欺骗行为； 骗子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-10d9f97181aae7",
+      "word": "tide",
+      "meaning": "潮， 潮汐； 潮流， 趋势",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-03e08ce64dcd79",
+      "word": "bacteria",
+      "meaning": "细菌",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-75483191cf2113",
+      "word": "minor",
+      "meaning": "辅修；较小的，较少的；次要的；未成年人；辅修科目",
+      "level": "CET-4",
+      "roots": "min(小)-or(比较级名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-1c8fff5f7c09cc",
+      "word": "arrow",
+      "meaning": "箭， 箭状物； 箭头符号",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-930b9dd0de6fbe",
+      "word": "cop",
+      "meaning": "警察",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ce66cceff8594e",
+      "word": "fuel",
+      "meaning": "加燃料； 加油；燃料，燃料剂；给…加燃料；刺激",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-079af9100872f9",
+      "word": "hostile",
+      "meaning": "敌方的； 不友善的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1e21d7ca52f97d",
+      "word": "manner",
+      "meaning": "方式； 态度； 风度； 礼貌， 规矩",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-082a787bc5c182",
+      "word": "intellectual",
+      "meaning": "智力的；知识分子",
+      "level": "CET-4",
+      "roots": "intel(在中间)-lect(选择)-ual(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b4681c50fa4f09",
+      "word": "pray",
+      "meaning": "祈祷， 祈求； 请求， 恳求",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b77556107d63b2",
+      "word": "lad",
+      "meaning": "男孩， 小伙子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cb8de146435b6c",
+      "word": "crawl",
+      "meaning": "爬， 爬行； 缓慢地行进",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c87296b36d1f8c",
+      "word": "lag",
+      "meaning": "走得慢；落后",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8b86d9a58db6a2",
+      "word": "towel",
+      "meaning": "毛巾， 手巾",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-74d37598e9a313",
+      "word": "charity",
+      "meaning": "救济金， 施舍物； 慈善团体， 慈善事业； 宽大， 宽容",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6ad089e4e83808",
+      "word": "pit",
+      "meaning": "地洞，坑；煤矿，矿井；使有坑",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1743fcb782ad2b",
+      "word": "lap",
+      "meaning": "舔； 拍打；膝部；一圈，一段",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7cda17303cc24d",
+      "word": "mineral",
+      "meaning": "矿物， 矿石， 矿物质",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7641fda8ae4711",
+      "word": "stock",
+      "meaning": "常用的， 常备的；原料，库存品；股本，公债；世系，血统；汤汁；家畜，牲畜；储备",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c3a2ea6df5dba7",
+      "word": "pigeon",
+      "meaning": "鸽子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cc944693bfd848",
+      "word": "beneath",
+      "meaning": "在下方， 在底下；在…下方；低于，次于；在…掩盖下；连…也不值得，有失…的身份",
+      "level": "CET-4",
+      "roots": "be(加强或构成动词的前缀)-neath(在下面)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-a38c25885423f2",
+      "word": "surge",
+      "meaning": "蜂拥而出；洋溢，奔放；汹涌，奔腾；大浪， 波涛； 高涨； 汹涌",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ae37b2f6385faa",
+      "word": "lest",
+      "meaning": "唯恐， 以免",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-70dd4c5c17bc69",
+      "word": "sway",
+      "meaning": "摇，摇动；动摇；摇摆， 摇动； 起支配作用的影响",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4a6ad58709f79d",
+      "word": "basis",
+      "meaning": "基础， 根据； 原则",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-674c2b57c42f68",
+      "word": "terror",
+      "meaning": "恐怖， 惊骇； 引起恐怖的人或事",
+      "level": "CET-4",
+      "roots": "terr(害怕，恐惧)-or(人或物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-33c4394475c2da",
+      "word": "tutor",
+      "meaning": "当…导师， 当…家庭教师；导师；家庭教师，私人教师",
+      "level": "CET-4",
+      "roots": "tut(看护，教导)-or(人或物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-56e5680b67769a",
+      "word": "senator",
+      "meaning": "参议员",
+      "level": "CET-4",
+      "roots": "senat(元老院，参议院)-or(人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-93df75e2d127cb",
+      "word": "successive",
+      "meaning": "连续的， 接连的",
+      "level": "CET-4",
+      "roots": "suc(接近，随后)-cess(走)-ive(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b349f92f74f340",
+      "word": "condition",
+      "meaning": "状况， 状态； 环境",
+      "level": "CET-4",
+      "roots": "con(共同)-dit(说)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-cd6994151f423e",
+      "word": "ceremony",
+      "meaning": "典礼， 仪式， 礼节",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7928f76a968b13",
+      "word": "gym",
+      "meaning": "体育馆； 健身房",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4d264460ddb11f",
+      "word": "evil",
+      "meaning": "坏的；邪恶，祸害",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3ef2ba90b0a86c",
+      "word": "twist",
+      "meaning": "缠绕，盘绕；转动，旋动；捻，搓；歪曲，曲解；扭歪，扭伤；曲折前进；转身；扭弯； 转折， 转变； 弯曲， 曲折处",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1044ceb81df68b",
+      "word": "unite",
+      "meaning": "联合， 统一",
+      "level": "CET-4",
+      "roots": "unit(一，一体)-e(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b48287339216d1",
+      "word": "technique",
+      "meaning": "技术， 技巧， 技能",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-54e4db71778ffa",
+      "word": "troop",
+      "meaning": "成群结队而行；军队，部队；一群，大量",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-88a885f6bcbf0a",
+      "word": "improve",
+      "meaning": "变得更好； 改善； 提高",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-693dee63d3b460",
+      "word": "lavatory",
+      "meaning": "盥洗室， 厕所",
+      "level": "CET-4",
+      "roots": "lav(洗)-atory(做…的场所)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4a76a19ec1a588",
+      "word": "extra",
+      "meaning": "特别地；额外的；特别的；额外的事物， 额外费用",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a5b2289ade72ec",
+      "word": "victim",
+      "meaning": "牺牲者， 受害者",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-107e68aeac8ede",
+      "word": "lane",
+      "meaning": "小路； 跑道； 航道， 航线",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-77a20e3754a4ed",
+      "word": "garlic",
+      "meaning": "大蒜",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-fea595e281e6d6",
+      "word": "chief",
+      "meaning": "主要的，为首的；总的；首领， 长官； 酋长， 族长",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e0fefa9048f413",
+      "word": "despite",
+      "meaning": "不管， 不顾",
+      "level": "CET-4",
+      "roots": "de(向下)-spite(看，轻蔑)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-a87094f5cec47c",
+      "word": "obey",
+      "meaning": "顺从， 服从",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cc57f4eb588ed3",
+      "word": "conduct",
+      "meaning": "举止， 行为； 指导； 管理； 实施；进行； 管理， 指挥， 引导； 传输， 传导",
+      "level": "CET-4",
+      "roots": "con(共同)-duct(引导)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9c57ee35458b3e",
+      "word": "pursue",
+      "meaning": "继续； 从事； 追赶， 追踪； 追求",
+      "level": "CET-4",
+      "roots": "pur(向前)-sue(跟随)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-610be9f366347f",
+      "word": "muscle",
+      "meaning": "肌肉， 体力； 力量， 实力",
+      "level": "CET-4",
+      "roots": "mus(老鼠)-cle(小)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e66ed337598072",
+      "word": "stable",
+      "meaning": "稳定的，不变的；沉稳的，持重的；厩， 马厩， 牛棚",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-69e6e53a95b4a5",
+      "word": "lamb",
+      "meaning": "羔羊， 小羊； 羔羊肉",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-66b245e5d3d1c4",
+      "word": "pillow",
+      "meaning": "枕头",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-944db57912e1d4",
+      "word": "harness",
+      "meaning": "治理；给上挽具；马具， 挽具",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a0d56f707bb81b",
+      "word": "sketch",
+      "meaning": "绘…的略图， 画…的素描； 概述；略图；梗概；素描，速写",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cd870b579a0ac0",
+      "word": "tidy",
+      "meaning": "整洁的，整齐的；整洁， 整齐",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8208d0fc3d3aa2",
+      "word": "respond",
+      "meaning": "回答， 答复； 作出反应， 响应",
+      "level": "CET-4",
+      "roots": "re(回、再次)-spond(承诺、应答)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-62ebb5b1b254e1",
+      "word": "incident",
+      "meaning": "发生的事， 事件",
+      "level": "CET-4",
+      "roots": "in(向、落在)-cid(落下、发生)-ent(形容词/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ea098c4c2331c9",
+      "word": "fantastic",
+      "meaning": "极好的， 极出色的， 了不起的； 极大的； 难以相信的； 异想天开的， 不实际的； 奇异的， 古怪的",
+      "level": "CET-4",
+      "roots": "fantas(幻想)-tic(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-32df0426142dec",
+      "word": "maintenance",
+      "meaning": "维持； 保养； 抚养费",
+      "level": "CET-4",
+      "roots": "main(手)-ten(握持)-ance(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b587f0974cadd1",
+      "word": "marry",
+      "meaning": "娶， 嫁； 为…证婚； 结婚， 结合",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-05ca90f8deda72",
+      "word": "cargo",
+      "meaning": "船货， 货物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ddbed4b15261d8",
+      "word": "drift",
+      "meaning": "漂流，漂泊；漂流； 大意， 主旨； 趋势",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-24fd5c33246ab6",
+      "word": "element",
+      "meaning": "成分， 要素， 元素； 基础， 纲要； 自然力",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-29cff3ba936f89",
+      "word": "chaos",
+      "meaning": "混乱， 紊乱",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-03b42f91b950b5",
+      "word": "pace",
+      "meaning": "踱步；步，步速；速度；节奏",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a2dad725e9e6e1",
+      "word": "decay",
+      "meaning": "腐烂；衰败；腐烂",
+      "level": "CET-4",
+      "roots": "de(向下，离开)-cay(掉落，下降)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-268f4d2ee3415e",
+      "word": "supply",
+      "meaning": "供给， 供应",
+      "level": "CET-4",
+      "roots": "sup(从下向上)-ply(填充，充满)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2b84e82a5db89e",
+      "word": "concern",
+      "meaning": "关切的事，有关的事；关心，挂念；关系，关联；公司，企业；涉及， 有关； 使关心， 使担心",
+      "level": "CET-4",
+      "roots": "con(共同，一起)-cern(区分，辨别)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-3cef88327ded13",
+      "word": "liable",
+      "meaning": "易于…的； 可能的",
+      "level": "CET-4",
+      "roots": "li(捆绑，束缚)-able(能够的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-23fe1a4c35dc0d",
+      "word": "pack",
+      "meaning": "捆扎，把…打包；使挤在一起，塞满；包， 小盒",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-98e36229c8b88f",
+      "word": "cue",
+      "meaning": "暗示，信号；提示；提示； 暗示",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4bfec9b72fd1b4",
+      "word": "volt",
+      "meaning": "伏特， 伏",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-77f9b9bfc4eae0",
+      "word": "offend",
+      "meaning": "冒犯， 伤害…的感情； 使厌恶； 违反",
+      "level": "CET-4",
+      "roots": "of(对着，违反)-fend(打击)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c39f0962917534",
+      "word": "resign",
+      "meaning": "辞职；辞去， 放弃； 使听从， 使顺从",
+      "level": "CET-4",
+      "roots": "re(回，向后)-sign(签署，标记)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-bb86806ab913ce",
+      "word": "bathe",
+      "meaning": "洗澡； 游泳",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2c47b1def16d17",
+      "word": "probable",
+      "meaning": "很可能的， 大概的",
+      "level": "CET-4",
+      "roots": "prob(证明、试验)-able(可……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c08ca82dd221ac",
+      "word": "restraint",
+      "meaning": "抑制， 限制， 克制； 约束措施， 约束条件",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-84cdf7734b2a45",
+      "word": "molecule",
+      "meaning": "分子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e757190b34b2cd",
+      "word": "starve",
+      "meaning": "挨饿， 饿死",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-339de47de0beac",
+      "word": "chase",
+      "meaning": "追逐， 追赶； 追求",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c0a11a8ac231a4",
+      "word": "clay",
+      "meaning": "黏土， 泥土； 肉体",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8de7b58822452a",
+      "word": "attack",
+      "meaning": "攻击，打击；突然发作；攻击， 进攻",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c3c0fc0aaf72e0",
+      "word": "humour",
+      "meaning": "幽默， 诙谐， 幽默感",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b99ebc975e3834",
+      "word": "divorce",
+      "meaning": "离婚； 分离， 脱离；离婚，离异",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1a8b2543de6ab2",
+      "word": "document",
+      "meaning": "公文，文件；证件；用文件等证明",
+      "level": "CET-4",
+      "roots": "docu(教导，指示)-ment(名词后缀，表示物或结果)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d4b31eacfd3dd5",
+      "word": "battery",
+      "meaning": "电池， 蓄电池； 排炮， 炮组； 一系列， 一套",
+      "level": "CET-4",
+      "roots": "batt(打击)-ery(名词后缀，表示场所或集合)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7ccd7e0f85748d",
+      "word": "accident",
+      "meaning": "意外， 事故",
+      "level": "CET-4",
+      "roots": "ac(朝向)-cid(落下，发生)-ent(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f715e6ea22c88c",
+      "word": "promote",
+      "meaning": "促进， 增进， 发扬； 提升； 宣传， 推销",
+      "level": "CET-4",
+      "roots": "pro(向前)-mote(移动)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-38bf209ea0690e",
+      "word": "clause",
+      "meaning": "条款； 从句， 分句",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-96d70027a0d4d3",
+      "word": "quiz",
+      "meaning": "智力竞赛，问答比赛；小测验；考查， 盘问",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c9daa09bdfa39f",
+      "word": "ingredient",
+      "meaning": "组成部分， 成分； 原料； 要素， 因素",
+      "level": "CET-4",
+      "roots": "in(进入)-gred(走，步行)-ient(形容词/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b4df03ac0def4e",
+      "word": "intimate",
+      "meaning": "亲密的；个人的；至交， 密友；暗示， 提示",
+      "level": "CET-4",
+      "roots": "intim(最深处，内心)-ate(动词/形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ea7e7297797c00",
+      "word": "canal",
+      "meaning": "运河， 沟渠； 管",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6c0e1ad7f3c422",
+      "word": "attach",
+      "meaning": "缚， 系， 贴； 附加； 使依恋， 使喜爱； 使附属； 认为有",
+      "level": "CET-4",
+      "roots": "at(朝向)-tach(钉住)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-eaebe6c97bb771",
+      "word": "ankle",
+      "meaning": "踝， 踝关节",
+      "level": "CET-4",
+      "roots": "ank(弯)-le(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d68642c26eb0a8",
+      "word": "convict",
+      "meaning": "证明…有罪， 宣判…有罪；囚犯",
+      "level": "CET-4",
+      "roots": "con(共同)-vict(征服)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4067b86d29c4d1",
+      "word": "legislation",
+      "meaning": "法律， 法规； 立法， 法律的制定",
+      "level": "CET-4",
+      "roots": "legis(法律)-lat(拿取)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7e7d32861e2812",
+      "word": "participate",
+      "meaning": "参与， 参加； 分享",
+      "level": "CET-4",
+      "roots": "part(部分)-icip(拿取)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-63fb80be0b0f6f",
+      "word": "religion",
+      "meaning": "宗教， 宗教信仰",
+      "level": "CET-4",
+      "roots": "re(回、再)-lig(捆绑，联结)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5c180bcc898fcf",
+      "word": "claw",
+      "meaning": "抓， 撕；爪，脚爪，螯",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b9d524bfdb2527",
+      "word": "tragedy",
+      "meaning": "悲剧， 惨事， 惨案； 悲剧艺术",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6daee79ff92809",
+      "word": "charm",
+      "meaning": "迷人的特性，魅力；符咒，咒文；吸引， 迷住",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a239bab6e22aaf",
+      "word": "clap",
+      "meaning": "拍手，轻拍；拍手， 鼓掌",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c50e4b35fb4079",
+      "word": "purple",
+      "meaning": "紫的；紫色",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b9509bee879a27",
+      "word": "quit",
+      "meaning": "停止， 放弃； 离开， 辞",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c2239fadf556e8",
+      "word": "polish",
+      "meaning": "磨光；修改，润色，使优美；擦光剂",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b6e050c82874c7",
+      "word": "cabinet",
+      "meaning": "橱， 柜； 内阁",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-36cab8e0f72668",
+      "word": "chart",
+      "meaning": "图表；航海图；用图表表示， 在图上表示",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d7a69641549d5d",
+      "word": "lid",
+      "meaning": "盖子， 盖",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f5285e38e7f28b",
+      "word": "source",
+      "meaning": "河的源头， 根源； 来源， 出处",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5d492b94b21da9",
+      "word": "budget",
+      "meaning": "规划，安排；编预算；低廉的， 收费公道的；预算，预算拨款",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-630e38a847701c",
+      "word": "hay",
+      "meaning": "干草",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-089e35dbadbd48",
+      "word": "chest",
+      "meaning": "胸腔， 胸膛； 箱子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2d6e0da566042f",
+      "word": "campus",
+      "meaning": "校园， 学校场地",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e1b18c776c4a5f",
+      "word": "fashion",
+      "meaning": "样子， 方式； 时尚； 流行款式",
+      "level": "CET-4",
+      "roots": "fash(做，塑造)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c82cd5e7fc149f",
+      "word": "avenue",
+      "meaning": "林荫道， 道路， 大街",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a818d34ab95667",
+      "word": "given",
+      "meaning": "规定的，特定的；假设的；已知的；有癖好的，有倾向的；考虑到",
+      "level": "CET-4",
+      "roots": "give(给)-en(过去分词/形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-99ad91747fc96f",
+      "word": "ultimate",
+      "meaning": "最后的，最终的；终极， 顶点",
+      "level": "CET-4",
+      "roots": "ultim(最远端，尽头)-ate(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8aaeaa359f93cc",
+      "word": "merit",
+      "meaning": "长处，优点，价值；功劳，成绩；值得， 应受",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e50a9abb42d218",
+      "word": "measure",
+      "meaning": "测量，度量；衡量；分量； 尺寸； 量具； 计量单位； 量度， 测量； 措施， 办法",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3b6038d870ed61",
+      "word": "pepper",
+      "meaning": "胡椒，胡椒粉；在…上撒； 使布满",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b36c9183e617de",
+      "word": "plural",
+      "meaning": "复数的；复数",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-74c3c3c360d991",
+      "word": "effort",
+      "meaning": "努力， 努力的成果",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-12f9ee4d3c0207",
+      "word": "video",
+      "meaning": "录像的；电视的；录像",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-da5d1f6eba9a21",
+      "word": "guilty",
+      "meaning": "内疚的； 有罪的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-920e260158b5c7",
+      "word": "receipt",
+      "meaning": "发票， 收据； 收入， 进款； 收到， 接到",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6e8de7419d0842",
+      "word": "assume",
+      "meaning": "假定， 假设， 臆断； 承担， 担任； 呈现",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9698f657d427e8",
+      "word": "concept",
+      "meaning": "概念， 观念， 设想",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f35dcb8fad7c2b",
+      "word": "weapon",
+      "meaning": "武器， 兵器",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-376ca27256f5dd",
+      "word": "grocer",
+      "meaning": "食品商， 杂货商",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e94a85c28bffa3",
+      "word": "stare",
+      "meaning": "盯， 凝视",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9d09951add7418",
+      "word": "vote",
+      "meaning": "投票； 表决；票，选票；选举，投票，表决；表决结果，投票总数",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-023c98db8ecf64",
+      "word": "steady",
+      "meaning": "稳定；稳的，平稳的；稳定的，持续的；稳固的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-888d53312c2ee0",
+      "word": "enhance",
+      "meaning": "提高， 增加， 加强",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4f2947594dbdd2",
+      "word": "convention",
+      "meaning": "习俗， 惯例； 公约； 会议",
+      "level": "CET-4",
+      "roots": "con(共同)-vent(来)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9117c143d4ae61",
+      "word": "center",
+      "meaning": "圆心， 正中； 中心",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2b88d206dbd0eb",
+      "word": "disaster",
+      "meaning": "灾难， 灾祸， 天灾； 彻底的失败",
+      "level": "CET-4",
+      "roots": "dis(不，否定，离开)-aster(星)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fda62b53f6955c",
+      "word": "purchase",
+      "meaning": "买，购买；购买； 购买的物品",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-73ed246db92942",
+      "word": "genius",
+      "meaning": "天才， 天赋， 天资； 天才人物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9e85ed3895e847",
+      "word": "alike",
+      "meaning": "一样地， 相似地； 同样程度地；同样的，相同的",
+      "level": "CET-4",
+      "roots": "a(加强/状态)-like(像，相似)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e7a8c6db2c6f80",
+      "word": "fund",
+      "meaning": "资金，基金；存款；为…提供资金",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cb5afbafef6d12",
+      "word": "gravity",
+      "meaning": "重力， 引力； 严重性； 严肃， 庄重",
+      "level": "CET-4",
+      "roots": "grav(重)-ity(名词后缀，性质)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c4833c6dad7198",
+      "word": "typical",
+      "meaning": "典型的， 代表性的",
+      "level": "CET-4",
+      "roots": "typ(类型，典型)-ic(…的)-al(…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4e7b4a693de6a3",
+      "word": "finance",
+      "meaning": "筹措资金；财政，金融；财源，财务情况",
+      "level": "CET-4",
+      "roots": "fin(结束；清账)-ance(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-05a1dd346d3b34",
+      "word": "studio",
+      "meaning": "画室， 摄影室； 播音室， 录音室， 摄影棚",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7c3d60901b9867",
+      "word": "tray",
+      "meaning": "盘， 托盘， 碟",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f2a39f55bd336c",
+      "word": "generic",
+      "meaning": "【生物】 属的， 类的； 一般的， 普通的",
+      "level": "CET-4",
+      "roots": "gener(种类)-ic(……的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-53d64714a8a582",
+      "word": "cabbage",
+      "meaning": "洋白菜， 卷心菜",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-54ccb274a45941",
+      "word": "palm",
+      "meaning": "手掌， 掌状物； 棕榈树",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ae5fbbf32ab81c",
+      "word": "infant",
+      "meaning": "婴儿的； 幼稚的；婴儿",
+      "level": "CET-4",
+      "roots": "in(不)-fant(说话)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4f959f932afe14",
+      "word": "hen",
+      "meaning": "母鸡， 雌禽",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-670a22066c1193",
+      "word": "carbon",
+      "meaning": "碳",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f2b9704712275f",
+      "word": "attain",
+      "meaning": "达到， 获得， 完成",
+      "level": "CET-4",
+      "roots": "at(朝向)-tain(持有、达到)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-25bdbf43999695",
+      "word": "trap",
+      "meaning": "陷阱，捕捉器；圈套，诡计；困境；设陷阱捕捉； 诱骗",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-12e2bdf47241b8",
+      "word": "gallery",
+      "meaning": "画廊， 美术馆； 楼座； 旁听席； 回廊， 走廊",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-134d270f2c0b63",
+      "word": "deputy",
+      "meaning": "副职， 副手； 代表， 代理人",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-521cd82b283767",
+      "word": "supreme",
+      "meaning": "最高的， 最大的； 极度的， 最重要的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-90fdbd8cbe87bf",
+      "word": "slope",
+      "meaning": "倾斜；倾斜；斜面",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1ebd7cb91fa278",
+      "word": "lawn",
+      "meaning": "草地， 草坪， 草场",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1d94d061c2abe9",
+      "word": "log",
+      "meaning": "原木，木料；航海日志；正式记录",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-49dcae5aa94adb",
+      "word": "theme",
+      "meaning": "主题， 题目",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f7a5a9c67755fb",
+      "word": "smash",
+      "meaning": "粉碎，打烂；狠打，猛击；破灭，失败；猛撞，猛冲；破碎 ； 猛击， 猛撞； 轰动的演出， 巨大的成功",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-19de55927c89ee",
+      "word": "layer",
+      "meaning": "层， 层次",
+      "level": "CET-4",
+      "roots": "lay(铺放)-er(物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4e7568cd10a3b3",
+      "word": "accidental",
+      "meaning": "偶然的， 意外的",
+      "level": "CET-4",
+      "roots": "ac(朝向)-cid(落)-ent(形容词后缀)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9143908eef5bbb",
+      "word": "consult",
+      "meaning": "请教； 查阅； 商议",
+      "level": "CET-4",
+      "roots": "con(共同)-sult(坐，商议)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-656889d01433da",
+      "word": "worship",
+      "meaning": "礼拜；崇拜；信奉；崇拜",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1712178094ea43",
+      "word": "fuss",
+      "meaning": "忙乱； 大惊小怪， 小题大做； 烦恼， 过于忧虑",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-353d2266ee727b",
+      "word": "barrel",
+      "meaning": "桶； 圆筒； 枪管",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c35ad6b32a778f",
+      "word": "means",
+      "meaning": "方法， 手段， 工具； 金钱， 财产",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8126d032229814",
+      "word": "desire",
+      "meaning": "渴望；要求；愿望； 欲望",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bd57ed624c32c2",
+      "word": "sword",
+      "meaning": "剑， 刀",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b641f6711d3781",
+      "word": "chap",
+      "meaning": "小伙子， 男人， 家伙",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ff7dbf571b5f90",
+      "word": "wealth",
+      "meaning": "财富， 财产； 丰富",
+      "level": "CET-4",
+      "roots": "weal(福利、繁荣)-th(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-fc440b35f8ee1e",
+      "word": "initial",
+      "meaning": "最初的，开始的；首字母",
+      "level": "CET-4",
+      "roots": "in(向内)-it(行走)-ial(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c00ab01daff07b",
+      "word": "heterogeneity",
+      "meaning": "异种， 异质， 不同成分",
+      "level": "CET-4",
+      "roots": "hetero(异、不同)-gene(种类出身)-ity(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6330327e4cfe4e",
+      "word": "beam",
+      "meaning": "梁，横梁；束，柱；笑容，喜色；面露喜色； 定向发出， 播送",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f11710288fbc71",
+      "word": "alliance",
+      "meaning": "结盟， 联盟",
+      "level": "CET-4",
+      "roots": "al(朝向)-li(绑，联结)-ance(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-72565ed6fc67ad",
+      "word": "fiction",
+      "meaning": "小说； 虚构， 杜撰",
+      "level": "CET-4",
+      "roots": "fict(捏造，塑造)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4bdfe501cc1c08",
+      "word": "possession",
+      "meaning": "有， 所有； 所有物",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-225bbbced0dfeb",
+      "word": "hip",
+      "meaning": "臀部， 髋部",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e06335c2a55c02",
+      "word": "merry",
+      "meaning": "欢乐的， 愉快的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9b2f71bfc41e56",
+      "word": "dam",
+      "meaning": "水坝，水堤；障碍物；筑堤挡住",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e71f2aae2fa5c4",
+      "word": "bloom",
+      "meaning": "开花；花，开花，开花期；青春焕发",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1e3e651faf4e82",
+      "word": "major",
+      "meaning": "较大的；主要的；重大的；少校； 专业",
+      "level": "CET-4",
+      "roots": "maj(大)-or(形容词比较级后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5e3483ff2f4c1f",
+      "word": "zone",
+      "meaning": "地区， 区域， 范围",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cb3d9e83b91c34",
+      "word": "potential",
+      "meaning": "潜在的，可能的；潜力， 潜能",
+      "level": "CET-4",
+      "roots": "potent(有力量的)-ial(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ceeed0b2a6a53e",
+      "word": "bean",
+      "meaning": "豆， 蚕豆",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8ff9213e4b874c",
+      "word": "turbine",
+      "meaning": "叶轮机， 汽轮机",
+      "level": "CET-4",
+      "roots": "turb(旋转)-ine(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c425d46d865778",
+      "word": "gross",
+      "meaning": "总的； 严重的； 粗俗的； 臃肿的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ac9b3456925a83",
+      "word": "liter",
+      "meaning": "升",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-33113d41407ae2",
+      "word": "emphasis",
+      "meaning": "强调； 重点， 重要性",
+      "level": "CET-4",
+      "roots": "em(进入)-phas(显示，表明)-is(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-42e78728e94d94",
+      "word": "feasible",
+      "meaning": "可行的， 可能的",
+      "level": "CET-4",
+      "roots": "feas(做)-ible(可…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4ce8a551c6dd97",
+      "word": "repeatedly",
+      "meaning": "一再， 再三， 多次地",
+      "level": "CET-4",
+      "roots": "re(再次)-peat(重复做)-ed(过去分词后缀)-ly(副词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-48cef8797d1f73",
+      "word": "format",
+      "meaning": "设计，安排；格式，样式，版式；使格式化",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3a59d7d7f85b88",
+      "word": "sacrifice",
+      "meaning": "牺牲，舍身；献祭，供奉；牺牲； 供奉； 祭品",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-691bcf5886840a",
+      "word": "soak",
+      "meaning": "浸， 泡",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2e23e4866ba36f",
+      "word": "soar",
+      "meaning": "猛增， 剧增； 高飞， 升腾； 高涨； 高耸， 屹立",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c777f4d43ab0a7",
+      "word": "fibre",
+      "meaning": "纤维， 纤维质",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-797a0cb519c2d2",
+      "word": "ease",
+      "meaning": "容易；舒适；缓和",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9fbcc879aede73",
+      "word": "colony",
+      "meaning": "殖民地； 侨居地， 聚居地； 群体， 集群",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cac75bc2faa4bc",
+      "word": "wagon",
+      "meaning": "四轮马车， 大篷车； 铁路货车， 客货两用车",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3839bc95d407a7",
+      "word": "penetrate",
+      "meaning": "透入， 渗入， 进入； 刺穿； 洞察， 了解",
+      "level": "CET-4",
+      "roots": "penetr(穿透，刺入)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-cb5babad0c6975",
+      "word": "stimulate",
+      "meaning": "刺激， 激励， 激发",
+      "level": "CET-4",
+      "roots": "stimul(刺棒，用来赶牲口的尖头小棍)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f0338543ccb5dc",
+      "word": "mathematics",
+      "meaning": "数学",
+      "level": "CET-4",
+      "roots": "mathemat(学问，所学之事)-ics(…学科)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7833a88daa9672",
+      "word": "tend",
+      "meaning": "照管， 照料， 护理；易于，往往会；趋向，倾向",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-477ba13b517c57",
+      "word": "specimen",
+      "meaning": "样本， 标本， 样品",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-601cb988d00536",
+      "word": "relief",
+      "meaning": "轻松， 宽慰； 缓解； 调剂， 消遣； 接替",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e077b6edb6191c",
+      "word": "principal",
+      "meaning": "最重要的，主要的；负责人， 校长； 资本， 本金； 主要演员， 主角",
+      "level": "CET-4",
+      "roots": "prin(第一，首要)-cip(拿，取)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-351815c7801ed3",
+      "word": "dimension",
+      "meaning": "尺寸， 尺度； 方面， 特点； 面积， 规模",
+      "level": "CET-4",
+      "roots": "di(分开)-mens(测量)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-616e1d5f1d4455",
+      "word": "deserve",
+      "meaning": "应受， 值得",
+      "level": "CET-4",
+      "roots": "de(加强语气)-serv(服务，侍奉)-e(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d9ca3b353a139b",
+      "word": "restore",
+      "meaning": "恢复， 使回复； 修复， 整修； 归还， 交还",
+      "level": "CET-4",
+      "roots": "re(重新，回)-stor(建立，竖立)-e(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7f44ec603b8949",
+      "word": "therapy",
+      "meaning": "治疗， 理疗",
+      "level": "CET-4",
+      "roots": "therap(治疗，照料)-y(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ea161808fb63f5",
+      "word": "banner",
+      "meaning": "横幅； 旗， 旗帜",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-04ae6fb5bf61b4",
+      "word": "soda",
+      "meaning": "碳酸钠， 纯碱； 汽水， 苏打水",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-fa0191f8798540",
+      "word": "chew",
+      "meaning": "咀嚼， 嚼碎",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f48c17471eda33",
+      "word": "tolerate",
+      "meaning": "忍受， 容忍； 容许， 承认",
+      "level": "CET-4",
+      "roots": "toler(忍受)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-71125ac0c7376b",
+      "word": "stack",
+      "meaning": "堆，垛；堆积， 堆放于",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d48d2151eed477",
+      "word": "compassion",
+      "meaning": "同情， 怜悯",
+      "level": "CET-4",
+      "roots": "com(共同)-pass(感受，承受)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-404121486ca83e",
+      "word": "alphabet",
+      "meaning": "字母表， 字母系统",
+      "level": "CET-4",
+      "roots": "alpha(希腊字母α)-bet(希腊字母β)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ad947a55ffd345",
+      "word": "parliament",
+      "meaning": "议会， 国会",
+      "level": "CET-4",
+      "roots": "parl(说话，商谈)-ia(连接成分)-ment(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4123e9fd04d8ef",
+      "word": "crack",
+      "meaning": "爆裂； 噼啪地响； 打， 击；裂缝，裂纹；破裂声",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3d0f39f6cbc48a",
+      "word": "bind",
+      "meaning": "捆绑， 包扎； 装订； 约束； 使结合， 使黏合",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7ef902a5f1891f",
+      "word": "trim",
+      "meaning": "整齐的；使整齐",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-670393d021b39c",
+      "word": "appreciate",
+      "meaning": "重视， 赏识； 领会， 体会； 感谢； 增值",
+      "level": "CET-4",
+      "roots": "ap(朝向，加强)-prec(价值)-iate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f2d4d6d13317d3",
+      "word": "cube",
+      "meaning": "清澈透明的；立方形，立方",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-85303799cc384a",
+      "word": "rally",
+      "meaning": "集合， 团结； 恢复， 重新振作；集会；公路汽车赛",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-28ad3d41b1368c",
+      "word": "prime",
+      "meaning": "首要的；最好的；青春；全盛时期；使准备好",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2fa5bb273b7fa4",
+      "word": "happen",
+      "meaning": "发生； 碰巧， 恰好",
+      "level": "CET-4",
+      "roots": "hap(运气，机会)-pen(动词后缀，使成为)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-1456dfa716ad33",
+      "word": "festival",
+      "meaning": "节日； 音乐节",
+      "level": "CET-4",
+      "roots": "fest(节日，欢庆)-ival(形容词/名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d95c2c770a3550",
+      "word": "mild",
+      "meaning": "温柔的； 温暖的； 轻微的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8cd38746593b3b",
+      "word": "profile",
+      "meaning": "侧面；人物简介；轮廓，形象；姿态，引人注目的状态；为…描绘； 写…的传略",
+      "level": "CET-4",
+      "roots": "pro(向前)-file(线条，文件)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-78956a95e50e61",
+      "word": "loyal",
+      "meaning": "忠诚的， 忠心的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f8ec33dff73624",
+      "word": "opportunity",
+      "meaning": "机会， 良机",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9d7f87da7ded80",
+      "word": "dorm",
+      "meaning": "宿舍",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f136cec2c69b0c",
+      "word": "court",
+      "meaning": "法院， 法庭； 庭院； 宫廷； 球场",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7764fd6b844662",
+      "word": "mill",
+      "meaning": "磨， 碾；磨坊；碾磨机；制造厂，工厂",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e4d4f6c1e462f9",
+      "word": "bucket",
+      "meaning": "水桶， 吊桶； 铲斗",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-541a18eee54882",
+      "word": "dose",
+      "meaning": "剂量， 用量， 一剂",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f915ff99a2e5da",
+      "word": "route",
+      "meaning": "路线， 路程",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3e618c08d4b6d3",
+      "word": "venture",
+      "meaning": "冒险， 敢于；风险投资，风险项目",
+      "level": "CET-4",
+      "roots": "vent(来到，发生)-ure(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-42ee7875d06ba7",
+      "word": "enthusiasm",
+      "meaning": "热情， 热心， 热忱； 巨大兴趣",
+      "level": "CET-4",
+      "roots": "en(进入)-thus(神)-iasm(表状态或行为的名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8ea5be28ebdddc",
+      "word": "adult",
+      "meaning": "成年的； 成年人的， 适宜于成年人的；成年人",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6f76e794d4ca3e",
+      "word": "attitude",
+      "meaning": "态度， 看法； 姿势",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-618cee34a43718",
+      "word": "organ",
+      "meaning": "器官； 机构； 管风琴； 新闻媒介",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-df5fd9c896996c",
+      "word": "average",
+      "meaning": "平均的；平常的；平均；平均数，平均",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-774818fdbdaa0e",
+      "word": "shiver",
+      "meaning": "战栗， 颤抖",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-89e8d46130b02b",
+      "word": "Bible",
+      "meaning": "圣经",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-87725645368a4f",
+      "word": "liquor",
+      "meaning": "酒， 烈性酒",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-eba0e4c01184d7",
+      "word": "transparent",
+      "meaning": "透明的； 易识破的； 明显的， 清楚的",
+      "level": "CET-4",
+      "roots": "trans(穿过、透过)-par(显现、透明)-ent(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-08a678d3181c45",
+      "word": "interior",
+      "meaning": "内部的；内地的；内部",
+      "level": "CET-4",
+      "roots": "inter(在…之间)-ior(比较级后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-1e524da42c35ee",
+      "word": "rouse",
+      "meaning": "惊起； 唤起； 唤醒",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4c932ecfe46216",
+      "word": "journal",
+      "meaning": "日报， 杂志， 日志",
+      "level": "CET-4",
+      "roots": "journ(日，一天)-al(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e39fc4bffa8a5b",
+      "word": "grasp",
+      "meaning": "抓紧，握紧；理解；抓； 理解",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-69d6125c8b7312",
+      "word": "spark",
+      "meaning": "发出火花；火花，火星",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-72bfb229932701",
+      "word": "volcano",
+      "meaning": "火山",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f2bf1e88f94635",
+      "word": "rigid",
+      "meaning": "严格的； 死板的； 刚硬的， 僵硬的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1a2335b0ee5ab5",
+      "word": "grateful",
+      "meaning": "感激的； 令人愉快的",
+      "level": "CET-4",
+      "roots": "grate(感激)-ful(充满…的)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-4b3a5b3262f0bd",
+      "word": "chip",
+      "meaning": "屑片， 碎片； 炸土豆条； 集成电路片， 集成块； 缺口， 瑕疵",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-53c77edae379d5",
+      "word": "chin",
+      "meaning": "颏， 下巴",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-eedf77228716cb",
+      "word": "assembly",
+      "meaning": "立法机构； 议会； 集合； 集会的人们； 装配， 组装",
+      "level": "CET-4",
+      "roots": "as(朝向)-sembl(相似 集合)-y(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2c1c084bbe79db",
+      "word": "staff",
+      "meaning": "工作人员；参谋；为…配备人员",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-749e7951618d57",
+      "word": "blast",
+      "meaning": "爆炸，冲击波；一阵；炸",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-36b9a30bb846c7",
+      "word": "series",
+      "meaning": "一系列， 连续； 丛书， 连续剧",
+      "level": "CET-4",
+      "roots": "ser(连接、相接)-ies(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-07c260e4509b4b",
+      "word": "maximum",
+      "meaning": "最大的， 最高的， 顶点的；最大量，顶点",
+      "level": "CET-4",
+      "roots": "maxim(最大)-um(拉丁名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-9644ac31908e1d",
+      "word": "thrive",
+      "meaning": "兴旺， 繁荣， 旺盛",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3cdaf90dd2ec10",
+      "word": "purse",
+      "meaning": "钱包， 女用小提包",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a8ba5b3a56de7e",
+      "word": "dialect",
+      "meaning": "方言， 土语， 地方话",
+      "level": "CET-4",
+      "roots": "dia(在两者之间、穿过)-lect(说话)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e560a826baa6ba",
+      "word": "stocking",
+      "meaning": "长袜",
+      "level": "CET-4",
+      "roots": "stock(树干、躯干)-ing(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-2265e322063f35",
+      "word": "dim",
+      "meaning": "昏暗的；朦胧的；模糊不清的；变暗淡",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-89eba7b587156a",
+      "word": "emergency",
+      "meaning": "紧急情况， 突然事件",
+      "level": "CET-4",
+      "roots": "e(出)-merg(沉没，浸没)-ency(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5226312f7ec07b",
+      "word": "dip",
+      "meaning": "蘸，浸；游一会儿泳",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-4c9c9f732bcfcc",
+      "word": "faculty",
+      "meaning": "才能， 能力； 系， 科； 全体教员",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a4f17952827d17",
+      "word": "trail",
+      "meaning": "痕迹，小径；跟踪， 追踪",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bc7cbfffb82cd1",
+      "word": "prior",
+      "meaning": "在前的； 优先的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-599b29bf0a3e5b",
+      "word": "clue",
+      "meaning": "线索， 暗示， 提示",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-024d7203352f80",
+      "word": "legal",
+      "meaning": "法律的； 合法的",
+      "level": "CET-4",
+      "roots": "leg(法律)-al(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f881d371097a70",
+      "word": "bracket",
+      "meaning": "括号；把…归为同一类",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-92e5e32889e6ff",
+      "word": "vanish",
+      "meaning": "突然不见， 消失； 不复存在， 绝迹",
+      "level": "CET-4",
+      "roots": "van(空，消失)-ish(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-11cecdbe41ae30",
+      "word": "signal",
+      "meaning": "显著的， 重大的；信号，暗号；标志，表示；发信号；标志着",
+      "level": "CET-4",
+      "roots": "sign(标记，符号)-al(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-85cac9f7e85747",
+      "word": "parcel",
+      "meaning": "包裹，小包，邮包；分， 分配； 把…包起来， 捆扎",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a5efa994bd03b2",
+      "word": "journey",
+      "meaning": "旅行；旅行，旅程",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-935aed7f6a2f94",
+      "word": "planet",
+      "meaning": "行星",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-6b921e212ec113",
+      "word": "exhaust",
+      "meaning": "使筋疲力尽；用尽；详尽论述；排气装置； 废气",
+      "level": "CET-4",
+      "roots": "ex(出，向外)-haust(抽取，汲出)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-597b092a014b35",
+      "word": "creep",
+      "meaning": "爬行， 缓慢地行进",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-770bee4616f6c8",
+      "word": "strap",
+      "meaning": "带子；捆扎； 用绷带包扎",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b1ed7a2ee2b6e5",
+      "word": "grape",
+      "meaning": "葡萄， 葡萄藤",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a26ccb60327127",
+      "word": "straw",
+      "meaning": "稻草； 麦秆吸管， 吸管",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c40796aeff250f",
+      "word": "graph",
+      "meaning": "图， 图表",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8be8a5677ff237",
+      "word": "static",
+      "meaning": "静的，静态的；静止的，停滞的；静电",
+      "level": "CET-4",
+      "roots": "stat(站立，静止)-ic(形容词后缀，表属性)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8cc805e936b8ee",
+      "word": "petrol",
+      "meaning": "汽油",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ce10ec8055f7ae",
+      "word": "tackle",
+      "meaning": "对付，处理；与…交涉；阻截，擒抱；阻截， 擒抱； 用具， 钓具； 辘轳， 滑车",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e93324e2a072f9",
+      "word": "reckon",
+      "meaning": "认为， 估计； 指望， 盼望； 测算， 测量",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7fea87d46fd91e",
+      "word": "loan",
+      "meaning": "贷款， 借",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-da468ec999969f",
+      "word": "squeeze",
+      "meaning": "挤；压榨，榨取；捏，握；挤； 握手； 拮据， 紧缺",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-a539708fe35d51",
+      "word": "blank",
+      "meaning": "空白的；茫然的，无表情的；空白； 空白表格",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-94a695e671b780",
+      "word": "vision",
+      "meaning": "想象力； 梦幻； 视力， 视觉",
+      "level": "CET-4",
+      "roots": "vis(看)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-444b0208be2126",
+      "word": "relativity",
+      "meaning": "相对论； 相关性",
+      "level": "CET-4",
+      "roots": "relat(联系，相关)-iv(形容词后缀)-ity(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f606c7a85320fe",
+      "word": "occasion",
+      "meaning": "场合，时刻；重大活动；时机；起因；引起",
+      "level": "CET-4",
+      "roots": "oc(朝，向)-cas(落下，降临)-ion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-170c02153273ab",
+      "word": "virtual",
+      "meaning": "实质上的， 事实上的， 实际上的",
+      "level": "CET-4",
+      "roots": "virt(美德，力量)-ual(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-5998d3359f2a0b",
+      "word": "title",
+      "meaning": "标题， 题目； 称号， 头衔； 权利， 权益",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-198375507b9660",
+      "word": "mist",
+      "meaning": "蒙上薄雾； 模糊；薄雾",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f4ccfed1aa5960",
+      "word": "ignore",
+      "meaning": "不顾， 不理， 忽视",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-03e4888503056d",
+      "word": "loaf",
+      "meaning": "游荡， 闲逛；面包",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-0d8df8005b57bd",
+      "word": "vapour",
+      "meaning": "蒸汽",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-70074e68b40dda",
+      "word": "sole",
+      "meaning": "单独的， 唯一的；脚底，鞋底，袜底",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-315bd2e23ec400",
+      "word": "jury",
+      "meaning": "陪审团； 评奖团",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-31396fb54a1f13",
+      "word": "holy",
+      "meaning": "神圣的， 圣洁的， 虔诚的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-84937ae241ff0b",
+      "word": "priest",
+      "meaning": "神父， 牧师",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3120f729018eec",
+      "word": "monitor",
+      "meaning": "班长；监视器，检测器；显示器；监听； 检测",
+      "level": "CET-4",
+      "roots": "monit(警告，提醒)-or(…的人/物)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-ba517ac6ba1996",
+      "word": "grand",
+      "meaning": "宏伟的； 重大的； 傲慢的； 派头大的； 绝佳的； 全部的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d3844629e0f744",
+      "word": "schedule",
+      "meaning": "时刻表，日程安排表；清单，明细表；安排， 排定",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9a5dd8914d690b",
+      "word": "tame",
+      "meaning": "驯服的，顺从的；沉闷的，乏味的；制服， 控制并利用； 驯化， 驯服",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8da1ebb560055d",
+      "word": "blanket",
+      "meaning": "毛毯， 毯子， 羊毛毯",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-62547048bb1218",
+      "word": "grant",
+      "meaning": "授予物；补助金；授予， 给予； 同意",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-354611158c9569",
+      "word": "envy",
+      "meaning": "妒忌，羡慕；妒忌的对象；妒忌， 羡慕",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bbbebc8bd0a8e2",
+      "word": "interpret",
+      "meaning": "解释， 说明； 口译",
+      "level": "CET-4",
+      "roots": "inter(在中间)-pret(价格，交易中间人引申为传话解释)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-03dd765ce2c999",
+      "word": "peculiar",
+      "meaning": "奇怪的， 古怪的； 特有的",
+      "level": "CET-4",
+      "roots": "pecul(私有财产)-iar(形容词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-e52b3de6467739",
+      "word": "hut",
+      "meaning": "小屋， 棚屋",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-3b1c7e9ce3e288",
+      "word": "attempt",
+      "meaning": "尝试， 试图， 努力",
+      "level": "CET-4",
+      "roots": "at(朝向)-tempt(试探，尝试)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7f8e08489c1058",
+      "word": "thick",
+      "meaning": "厚厚地；厚的，密的，浓的；不清楚的，口音重的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f2c3ea96a75019",
+      "word": "melt",
+      "meaning": "融化； 熔化； 消散",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-78620180fc0a0f",
+      "word": "hook",
+      "meaning": "钩住；钩，挂钩",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-b5a54e60fb2ac3",
+      "word": "stale",
+      "meaning": "不新鲜的； 陈腐的， 过时的",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1dfd0fc9ab9106",
+      "word": "balance",
+      "meaning": "使平衡；称；权衡，比较；天平； 平衡； 结存， 结欠",
+      "level": "CET-4",
+      "roots": "ba(两个，成双)-lance(秤盘，天平盘)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-da340d12d3aee4",
+      "word": "cigar",
+      "meaning": "雪茄烟",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-df41d1b80b7583",
+      "word": "stadium",
+      "meaning": "运动场， 体育场",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ec3f380ed5e54d",
+      "word": "executive",
+      "meaning": "执行的；执行者",
+      "level": "CET-4",
+      "roots": "ex(向外)-ecute(跟随，引申为执行)-ive(形容词后缀，表性质)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-128a09e8030559",
+      "word": "whereas",
+      "meaning": "然而， 但是， 尽管",
+      "level": "CET-4",
+      "roots": "where(哪里)-as(如同)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6c8eac1f3edb55",
+      "word": "pitch",
+      "meaning": "投， 掷； 架设， 搭， 营； 颠簸；球场；程度，强度；高度；音高；沥青；投掷；使猛然倒下；表达；把…定于特定程度；定调",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2ecca6f253697f",
+      "word": "chop",
+      "meaning": "砍，劈；切细；排骨",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8014164f82f852",
+      "word": "statue",
+      "meaning": "塑像， 雕像， 铸像",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-331cd6a998d1dc",
+      "word": "being",
+      "meaning": "存在； 生物， 生命",
+      "level": "CET-4",
+      "roots": "be(存在)-ing(名词化)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-00073b7c982070",
+      "word": "afford",
+      "meaning": "担负得起； 提供",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c8a0af4014cd7a",
+      "word": "curse",
+      "meaning": "诅咒，咒骂；天谴； 祸害， 祸根",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-d6776a9e3aa2d8",
+      "word": "evaluate",
+      "meaning": "评价； 估…的价",
+      "level": "CET-4",
+      "roots": "e(向外)-valu(价值)-ate(动词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-8eb2c51a104992",
+      "word": "status",
+      "meaning": "地位， 身份； 情形， 状况",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-7efbf090c46377",
+      "word": "interval",
+      "meaning": "间隔， 间距； 幕间休息",
+      "level": "CET-4",
+      "roots": "inter(在之间)-val(墙 指隔开的空间)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-a2af348009cf87",
+      "word": "shield",
+      "meaning": "防护物，护罩；盾；保护， 防护",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-011bf433491abc",
+      "word": "curve",
+      "meaning": "弯曲；曲线，弯，弯曲处",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-04f9caf38def74",
+      "word": "dot",
+      "meaning": "点，圆点；打点于",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-cccc41ab3ec3be",
+      "word": "skim",
+      "meaning": "撇去， 掠过， 擦过； 浏览， 略读",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-2fee032fa7ab54",
+      "word": "phenomenon",
+      "meaning": "现象",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-c16b5a0717eddc",
+      "word": "mention",
+      "meaning": "提及， 说起",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ec0aafe0280f5e",
+      "word": "stream",
+      "meaning": "流出， 涌出；河，溪流；一股，一串",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-58ca0a8cef9d74",
+      "word": "crime",
+      "meaning": "罪， 罪行， 犯罪",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-593779f5263e1b",
+      "word": "heave",
+      "meaning": "起伏，隆起；呕吐，恶心；举起，提起，拉起，拖；扔；发出；举起； 起伏， 升降",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-5771f8f2e91e18",
+      "word": "leisure",
+      "meaning": "空闲时间； 悠闲",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-8bc6c7abade973",
+      "word": "surround",
+      "meaning": "围， 围绕； 圈住",
+      "level": "CET-4",
+      "roots": "sur(在上、超过)-round(圆；环绕)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-d5f5f9f4e58fdd",
+      "word": "mat",
+      "meaning": "席子， 垫子",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-ca106ada059e33",
+      "word": "torch",
+      "meaning": "火炬， 火把； 手电筒",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-bd5cd4b64293cf",
+      "word": "menu",
+      "meaning": "菜单",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-e1343663d27672",
+      "word": "radar",
+      "meaning": "雷达",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-9fa5792bc044b6",
+      "word": "aluminium",
+      "meaning": "铝",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-25736b17f6adb6",
+      "word": "instance",
+      "meaning": "例子， 实例， 事例",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-553fcab6bb2883",
+      "word": "opera",
+      "meaning": "歌剧",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-53f7a0e16002c7",
+      "word": "presumably",
+      "meaning": "大概， 可能， 据推测",
+      "level": "CET-4",
+      "roots": "pre(预先、 beforehand)-sum(拿、取)-ably(可…地)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-6281129601cb1b",
+      "word": "refugee",
+      "meaning": "难民",
+      "level": "CET-4",
+      "roots": "re(回、退)-fug(逃)-ee(受动的人)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-f553ce69d07e7b",
+      "word": "conscience",
+      "meaning": "良心， 道德心",
+      "level": "CET-4",
+      "roots": "con(共同，一起)-sci(知道)-ence(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-b71d0881687e40",
+      "word": "cassette",
+      "meaning": "盒式录音带",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-f53508726bf9be",
+      "word": "blade",
+      "meaning": "刀刃， 刀片， 叶片",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-79c52e3bab834f",
+      "word": "strip",
+      "meaning": "脱光衣服；剥夺，夺去；条带",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-1502178011d902",
+      "word": "solution",
+      "meaning": "解决； 解决办法； 溶液",
+      "level": "CET-4",
+      "roots": "solu(溶解，解开)-tion(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-7d33a6bf43837c",
+      "word": "grain",
+      "meaning": "谷物， 谷粒； 颗粒； 少量， 微量",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-67b64cca98fe9a",
+      "word": "maid",
+      "meaning": "女仆， 侍女",
+      "level": "CET-4",
+      "roots": "",
+      "recommendation": "hide"
+    },
+    {
+      "id": "builtin-en-import-29a41fd9c704c6",
+      "word": "credit",
+      "meaning": "信贷，赊欠；赞扬，荣誉；学分；信任；相信； 把…记入贷方； 把…归于",
+      "level": "CET-4",
+      "roots": "cred(相信)-it(名词后缀)",
+      "recommendation": "accept"
+    },
+    {
+      "id": "builtin-en-import-c037803b1473c5",
+      "word": "oxygen",
+      "meaning": "氧， 氧气",
+      "level": "CET-4",
+      "roots": "oxy(酸，含氧)-gen(产生)",
+      "recommendation": "accept"
+    }
+  ],
+  "auto_applied": false,
+  "coverage_before": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "coverage_after": {
+    "total": 6130,
+    "with_roots": 1689,
+    "not_applicable": 2180,
+    "reviewed": 3869,
+    "pending": 2261
+  },
+  "usage": {
+    "requests": 213,
+    "input_tokens": 159257,
+    "output_tokens": 71131
+  },
+  "failed": 14
+}

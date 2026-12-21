@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/版本-V9.2-a63e26?style=flat-square" alt="版本 V9.2" />
     <img src="https://img.shields.io/badge/词库规模-12,036_词_(日_5,906_·_英_6,130)-1b4d3e?style=flat-square" alt="词库规模 12036 词" />
     <img src="https://img.shields.io/badge/Android-Capacitor_8-2e6699?style=flat-square" alt="Android Capacitor 8" />
-    <img src="https://img.shields.io/badge/自动化测试-222_Node_+_43_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
+    <img src="https://img.shields.io/badge/自动化测试-231_Node_+_62_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
   </p>
 
   <p>
@@ -146,6 +146,8 @@
 - **桌面工作台与分栏详情**：桌面宽屏（`>= 1100px`）支持可折叠左侧边栏（`224px ↔ 68px`）、词库卡片悬浮渐进显露操作按钮，以及类似工作台侧栏的**右侧非阻塞单词详情检查器**；移动端详情卡支持 **1:1 横向滑动切词**、例句单条删除与一键撤销、行内快捷编辑与收藏。
 - **全端滚动条与学习顶栏防遮挡**：全局滚动条自动同步浅色 / 深色主题配色；横向滑条支持桌面滚轮自动转横向滚动、鼠标拖拽平移与双侧边缘渐隐提示；学习闪卡采用独立流式顶栏与正文滚动区，在任意竖屏、矮横屏与长词条下均保证朗读按钮、`Combo` 徽章与收藏按钮零遮挡。
 - **实时可见跟打与同根词族联动**：内置可见跟打引擎（`visible-typing-core.js`），支持英语多词短语/标点与日语假名罗马音逐字反馈及词根默写脚手架；内置 58 组英语母词词根注释（`root-family-notes-data.js`）与彩色公式卡片，点击词根胶囊即可聚合共享词根词条并发起专项练习，配套独立离线审校工作台（`root-review.js`）。
+- **英语词根语义桥（词根 → 释义的转折）**：为全部 1,689 个带词根的英语词补了一层「语义桥」（`wordbanks/root-bridges.js`），按三档呈现——**可直推**（如 `predict`）不占额外空间；**需引申**（如 `absolute`：松开束缚 → 不受限制 → 绝对的）在词根胶囊下补一行淡灰 `→` 转折句；**推不出 / 助记**（如 `abandon`）改为虚线胶囊 + 「助记」标签诚实提示，不把拼凑助记伪装成真词源。遮住单词或释义时自动隐藏防泄题；改了词根后旧桥接按快照自动失效。
+- **云同步（可选）**：在设置里填同步码即可跨设备合并学习进度（`sync-client.js` + Cloudflare Worker，按同步码分片的 Durable Object 保证并发不覆盖、令牌桶限流）；旧 KV 数据首次访问自动迁移；不填同步码时纯本地照常使用。
 - **多引擎 × 三档语速朗读**：支持微软语音（Azure）、网易有道及系统自带 TTS 切换，提供 `0.75× 慢速 / 1.0× 标准 / 1.25× 较快` 三档语速分段调节，离线时自动无感回退至系统语音。
 - **离线双保险持久化**：IndexedDB（本地化 `vendor/idb-keyval.umd.js`，零外部 CDN 依赖）为主存储、`localStorage` 自动降级兜底；内置全库数据完整性审计（0 阻断错误）、完整 JSON 备份导入/导出，以及大批量导入或清理前的自动恢复点保护。
 
@@ -200,7 +202,10 @@ jp-study/
 ├── index.html                  # 应用外壳与全部视图结构（资产版本号唯一真相源）
 ├── ui-system.css               # 设计令牌（3 套日夜双语调色盘、8 大词性矿物色、字体栈、开关控件）
 ├── style.css                   # 页面布局、TabBar、词库、闪卡/详情卡、设置与抽屉样式
-├── app.js                      # 核心应用逻辑（Model / View / Controller / Nav / SliderMotion / ZhongriHooks）
+├── app.js                      # 核心应用逻辑（Model / View / Controller / ZhongriHooks 事件总线）
+├── ui-motion.js                # 物理动效外壳：导航弹簧（Nav）/ 滑块（SliderMotion）/ 底部抽屉（BottomSheet）
+├── wrongbook-trash.js          # 错题本、回收站与备份钩子（经 ZhongriHooks 事件挂载）
+├── sync-client.js              # 云同步客户端（同步码配对、增量合并与回滚）
 ├── settings-store.js           # 偏好设置声明式 Schema 与备份隔离（DP2）
 ├── wordbank-loader.js          # 按语言词库快照与分片按需加载器（DP1）
 ├── study-card-viewmodel.js     # FSRS 与筛选检验卡片纯视图模型（DP4 / DP5）
@@ -215,11 +220,12 @@ jp-study/
 ├── core-utils.js               # 公共工具与安全 HTML 转义
 ├── release-info.js             # 版本号与构建时间元数据
 ├── sw.js                       # PWA Service Worker（预缓存清单由脚本自动同步）
-├── wordbanks/                  # 按语言切分的正式词库分片（ja-001~007 / en-001~008）
+├── wordbanks/                  # 分片词库（ja-001~007 / en-001~008）与英语词根语义桥 root-bridges.js（1,689 词）
 ├── vendor/                     # 离线字体子集（明体 / Material Symbols）、idb-keyval 与 ts-fsrs UMD 构建
 ├── scripts/                    # 资产同步、字体/图标子集、Chromium 冒烟测试、Android 打包脚本
-├── tools/                      # Python 词库编译器、例句补全、词根生成与审校工具
-├── tests/                      # 222 项 Node.js 单元测试 + 43 项 Python 单元测试
+├── sync-worker/                # 云同步后端（Cloudflare Worker + Durable Object + 令牌桶限流）
+├── tools/                      # Python 词库编译器、例句补全、词根与语义桥生成、审校工具
+├── tests/                      # 231 项 Node.js 单元测试 + 62 项 Python 单元测试
 ├── evals/                      # 回归验收用例集与通过率记录
 └── docs/                       # 工程文档与实机界面截图（screenshots/）
 ```
@@ -250,10 +256,10 @@ python3 -m http.server 8080
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `npm test` | 运行全部 **222 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归等） |
-| `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **43 项** Python 词库编译与数据工具单元测试 |
+| `npm test` | 运行全部 **231 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归、词根语义桥等） |
+| `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **62 项** Python 词库编译与数据工具单元测试（含语义桥生成校验） |
 | `npm run test:smoke` | 启动本地服务并运行真机 Chromium 端到端冒烟测试（首页、12,036 词审计、语速、结算小票、桌面端布局） |
-| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 49 项） |
+| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 50 项） |
 | `npm run check:assets` | 校验 `sw.js` 资产清单与 `index.html` 零漂移（CI 必检） |
 | `npm run fonts:zh:build` | 扫描源码汉字并通过 `pyftsubset` 重建离线明体子集 `vendor/zh-ming-subset.woff2` |
 | `npm run icons:build` | 按源码引用的 Material Symbols 图标重建精简图标字体 `vendor/material-symbols-rounded.woff2` |
@@ -266,7 +272,7 @@ python3 -m http.server 8080
 
 1. **缓存版本同步**：修改 `index.html` 中任何本地 CSS / JS 查询版本号后，务必递增 `sw.js` 中的 `CACHE_NAME` 并运行 `npm run sync:assets && npm run check:assets`。
 2. **离线字体同步**：在界面中新增此前未出现过的汉字时，运行 `npm run fonts:zh:build` 并更新 `vendor/zh-ming.css` 版本号；新增 Material Symbols 图标时运行 `npm run icons:build`。
-3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（222 项全绿）、Python 单测（43/43）与 `npm run test:smoke` 全绿。
+3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（231 项，229 过 + 2 跳过）、Python 单测（62 项，含 2 项跳过）与 `npm run test:smoke` 全绿。
 
 ---
 

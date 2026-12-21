@@ -8442,8 +8442,16 @@ button:not(.glass-icon-btn):not(.speaker-icon):not(.star-btn) {
 }
 
 /* ==================== 方案二：辞书行间注（interlinear-gloss · 字-注一体） ==================== */
+#flash-card[data-typing-active="true"] .flash-card-body {
+  justify-content: flex-start;
+}
+
 #w-roots.vt-roots-collapsed {
   display: none !important;
+}
+
+#w-roots.vt-roots-revealed {
+  animation: vtStatusFadeIn 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 #w-word.vt-interlinear {
@@ -8895,6 +8903,10 @@ body[data-theme="dark"] .vt-gloss-focus:empty {
   }
 
   #vt-status-row.vt-status-afterglow {
+    animation: vtReducedFadeIn 120ms ease both !important;
+  }
+
+  #w-roots.vt-roots-revealed {
     animation: vtReducedFadeIn 120ms ease both !important;
   }
 

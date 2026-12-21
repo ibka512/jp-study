@@ -1092,3 +1092,139 @@ test('P1-6: 短列标记、跨越 420/390 断点防抖 resize 重排与 detach �
     hReplay.advanceTimers(300);
     assert.equal(focusEl.textContent.trim(), 'ate · 动词后缀', '回放第 3 段时焦点槽应跟随切到 ate · 动词后缀');
 });
+
+test('第 17 轮：跟打期间折叠 #w-roots，拼写完成自动展开并按遮罩刷新 .root-bridge，repeat/切词回折叠，边界不误展开', () => {
+    const populateRootsDom = (h, { bridgeHidden = true } = {}) => {
+        h.rootsEl.innerHTML = '';
+        const cap = h.document.createElement('div');
+        cap.className = 'root-capsule capsule-0';
+        const rText = h.document.createElement('span');
+        rText.className = 'r-text';
+        rText.dataset.real = 'a';
+        rText.textContent = 'a';
+        const rMean = h.document.createElement('span');
+        rMean.className = 'r-mean';
+        rMean.dataset.real = '去、离开';
+        rMean.textContent = '去、离开';
+        cap.appendChild(rText);
+        cap.appendChild(rMean);
+        const bridge = h.document.createElement('div');
+        bridge.className = 'root-bridge is-extended';
+        bridge.textContent = '离开并放弃 → 遗弃';
+        bridge.hidden = bridgeHidden;
+        h.rootsEl.appendChild(cap);
+        h.rootsEl.appendChild(bridge);
+        return { rText, rMean, bridge };
+    };
+
+    const abandon = { _id: 'en_abandon', word: 'abandon', lang: 'en', roots: 'a(去、离开)-ban(禁止)-don(给予)' };
+    const absolute = { _id: 'en_absolute', word: 'absolute', lang: 'en', roots: 'ab(离去)-solute(松开)' };
+
+    // 1. 词/义双面可见：未完成折叠 → 完成后自动展开且 .root-bridge 恢复可见，行间注保持完整
+    const h = createVisibleTypingHarness();
+    const dom1 = populateRootsDom(h, { bridgeHidden: true });
+    h.VisibleTypingUI.attach(abandon, { mode: 'pendulum', displayMode: 'all' });
+
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), true, '未完成时 #w-roots 应折叠');
+    assert.equal(h.rootsEl.style.display, 'none', '未完成时 #w-roots 应为 display: none');
+    assert.equal(h.rootsEl.hidden, true);
+
+    for (const ch of 'abando') h.typeKey(ch);
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), true, '最后一个字母未敲完前保持折叠');
+    assert.equal(h.rootsEl.style.display, 'none');
+
+    h.typeKey('n');
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), false, '拼写完成后应自动取消折叠 #w-roots');
+    assert.equal(h.rootsEl.style.display, 'flex', '拼写完成后应恢复原 display: flex');
+    assert.equal(h.rootsEl.hidden, false);
+    assert.equal(h.rootsEl.classList.contains('vt-roots-revealed'), true, '拼写完成后应附加轻显现类名');
+    assert.equal(dom1.bridge.hidden, false, '双面可见时展开后应通过 syncRootsDisplay 显示 .root-bridge');
+    assert.equal(dom1.rText.textContent, 'a');
+    assert.equal(dom1.rMean.textContent, '去、离开');
+    assert.equal(h.wordEl.querySelectorAll('.vt-gloss-slot').length, 3, '完成后行间注应保持原样');
+
+    // 2. 重来一轮（resetRoundState）与切下一词（attach）回到折叠态
+    h.VisibleTypingUI.resetRoundState({ isRepeat: false });
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), true, '重来一轮后应回到折叠态');
+    assert.equal(h.rootsEl.style.display, 'none');
+    assert.equal(h.rootsEl.classList.contains('vt-roots-revealed'), false);
+
+    for (const ch of 'abandon') h.typeKey(ch);
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), false, '重打完成后应再次自动展开');
+
+    h.VisibleTypingUI.attach(absolute, { mode: 'pendulum', displayMode: 'all' });
+    assert.equal(h.rootsEl.classList.contains('vt-roots-collapsed'), true, '切下一词后应回到折叠态');
+    assert.equal(h.rootsEl.style.display, 'none');
+
+    // 3. 遮罩态（释义为 ■■■）：完成后展开仍须隐藏 .root-bridge 且遮罩 .r-mean，防泄题
+    const hMask = createVisibleTypingHarness();
+    hMask.meaningEl.textContent = '■■■';
+    const domMask = populateRootsDom(hMask, { bridgeHidden: false });
+    hMask.VisibleTypingUI.attach(abandon, { mode: 'pendulum', displayMode: 'word' });
+    assert.equal(hMask.rootsEl.classList.contains('vt-roots-collapsed'), true);
+    for (const ch of 'abandon') hMask.typeKey(ch);
+    assert.equal(hMask.rootsEl.classList.contains('vt-roots-collapsed'), false, '遮罩态完成后可展开胶囊行');
+    assert.equal(hMask.rootsEl.style.display, 'flex');
+    assert.equal(domMask.bridge.hidden, true, '释义仍遮罩（■）时 .root-bridge 必须保持隐藏防泄题');
+    assert.equal(domMask.rMean.textContent, '■■■', '释义仍遮罩（■）时 .r-mean 必须保持遮罩');
+
+    // 4. typingRootStamp=false：跟打前后均不折叠
+    const hOff = createVisibleTypingHarness({ typingRootStamp: 'false' });
+    const domOff = populateRootsDom(hOff, { bridgeHidden: false });
+    hOff.VisibleTypingUI.attach(abandon, { mode: 'pendulum', displayMode: 'all' });
+    assert.equal(hOff.rootsEl.classList.contains('vt-roots-collapsed'), false, 'typingRootStamp=false 初始不得折叠');
+    assert.equal(hOff.rootsEl.style.display, 'flex');
+    for (const ch of 'abandon') hOff.typeKey(ch);
+    assert.equal(hOff.rootsEl.classList.contains('vt-roots-collapsed'), false);
+    assert.equal(hOff.rootsEl.style.display, 'flex');
+    assert.equal(domOff.bridge.hidden, false);
+
+    // 5. repeat 模式（typingRepeatCount=2）：第 1 遍未完成整词时保持折叠，第 2 遍完成整词后展开
+    const hRepeat = createVisibleTypingHarness({ typingRepeatCount: '2' });
+    const domRep = populateRootsDom(hRepeat, { bridgeHidden: true });
+    hRepeat.VisibleTypingUI.attach(abandon, { mode: 'pendulum', displayMode: 'all' });
+    for (const ch of 'abandon') hRepeat.typeKey(ch);
+    assert.equal(hRepeat.rootsEl.classList.contains('vt-roots-collapsed'), true, '第 1/2 遍 completed_repeat 时 snap.completed=false，应保持折叠');
+    hRepeat.advanceTimers(400);
+    assert.equal(hRepeat.rootsEl.classList.contains('vt-roots-collapsed'), true, '进入第 2/2 遍仍应保持折叠');
+    for (const ch of 'abandon') hRepeat.typeKey(ch);
+    assert.equal(hRepeat.rootsEl.classList.contains('vt-roots-collapsed'), false, '第 2/2 遍整词完成后应自动展开');
+    assert.equal(domRep.bridge.hidden, false);
+
+    // 6. 原本不显示 #w-roots（无词根 / showRoots=false / 日语）完成时不得硬显示
+    for (const edge of [
+        { prefs: {}, word: { _id: 'no_root', word: 'apple', lang: 'en' } },
+        { prefs: { showRoots: 'false' }, word: abandon },
+        { prefs: {}, word: { _id: 'ja_word', word: '猫', kana: 'ねこ', lang: 'ja' } }
+    ]) {
+        const hEdge = createVisibleTypingHarness(edge.prefs);
+        hEdge.rootsEl.style.display = 'none';
+        if (edge.word.lang === 'ja') {
+            const kanaEl = hEdge.document.createElement('div');
+            kanaEl.id = 'w-kana';
+            hEdge.flashCard.children[0].appendChild(kanaEl);
+        }
+        hEdge.VisibleTypingUI.attach(edge.word, { mode: 'pendulum', displayMode: 'all' });
+        const keys = edge.word.lang === 'ja' ? 'neko' : edge.word.word;
+        for (const ch of keys) hEdge.typeKey(ch);
+        assert.equal(hEdge.rootsEl.style.display, 'none', `${edge.word._id} 原为 display:none 时完成后不得硬显示`);
+    }
+});
+
+test('第 17 轮样式契约：跟打激活顶对齐防跳动 + #w-roots 极轻纯透明显现（含 reduced-motion）', () => {
+    const styleCss = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    assert.match(
+        styleCss,
+        /#flash-card\[data-typing-active="true"\]\s+\.flash-card-body\s*\{[^}]*justify-content:\s*flex-start/s,
+        '跟打激活时卡片主体应顶对齐，避免 #w-roots 展开导致 #w-word 向上跳动'
+    );
+    assert.match(
+        styleCss,
+        /#w-roots\.vt-roots-revealed\s*\{[^}]*animation:\s*vtStatusFadeIn\s+160ms\s+cubic-bezier\(\s*0\.23\s*,\s*1\s*,\s*0\.32\s*,\s*1\s*\)\s+both/s,
+        '展开态应提供 0ms 延迟 160ms 纯透明显现动画'
+    );
+    const rmBlocks = [...styleCss.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\n\}/g)].map(m => m[0]);
+    const rmBlock = rmBlocks.find(block => block.includes('.vt-gloss-label'));
+    assert.ok(rmBlock, '缺少方案二 prefers-reduced-motion: reduce 规则块');
+    assert.match(rmBlock, /#w-roots\.vt-roots-revealed\s*\{[^}]*vtReducedFadeIn\s+120ms\s+ease\s+both/s);
+});

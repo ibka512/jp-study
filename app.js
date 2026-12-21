@@ -4783,6 +4783,7 @@ const VisibleTypingUI = {
                 this._savedRootsDisplay = rootsEl.style.display;
                 this._rootsCollapsed = true;
             }
+            rootsEl.classList.remove('vt-roots-revealed');
             rootsEl.classList.add('vt-roots-collapsed');
             rootsEl.hidden = true;
             rootsEl.style.display = 'none';
@@ -4904,6 +4905,7 @@ const VisibleTypingUI = {
         this._lastStatusHtml = '';
         const rootsEl = document.getElementById('w-roots');
         if (rootsEl) {
+            rootsEl.classList.remove('vt-roots-revealed');
             rootsEl.querySelectorAll('.root-capsule').forEach(node => {
                 node.classList.remove('is-typing-pending', 'is-typing-active', 'is-typing-done', 'is-typing-wrong');
             });
@@ -5334,9 +5336,11 @@ const VisibleTypingUI = {
         const stampEnabled = this.getRootPref('typingRootStamp', true);
         const stampOnRepeat = this.getRootPref('typingRootStampOnRepeat', false);
         const interlinearActive = this._isInterlinearActive();
+        const shouldCollapseRoots = interlinearActive && !snap.completed;
+        const wasRootsCollapsed = this._rootsCollapsed;
 
-        // 跟打期间折叠 #w-roots；关闭开关或无有效词根时恢复显示
-        this._setRootsCollapsed(interlinearActive);
+        // 跟打期间折叠 #w-roots；拼写完成、关闭开关或无有效词根时恢复显示
+        this._setRootsCollapsed(shouldCollapseRoots);
         if (!interlinearActive && (this._interlinearKey || document.getElementById('vt-brace-wrap') || document.getElementById('vt-gloss-focus'))) {
             this._clearStampTimers();
             this._cleanupInterlinearDom();
@@ -5402,6 +5406,18 @@ const VisibleTypingUI = {
                 html += `<span class="vt-romaji-buffer">${escapeHTML(snap.romajiBuffer)}</span>`;
             }
             el.innerHTML = html;
+        }
+
+        if (wasRootsCollapsed && !shouldCollapseRoots) {
+            if (snap.completed) {
+                const rootsEl = document.getElementById('w-roots');
+                if (rootsEl && rootsEl.style.display !== 'none') {
+                    rootsEl.classList.add('vt-roots-revealed');
+                }
+            }
+            if (typeof View !== 'undefined' && typeof View.syncRootsDisplay === 'function') {
+                View.syncRootsDisplay();
+            }
         }
 
         // 仅当 #w-roots 未折叠（如关闭 typingRootStamp）时同步胶囊态

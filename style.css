@@ -9926,7 +9926,8 @@ body[data-theme="dark"] .wb-c-editorial-wm {
   gap: 8px;
 }
 
-.home-review-inline.has-due {
+.home-review-inline.has-due,
+body[data-theme="dark"] .home-review-inline.has-due {
   background: transparent;
 }
 

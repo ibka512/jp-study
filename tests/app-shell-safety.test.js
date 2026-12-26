@@ -15,11 +15,19 @@ const logo = fs.readFileSync('logo.png');
 
 assert.match(
     app,
-    /删除「\$\{escapeHTML\(filter\)\}」/
+    /document\.getElementById\('dialog-title'\)\.textContent\s*=/
 );
 assert.match(
     app,
-    /默认词库「\$\{escapeHTML\(mainFallbackFolder\)\}」/
+    /window\.showConfirm\s*=\s*\([^)]*allowHTML\s*=\s*false/
+);
+assert.match(
+    app,
+    /确定要删除「\$\{filter\}」吗？[\s\S]*?默认词库「\$\{mainFallbackFolder\}」。/
+);
+assert.doesNotMatch(
+    app,
+    /删除「\$\{escapeHTML\(filter\)\}」/
 );
 assert.match(index, /updateViaCache:\s*['"]none['"]/);
 assert.match(index, /registration\.update\(\)/);

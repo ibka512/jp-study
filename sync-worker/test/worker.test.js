@@ -851,3 +851,82 @@ test('P1-6: wrangler.jsonc templates credentials, declares SQLite DO migration +
   const gitignore = fs.readFileSync(path.join(REPO_ROOT, '.gitignore'), 'utf8');
   assert.match(gitignore, /^wrangler\.local\.jsonc$/m, '.gitignore must ignore wrangler.local.jsonc');
 });
+
+test('F-01: X-Sync-Version headers, Access-Control-Expose-Headers, baseVersion CAS, and invalid_base_version', async () => {
+  const env = makeEnv();
+  const origin = 'https://ibka512.github.io';
+
+  const preflight = await worker.fetch(
+    new Request('https://sync.example/v1/state', {
+      method: 'OPTIONS',
+      headers: { Origin: origin }
+    }),
+    env
+  );
+  assert.equal(preflight.status, 200);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Headers'), 'Authorization, Content-Type');
+  assert.equal(preflight.headers.get('Access-Control-Expose-Headers'), 'X-Sync-Version');
+
+  for (const badBaseVersion of [-1, 1.5, '1', null, Number.MAX_SAFE_INTEGER + 1]) {
+    const badRes = await worker.fetch(
+      authedRequest('https://sync.example/v1/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+        body: JSON.stringify({ data: {}, updatedAt: 1000, deviceId: 'd', baseVersion: badBaseVersion })
+      }),
+      env
+    );
+    assert.equal(badRes.status, 400, `Expected 400 for baseVersion=${JSON.stringify(badBaseVersion)}`);
+    assert.deepEqual(await badRes.json(), { error: 'invalid_base_version' });
+  }
+
+  const put1 = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ data: { v: 1 }, updatedAt: 1000, deviceId: 'dev-1' })
+    }),
+    env
+  );
+  assert.equal(put1.status, 200);
+  assert.equal(put1.headers.get('X-Sync-Version'), '1');
+  assert.equal(put1.headers.get('Access-Control-Expose-Headers'), 'X-Sync-Version');
+
+  const get1 = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', { headers: { Origin: origin } }),
+    env
+  );
+  assert.equal(get1.status, 200);
+  assert.equal(get1.headers.get('X-Sync-Version'), '1');
+  assert.equal(get1.headers.get('Access-Control-Expose-Headers'), 'X-Sync-Version');
+
+  const put2 = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ data: { v: 2 }, updatedAt: 2000, deviceId: 'dev-2', baseVersion: 1 })
+    }),
+    env
+  );
+  assert.equal(put2.status, 200);
+  assert.equal(put2.headers.get('X-Sync-Version'), '2');
+
+  // CAS rejection even when incoming updatedAt (9999) is newer than stored (2000)
+  const casConflict = await worker.fetch(
+    authedRequest('https://sync.example/v1/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ data: { v: 99 }, updatedAt: 9999, deviceId: 'dev-1', baseVersion: 1 })
+    }),
+    env
+  );
+  assert.equal(casConflict.status, 409);
+  assert.equal(casConflict.headers.get('X-Sync-Version'), '2');
+  assert.equal(casConflict.headers.get('Access-Control-Expose-Headers'), 'X-Sync-Version');
+  assert.deepEqual(await casConflict.json(), {
+    error: 'stale',
+    updatedAt: 2000,
+    deviceId: 'dev-2',
+    data: { v: 2 }
+  });
+});

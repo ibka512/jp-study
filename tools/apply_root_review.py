@@ -8,18 +8,26 @@ import json
 import re
 from pathlib import Path
 
+from generate_wordbank_roots import can_rebuild_word
 from wordbank_compiler import load_js_words, write_wordbank_assets
 
 
 ROOT_PART_RE = re.compile(r"([^()\-]+)\([^()]+\)")
 
 
-def root_letters(value: str) -> str:
+def extract_root_parts(value: str) -> list[str]:
     parts = value.split("-")
     matches = [ROOT_PART_RE.fullmatch(part.strip()) for part in parts]
     if len(matches) < 2 or any(match is None for match in matches):
-        return ""
-    return "".join(re.sub(r"[^a-z]", "", match.group(1).casefold()) for match in matches)
+        return []
+    raw_parts = [re.sub(r"[^a-z]", "", match.group(1).casefold()) for match in matches]
+    if any(not part for part in raw_parts):
+        return []
+    return raw_parts
+
+
+def root_letters(value: str) -> str:
+    return "".join(extract_root_parts(value))
 
 
 def apply_decisions(en_words, review):
@@ -39,8 +47,14 @@ def apply_decisions(en_words, review):
             if decision == "accept":
                 roots = str(item.get("roots", "")).strip()
                 target_key = re.sub(r"[^a-z]", "", spelling.casefold())
-                if not roots or root_letters(roots) != target_key:
-                    raise ValueError(f"{spelling} 的拆分无法原样拼回单词")
+                raw_parts = extract_root_parts(roots) if roots else []
+                single_letter_count = sum(1 for part in raw_parts if len(part) == 1)
+                if (
+                    not raw_parts
+                    or single_letter_count > 1
+                    or not can_rebuild_word(raw_parts, target_key)
+                ):
+                    raise ValueError(f"{spelling} 的拆分无法拼回单词")
                 target["roots"] = roots
                 target["rootsStatus"] = "verified"
                 target["rootsReview"] = "human"

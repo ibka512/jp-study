@@ -1,0 +1,7 @@
+{
+  "name": "云同步合并提交原子性与 409 重试幂等防护",
+  "why": "Carbon 验收发现 performMergeAndPush 在 PUT 成功前提前写入 lastSyncedHash 导致合并 PUT 失败后离线改动被跳过或覆盖，且 409 重试复用中间 mergedData 导致 wrongBook 增量双计、已删词复活及预同步备份被覆写，以及 disconnectAndClear 未隔离在途 syncNow",
+  "cmd": "node --test --test-concurrency=1 tests/sync-merge-and-reset.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

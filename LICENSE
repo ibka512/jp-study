@@ -1,0 +1,58 @@
+# License — 钟日 (`jp-study`)
+
+`jp-study` (钟日) uses a dual-license structure separating original application source code from built-in vocabulary datasets and vendored third-party assets.
+
+---
+
+## 1. Source Code — MIT License
+
+Applies to all original source code, scripts, tooling, worker code, and tests in this repository (`*.js`, `*.css`, `*.html`, `scripts/`, `tools/`, `sync-worker/`, `tests/`), **excluding** built-in wordbank data files (`wordbanks/`, `data.js`, `english-data.js`) and vendored third-party assets (`vendor/`).
+
+```text
+MIT License
+
+Copyright (c) 2026 ibka512 / jp-study contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## 2. Built-in Wordbank Data — CC BY-SA 4.0
+
+Applies to the built-in vocabulary datasets (`wordbanks/`, `data.js`, `english-data.js`).
+
+These datasets are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)** license (<https://creativecommons.org/licenses/by-sa/4.0/>), incorporating community vocabulary datasets:
+
+- **Qwerty Learner VSCode** (MIT)
+- **ECDICT** (MIT)
+- **OpenJLPT** (CC BY-SA 4.0)
+
+See [`THIRD_PARTY_WORD_BANKS.md`](./THIRD_PARTY_WORD_BANKS.md) for full upstream attributions, source URLs, commit hashes, copyright notices, and dataset usage details.
+
+---
+
+## 3. Vendored Third-Party Assets (`vendor/`)
+
+Third-party libraries and font subsets bundled under `vendor/` retain their respective upstream open-source licenses:
+
+- `ts-fsrs`
+- `idb-keyval`
+- `LXGW Neo ZhiSong`
+- `Material Symbols Rounded`

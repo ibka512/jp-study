@@ -1189,6 +1189,18 @@ def write_wordbank_assets(repo: Path, ja_words: list[dict[str, Any]], en_words: 
     digest_source = json.dumps(ja_words, ensure_ascii=False, separators=(",", ":"))
     digest_source += json.dumps(en_words, ensure_ascii=False, separators=(",", ":"))
     update_cache_version(repo / "sw.js", digest_source, "")
+    sync_script = repo / "scripts" / "sync-shell-assets.mjs"
+    if sync_script.is_file():
+        sync_res = subprocess.run(
+            ["node", str(sync_script)],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if sync_res.returncode != 0:
+            detail = (sync_res.stderr or sync_res.stdout).strip()
+            raise CompilerError(f"无法同步 sw.js 资产清单：{detail}")
 
 
 def update_cache_version(path: Path, ja_content: str, en_content: str) -> None:

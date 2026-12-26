@@ -456,10 +456,21 @@ test('decideSyncAction protects cloud progress on unchanged or fresh empty devic
         localUpdatedAt: 3000,
         localEmpty: false,
         localHash: 'h-edited',
-        remoteHash: 'h-cloud',
+        remoteHash: 'h-prev',
         lastSyncedHash: 'h-prev'
     });
     assert.equal(actionModifiedLocal, 'upload');
+
+    const actionBothModified = ZhongriSync.decideSyncAction({
+        hasRemote: true,
+        remoteUpdatedAt: 2000,
+        localUpdatedAt: 3000,
+        localEmpty: false,
+        localHash: 'h-edited',
+        remoteHash: 'h-cloud',
+        lastSyncedHash: 'h-prev'
+    });
+    assert.equal(actionBothModified, 'merge');
 
     const actionSameHash = ZhongriSync.decideSyncAction({
         hasRemote: true,

@@ -39,7 +39,7 @@ jobs:
 
       - name: 应用人工审核清单
         run: |
-          REVIEW=$(python -c "import json; print(json.load(open('.github/root-review-request.json'))['review'])")
+          REVIEW=$(python -c "import json; d = json.load(open('.github/root-review-request.json', encoding='utf-8')); r = d.get('review') if isinstance(d, dict) else None; assert isinstance(r, str) and r.strip() and '\n' not in r and '\r' not in r; print(r.strip())")
           python tools/apply_root_review.py --review "$REVIEW"
 
       - name: 验证词库和学习流程

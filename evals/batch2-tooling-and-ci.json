@@ -1,0 +1,7 @@
+{
+  "name": "词根审核拼写形变、编译器资产同步与工作流安全校验",
+  "why": "审查发现 apply_root_review 无法通过含构词拼写形变的拆分、wordbank_compiler 增减分片后未同步 sw.js 清单、smoke-browser 使用失效选择器、且生成工作流在参数校验前写入 GITHUB_ENV",
+  "cmd": "python3 -m unittest tests.test_apply_root_review tests.test_wordbank_compiler && node --test tests/batch2-tooling-and-ci.test.js tests/p1-fixes.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

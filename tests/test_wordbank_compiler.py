@@ -134,6 +134,34 @@ class WordbankCompilerTests(unittest.TestCase):
         self.assertEqual(report_json["added"], 2)
         self.assertIn("zhongri-wordbank-", service_worker)
 
+    def test_write_wordbank_assets_syncs_sw_precache_when_chunk_count_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder) / "repo"
+            shutil.copytree(
+                ROOT,
+                repo,
+                ignore=shutil.ignore_patterns(
+                    ".git",
+                    "__pycache__",
+                    "node_modules",
+                    "dist",
+                    "android",
+                    "ios",
+                    "assets",
+                ),
+            )
+            ja_words = compiler.load_js_words(repo / "data.js", "DefaultWords")
+            en_words = compiler.load_js_words(repo / "english-data.js", "DefaultEnglishWords")
+            compiler.write_wordbank_assets(repo, ja_words, en_words)
+            check = subprocess.run(
+                ["node", "scripts/sync-shell-assets.mjs", "--check"],
+                cwd=repo,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
     def test_render_wordbank_manifest_preserves_root_bridges(self):
         manifest = compiler.render_wordbank_manifest(["wordbanks/ja-001.js", "wordbanks/en-001.js"])
         self.assertIn('"./wordbanks/root-bridges.js"', manifest)

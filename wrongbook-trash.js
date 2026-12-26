@@ -131,10 +131,13 @@
     Model.state.isWrongBookPractice = false;
 
     Model.saveWrongBook = function() {
-        return this.writeStorageValue(
+        const pending = this.writeStorageValue(
             WRONG_BOOK_KEY,
             this.wrongBook
         );
+        return typeof this.notifyDataChanged === 'function'
+            ? this.notifyDataChanged(pending)
+            : pending;
     };
 
     Model.saveRecycleBin = function() {
@@ -244,7 +247,9 @@
         }
         if (
             !word ||
-            localStorage.getItem('wrongBookEnabled') === 'false'
+            (typeof ZhongriSettingsStore !== 'undefined'
+                ? !ZhongriSettingsStore.getBool('wrongBookEnabled')
+                : localStorage.getItem('wrongBookEnabled') === 'false')
         ) {
             return;
         }
@@ -1568,13 +1573,21 @@
 
         const wrongBookToggle = View.getEl('setting-wrongbook-enabled');
         if (wrongBookToggle) {
-            wrongBookToggle.checked =
-                localStorage.getItem('wrongBookEnabled') !== 'false';
+            wrongBookToggle.checked = typeof ZhongriSettingsStore !== 'undefined'
+                ? ZhongriSettingsStore.getBool('wrongBookEnabled')
+                : localStorage.getItem('wrongBookEnabled') !== 'false';
             wrongBookToggle.addEventListener('change', event => {
-                localStorage.setItem(
-                    'wrongBookEnabled',
-                    event.target.checked
-                );
+                if (typeof ZhongriSettingsStore !== 'undefined') {
+                    ZhongriSettingsStore.set(
+                        'wrongBookEnabled',
+                        event.target.checked
+                    );
+                } else {
+                    localStorage.setItem(
+                        'wrongBookEnabled',
+                        event.target.checked
+                    );
+                }
                 showToast(
                     event.target.checked
                         ? '已开启错题记录'

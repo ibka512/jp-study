@@ -33,6 +33,7 @@ function corsHeadersFor(request) {
     Vary: 'Origin',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+    'Access-Control-Expose-Headers': 'X-Sync-Version',
     'Access-Control-Max-Age': '86400'
   };
 }
@@ -109,7 +110,7 @@ async function parsePutPayload(request) {
     return { ok: false, status: 400, error: 'invalid_json' };
   }
 
-  const { data, updatedAt, deviceId } = body;
+  const { data, updatedAt, deviceId, baseVersion } = body;
   if (!isPlainObject(data)) {
     return { ok: false, status: 400, error: 'invalid_data' };
   }
@@ -126,8 +127,17 @@ async function parsePutPayload(request) {
   if (deviceId !== undefined && typeof deviceId !== 'string') {
     return { ok: false, status: 400, error: 'invalid_device_id' };
   }
+  if (
+    baseVersion !== undefined &&
+    (typeof baseVersion !== 'number' ||
+      !Number.isInteger(baseVersion) ||
+      !Number.isSafeInteger(baseVersion) ||
+      baseVersion < 0)
+  ) {
+    return { ok: false, status: 400, error: 'invalid_base_version' };
+  }
   const cleanDeviceId = typeof deviceId === 'string' ? deviceId.slice(0, 128) : '';
-  return { ok: true, data, updatedAt, deviceId: cleanDeviceId };
+  return { ok: true, data, updatedAt, deviceId: cleanDeviceId, baseVersion };
 }
 
 export class SyncRoom {
@@ -195,13 +205,15 @@ export class SyncRoom {
     if (!record) {
       return jsonResponse({ error: 'empty' }, 404);
     }
+    const version = Number.isInteger(record.version) && record.version >= 1 ? record.version : 1;
     return jsonResponse(
       {
         data: record.data,
         updatedAt: record.updatedAt,
         deviceId: record.deviceId ?? ''
       },
-      200
+      200,
+      { 'X-Sync-Version': String(version) }
     );
   }
 
@@ -211,9 +223,24 @@ export class SyncRoom {
       return jsonResponse({ error: parsedPayload.error }, parsedPayload.status);
     }
 
-    const { data, updatedAt, deviceId } = parsedPayload;
+    const { data, updatedAt, deviceId, baseVersion } = parsedPayload;
     return this._enqueue(async () => {
       const existing = await this._loadRecord(kvKey);
+      const existingVersion = existing
+        ? (Number.isInteger(existing.version) && existing.version >= 1 ? existing.version : 1)
+        : 0;
+      if (baseVersion !== undefined && existing && existingVersion !== baseVersion) {
+        return jsonResponse(
+          {
+            error: 'stale',
+            updatedAt: existing.updatedAt,
+            deviceId: existing.deviceId ?? '',
+            data: existing.data
+          },
+          409,
+          { 'X-Sync-Version': String(existingVersion) }
+        );
+      }
       if (existing && typeof existing.updatedAt === 'number' && existing.updatedAt > updatedAt) {
         return jsonResponse(
           {
@@ -222,20 +249,23 @@ export class SyncRoom {
             deviceId: existing.deviceId ?? '',
             data: existing.data
           },
-          409
+          409,
+          { 'X-Sync-Version': String(existingVersion) }
         );
       }
 
-      const prevVersion =
-        Number.isInteger(existing?.version) && existing.version >= 1 ? existing.version : 0;
       const record = {
         data,
         updatedAt,
         deviceId,
-        version: prevVersion + 1
+        version: existingVersion + 1
       };
       await this.state.storage.put(STORAGE_RECORD_KEY, record);
-      return jsonResponse({ ok: true, updatedAt, deviceId }, 200);
+      return jsonResponse(
+        { ok: true, updatedAt, deviceId },
+        200,
+        { 'X-Sync-Version': String(record.version) }
+      );
     });
   }
 

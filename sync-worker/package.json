@@ -1,0 +1,5 @@
+{
+  "name": "zhongri-sync-worker",
+  "private": true,
+  "type": "module"
+}

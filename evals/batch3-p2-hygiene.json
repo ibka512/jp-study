@@ -1,0 +1,7 @@
+{
+  "name": "P2 偏好收口、弹窗安全边界与文档/ESM 卫生检查",
+  "why": "审查发现 8 项偏好键漏出 settings-store、showConfirm 默认写入 innerHTML、sync-worker 缺 package.json 触发 Node ESM 告警、README 测试统计数字滞后",
+  "cmd": "node --test tests/batch3-p2-hygiene.test.js tests/axiomatic-decoupling.test.js tests/release-info.test.js",
+  "expect_exit": 0,
+  "timeout": 60
+}

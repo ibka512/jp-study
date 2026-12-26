@@ -67,31 +67,37 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 读取自动运行请求
-        if: github.event_name == 'push'
+      - name: 校验运行参数
         run: |
           python - <<'PY'
           import json
           import os
 
-          with open('.github/root-generation-request.json', encoding='utf-8') as handle:
-              request = json.load(handle)
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
-              output.write(f"LEVEL={request.get('level', 'CET-4')}\n")
-              output.write(f"MAX_WORDS={request.get('max_words', 100)}\n")
-              output.write(f"BATCH_SIZE={request.get('batch_size', 20)}\n")
-              output.write(f"AUTO_APPLY={str(bool(request.get('auto_apply', False))).lower()}\n")
-          PY
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push':
+              with open('.github/root-generation-request.json', encoding='utf-8') as handle:
+                  request = json.load(handle)
+              if not isinstance(request, dict):
+                  raise SystemExit('root-generation-request.json 必须是 JSON 对象')
+              raw_level = request.get('level', 'CET-4')
+              raw_max_words = request.get('max_words', 100)
+              raw_batch_size = request.get('batch_size', 20)
+              raw_auto_apply = request.get('auto_apply', False)
+              if not isinstance(raw_auto_apply, bool):
+                  raise SystemExit('auto_apply 必须是布尔值')
+              auto_apply = 'true' if raw_auto_apply else 'false'
+          else:
+              raw_level = os.environ.get('LEVEL', 'CET-4')
+              raw_max_words = os.environ.get('MAX_WORDS', '100')
+              raw_batch_size = os.environ.get('BATCH_SIZE', '20')
+              auto_apply = str(os.environ.get('AUTO_APPLY', 'false')).lower()
 
-      - name: 校验运行参数
-        run: |
-          python - <<'PY'
-          import os
-
-          level = str(os.environ.get('LEVEL', 'CET-4'))
-          max_words = int(os.environ.get('MAX_WORDS', '100'))
-          batch_size = int(os.environ.get('BATCH_SIZE', '20'))
-          auto_apply = str(os.environ.get('AUTO_APPLY', 'false')).lower()
+          if not isinstance(raw_level, str):
+              raise SystemExit('level 必须是字符串')
+          level = raw_level
+          if isinstance(raw_max_words, bool) or isinstance(raw_batch_size, bool):
+              raise SystemExit('max_words 与 batch_size 必须是整数')
+          max_words = int(raw_max_words)
+          batch_size = int(raw_batch_size)
           if level not in {'CET-4', 'CET-6', 'ALL'}:
               raise SystemExit('level 必须是 CET-4、CET-6 或 ALL')
           if not 1 <= max_words <= 5000:
@@ -100,6 +106,13 @@ jobs:
               raise SystemExit('batch_size 必须是 1～40')
           if auto_apply not in {'true', 'false'}:
               raise SystemExit('auto_apply 必须是 true 或 false')
+
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push':
+              with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+                  output.write(f"LEVEL={level}\n")
+                  output.write(f"MAX_WORDS={max_words}\n")
+                  output.write(f"BATCH_SIZE={batch_size}\n")
+                  output.write(f"AUTO_APPLY={auto_apply}\n")
           PY
 
       - name: 检查 API 密钥

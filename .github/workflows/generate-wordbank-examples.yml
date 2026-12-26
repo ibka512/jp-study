@@ -73,32 +73,36 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 读取自动运行请求
-        if: github.event_name == 'push'
+      - name: 校验运行参数
         run: |
           python - <<'PY'
           import json
           import os
-
-          with open('.github/example-generation-request.json', encoding='utf-8') as handle:
-              request = json.load(handle)
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
-              output.write(f"LANGUAGE={request.get('language', 'all')}\n")
-              output.write(f"LEVEL={request.get('level', '')}\n")
-              output.write(f"MAX_WORDS={request.get('max_words', 100)}\n")
-              output.write(f"BATCH_SIZE={request.get('batch_size', 20)}\n")
-          PY
-
-      - name: 校验运行参数
-        run: |
-          python - <<'PY'
-          import os
           import re
 
-          language = str(os.environ.get('LANGUAGE', 'all'))
-          level = str(os.environ.get('LEVEL', ''))
-          max_words = int(os.environ.get('MAX_WORDS', '100'))
-          batch_size = int(os.environ.get('BATCH_SIZE', '20'))
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push':
+              with open('.github/example-generation-request.json', encoding='utf-8') as handle:
+                  request = json.load(handle)
+              if not isinstance(request, dict):
+                  raise SystemExit('example-generation-request.json 必须是 JSON 对象')
+              raw_language = request.get('language', 'all')
+              raw_level = request.get('level', '')
+              raw_max_words = request.get('max_words', 100)
+              raw_batch_size = request.get('batch_size', 20)
+          else:
+              raw_language = os.environ.get('LANGUAGE', 'all')
+              raw_level = os.environ.get('LEVEL', '')
+              raw_max_words = os.environ.get('MAX_WORDS', '100')
+              raw_batch_size = os.environ.get('BATCH_SIZE', '20')
+
+          if not isinstance(raw_language, str) or not isinstance(raw_level, str):
+              raise SystemExit('language 与 level 必须是字符串')
+          language = raw_language
+          level = raw_level
+          if isinstance(raw_max_words, bool) or isinstance(raw_batch_size, bool):
+              raise SystemExit('max_words 与 batch_size 必须是整数')
+          max_words = int(raw_max_words)
+          batch_size = int(raw_batch_size)
           if language not in {'all', 'ja', 'en'}:
               raise SystemExit('language 必须是 all、ja 或 en')
           if level and not re.fullmatch(r'[A-Za-z0-9-]{1,20}', level):
@@ -107,6 +111,13 @@ jobs:
               raise SystemExit('max_words 必须是 1～10000')
           if not 1 <= batch_size <= 40:
               raise SystemExit('batch_size 必须是 1～40')
+
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push':
+              with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+                  output.write(f"LANGUAGE={language}\n")
+                  output.write(f"LEVEL={level}\n")
+                  output.write(f"MAX_WORDS={max_words}\n")
+                  output.write(f"BATCH_SIZE={batch_size}\n")
           PY
 
       - name: 检查 API 密钥

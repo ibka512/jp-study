@@ -1486,9 +1486,14 @@ window.showToast = (msg) => {
     window._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
 };
 
-window.showConfirm = (title, msg, onConfirm, { confirmLabel = '确定', danger = false } = {}) => {
-    document.getElementById('dialog-title').innerHTML = title;
-    document.getElementById('dialog-msg').innerHTML = msg;
+window.showConfirm = (title, msg, onConfirm, { confirmLabel = '确定', danger = false, allowHTML = false } = {}) => {
+    document.getElementById('dialog-title').textContent = title == null ? '' : String(title);
+    const msgEl = document.getElementById('dialog-msg');
+    if (allowHTML) {
+        msgEl.innerHTML = msg == null ? '' : String(msg);
+    } else {
+        msgEl.textContent = msg == null ? '' : String(msg);
+    }
     const confirm = document.getElementById('dialog-confirm');
     confirm.textContent = confirmLabel;
     confirm.classList.toggle('ui-danger-action', danger);
@@ -1653,7 +1658,7 @@ const EditorialWorkspace = {
         if (!document.body) return;
         const nextCollapsed = !document.body.classList.contains('rail-collapsed');
         document.body.classList.toggle('rail-collapsed', nextCollapsed);
-        try { localStorage.setItem('railCollapsed', nextCollapsed ? 'true' : 'false'); } catch (_) {}
+        try { SETTINGS_STORE.set('railCollapsed', nextCollapsed); } catch (_) {}
         this.syncRailCollapseUI();
         Hardware.haptic('key');
         Nav.syncRibbon(false);
@@ -3993,7 +3998,7 @@ const Model = {
       if (!available.length) return [];
       let parsed = [];
       try {
-          const raw = localStorage.getItem('lastWordSetFilter');
+          const raw = SETTINGS_STORE.get('lastWordSetFilter');
           if (raw) {
               const arr = JSON.parse(raw);
               if (Array.isArray(arr)) parsed = arr;
@@ -4008,9 +4013,9 @@ const Model = {
       const input = new Set((Array.isArray(ids) ? ids : []).map(id => String(id || '').trim()));
       const normalized = available.map(item => item.id).filter(id => input.has(id));
       if (normalized.length > 0) {
-          localStorage.setItem('lastWordSetFilter', JSON.stringify(normalized));
+          SETTINGS_STORE.set('lastWordSetFilter', JSON.stringify(normalized));
       } else {
-          localStorage.removeItem('lastWordSetFilter');
+          SETTINGS_STORE.remove('lastWordSetFilter');
       }
       return normalized;
   },
@@ -10099,7 +10104,7 @@ if (testVibrateBtn) {
                 Hardware.vibrate(10);
                 if(id === 'next-display-mode') {
                     const storageKey = Model.state.mode === 'rote-learning' ? 'roteDisplayMode' : 'displayMode';
-                    localStorage.setItem(storageKey, e.target.value);
+                    SETTINGS_STORE.set(storageKey, e.target.value);
                     Model.state.mtStep = 1;
                     View.renderStudyCard('none');
                 } else if(id.includes('wb')) {
@@ -10535,7 +10540,7 @@ if (testVibrateBtn) {
             '完全重置应用？',
             '<strong style="color: var(--accent-red);">此操作会删除词库改动、收藏、学习记录、错题和偏好设置。</strong><br><br>执行前会自动建立恢复点。',
             () => this.fullResetApp(),
-            { confirmLabel: '完全重置', danger: true }
+            { confirmLabel: '完全重置', danger: true, allowHTML: true }
         );
     });
     View.getEl('detail-close').addEventListener('click', () => { Hardware.haptic('sheetClose'); window.toggleModal('detail-overlay', false); if (document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer(); } });
@@ -11972,7 +11977,8 @@ if (testVibrateBtn) {
 
                       Hardware.vibrate(50);
                   }
-              }
+              },
+              { allowHTML: true }
           );
       } catch (error) {
           console.error(
@@ -12101,7 +12107,8 @@ if (testVibrateBtn) {
                   Hardware.playSound('error');
                   Hardware.vibrate(50);
               }
-          }
+          },
+          { allowHTML: true }
       );
   },
 
@@ -12360,8 +12367,8 @@ if (testVibrateBtn) {
     const modeSelect = View.getEl('next-display-mode');
     const isRoteLaunch = launchMode === 'rote-learning';
     let savedMode = isRoteLaunch
-        ? (localStorage.getItem('roteDisplayMode') || localStorage.getItem('displayMode') || 'word')
-        : (localStorage.getItem('displayMode') || 'all');
+        ? (SETTINGS_STORE.get('roteDisplayMode') || SETTINGS_STORE.get('displayMode') || 'word')
+        : (SETTINGS_STORE.get('displayMode') || 'all');
 
     if (modeSelect) {
         if (isRoteLaunch) {
@@ -12375,7 +12382,7 @@ if (testVibrateBtn) {
                 : '假名强化';
             modeSelect.options[3].text = '释义强化';
             savedMode = ROTE_CORE.normalizeMode(currentLang, savedMode);
-            localStorage.setItem('roteDisplayMode', savedMode);
+            SETTINGS_STORE.set('roteDisplayMode', savedMode);
         } else {
             modeSelect.options[0].text = '全显';
             modeSelect.options[0].style.display = '';
@@ -13298,7 +13305,7 @@ if (testVibrateBtn) {
 
       showConfirm(
           '删除文件夹',
-          `确定要删除「${escapeHTML(filter)}」吗？里面的 ${folderWords.length} 个单词会自动移至同语言的默认词库「${escapeHTML(mainFallbackFolder)}」。`,
+          `确定要删除「${filter}」吗？里面的 ${folderWords.length} 个单词会自动移至同语言的默认词库「${mainFallbackFolder}」。`,
           () => {
               if (Model.state.batchMode) {
                   this.toggleBatchMode();
@@ -13991,7 +13998,7 @@ if (testVibrateBtn) {
       `;
 
       if (actionableEntries.length === 0) {
-          showConfirm('没有可导入的词汇', summary, () => {});
+          showConfirm('没有可导入的词汇', summary, () => {}, { allowHTML: true });
           return;
       }
 
@@ -14111,7 +14118,7 @@ if (testVibrateBtn) {
               Hardware.playSound('error');
               Hardware.vibrate(50);
           }
-      }, { confirmLabel: importLabel });
+      }, { confirmLabel: importLabel, allowHTML: true });
   },
 
   getDefaultLibraryState() {
@@ -14271,6 +14278,10 @@ if (testVibrateBtn) {
           Model.wrongBook = {};
           Model.recycleBin = [];
 
+          if (typeof window !== 'undefined' && window.ZhongriSync && typeof window.ZhongriSync.disconnectAndClear === 'function') {
+              window.ZhongriSync.disconnectAndClear();
+          }
+
           new Set([
               ...BACKUP_PREFERENCE_KEYS,
               'wordOrderMode',
@@ -14286,7 +14297,11 @@ if (testVibrateBtn) {
               'rootFamilyNotes_v1',
               'confusablesUserGroups_v1',
               'confusablesMistakes_v1',
-              'railCollapsed'
+              'railCollapsed',
+              'zhongriSyncConfig_v1',
+              'zhongriSyncLocalBackup_v1',
+              'zhongriSyncBaseSnapshot_v1',
+              'lastWordSetFilter'
           ]).forEach(key => {
               localStorage.removeItem(key);
           });
@@ -14677,7 +14692,7 @@ if (testVibrateBtn) {
         const difficultySelect = View.getEl('wb-difficulty-filter');
 
         if (levelSelect) {
-            const saved = localStorage.getItem(
+            const saved = SETTINGS_STORE.get(
                 getFilterStorageKey('level', lang)
             ) || '';
 
@@ -14701,7 +14716,7 @@ if (testVibrateBtn) {
         }
 
         if (difficultySelect) {
-            const saved = localStorage.getItem(
+            const saved = SETTINGS_STORE.get(
                 getFilterStorageKey('difficulty', lang)
             ) || '';
 
@@ -14863,7 +14878,7 @@ if (testVibrateBtn) {
                     ? 'en'
                     : 'ja';
 
-                localStorage.setItem(
+                SETTINGS_STORE.set(
                     getFilterStorageKey(name, lang),
                     select.value
                 );

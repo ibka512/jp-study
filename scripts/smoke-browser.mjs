@@ -296,11 +296,19 @@ try {
     'Scenario haptics UI check failed: ' + JSON.stringify(hapticsUiCheck)
   );
   await shot(page, '06-settings-scenario-haptics.png');
-  await page.evaluate(() => {
+  const backCheck = await page.evaluate(() => {
     document.querySelector('[data-segmented-for="setting-haptics-intensity"] button[data-value="standard"]')?.click();
     document.querySelector('[data-segmented-for="setting-tts-rate"] button[data-value="1"]')?.click();
-    document.querySelector('#settings-section-display [data-settings-back]')?.click();
+    const backBtn = document.querySelector('[data-settings-section="display"] [data-settings-back]');
+    if (!backBtn) return { found: false };
+    backBtn.click();
+    return {
+      found: true,
+      homeHidden: document.getElementById('settings-home')?.hidden ?? true,
+      displayHidden: document.querySelector('[data-settings-section="display"]')?.hidden ?? false
+    };
   });
+  assert(backCheck.found && !backCheck.homeHidden && backCheck.displayHidden, 'Display settings back navigation failed: ' + JSON.stringify(backCheck));
   await settle(page, 250);
 
   // Vocabulary Audit: MUST be 0 errors, 0 warnings!

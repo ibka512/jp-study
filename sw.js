@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v20';
+const CACHE_NAME = 'zhongri-wordbank-tw-v22';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
@@ -20,7 +20,7 @@ const LOCAL_ASSETS = [
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v3',
+  './settings-store.js?v=tw-v4',
   './study-card-viewmodel.js?v=tw-v1',
   './visible-typing-core.js?v=tw-v6',
   './haptics.js?v=native-haptics-v4',
@@ -30,8 +30,8 @@ const LOCAL_ASSETS = [
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v3',
-  './app.js?v=modern-v39',
+  './sync-client.js?v=sync-v4',
+  './app.js?v=modern-v41',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',
@@ -76,7 +76,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v3',
+  './settings-store.js?v=tw-v4',
   './study-card-viewmodel.js?v=tw-v1',
   './visible-typing-core.js?v=tw-v6',
   './haptics.js?v=native-haptics-v4',
@@ -86,8 +86,8 @@ const NETWORK_FIRST_ASSETS = new Set([
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v3',
-  './app.js?v=modern-v39',
+  './sync-client.js?v=sync-v4',
+  './app.js?v=modern-v41',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',

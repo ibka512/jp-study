@@ -47,7 +47,15 @@
         lastTestDisplay: Object.freeze({ defaultValue: 'kana', backup: true, type: 'string' }),
         lastTestRange: Object.freeze({ defaultValue: 'all', backup: true, type: 'string' }),
         wbCols: Object.freeze({ defaultValue: '3', backup: false, type: 'string' }),
-        wbBlur: Object.freeze({ defaultValue: 'all', backup: false, type: 'string' })
+        wbBlur: Object.freeze({ defaultValue: 'all', backup: false, type: 'string' }),
+        wrongBookEnabled: Object.freeze({ defaultValue: 'true', backup: true, type: 'boolean' }),
+        roteDisplayMode: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        lastWordSetFilter: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        railCollapsed: Object.freeze({ defaultValue: 'false', backup: true, type: 'boolean' }),
+        wordbank_level_ja: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        wordbank_level_en: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        wordbank_difficulty_ja: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        wordbank_difficulty_en: Object.freeze({ defaultValue: '', backup: true, type: 'string' })
     });
 
     const BACKUP_KEYS = Object.freeze(

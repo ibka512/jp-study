@@ -1,0 +1,7 @@
+{
+  "name": "云同步增量合并、重置隔离与仓库治理回归",
+  "why": "审查发现离线双端并发同步用 now 抬升时间戳导致静默覆盖云端、wrongBook 未纳入云同步、fullResetApp 残留同步码并在重载后反向清空云端，以及缺少根目录 LICENSE 与 AGENTS.md",
+  "cmd": "node --test --test-concurrency=1 tests/sync-merge-and-reset.test.js sync-worker/test/worker.test.js tests/sync-client.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

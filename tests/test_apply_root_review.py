@@ -49,6 +49,32 @@ class ApplyRootReviewTests(unittest.TestCase):
         self.assertEqual(words[2]["rootsStatus"], "verified")
         self.assertNotIn("rootsReview", words[2])
 
+    def test_accepts_spelling_join_inflections_matching_generator_rules(self):
+        words = [
+            {"word": "creation", "roots": ""},
+            {"word": "happiness", "roots": ""},
+            {"word": "running", "roots": ""},
+            {"word": "abroad", "roots": ""},
+        ]
+        kept, hidden = reviewer.apply_decisions(words, {"decisions": [
+            {"word": "creation", "decision": "accept", "roots": "create(创造)-ion(名词)"},
+            {"word": "happiness", "decision": "accept", "roots": "happy(快乐)-ness(性质)"},
+            {"word": "running", "decision": "accept", "roots": "run(跑)-ing(正在)"},
+            {"word": "abroad", "decision": "accept", "roots": "a(加强)-broad(宽)"},
+        ]})
+        self.assertEqual((kept, hidden), (4, 0))
+        self.assertEqual(words[0]["rootsReview"], "human")
+        self.assertEqual(words[1]["roots"], "happy(快乐)-ness(性质)")
+        self.assertEqual(words[2]["rootsStatus"], "verified")
+        self.assertEqual(words[3]["rootsReview"], "human")
+
+    def test_rejects_excessive_single_letter_affixes(self):
+        with self.assertRaises(ValueError):
+            reviewer.apply_decisions(
+                [{"word": "ab", "roots": ""}],
+                {"decisions": [{"word": "ab", "decision": "accept", "roots": "a(一)-b(二)"}]},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

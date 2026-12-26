@@ -1,0 +1,7 @@
+{
+  "name": "showConfirm 纯文本默认安全边界与外壳检查一致性",
+  "why": "Carbon 验收发现 Batch 3 将 showConfirm 改为默认 textContent 渲染并移除 deleteFolder 中的冗余 escapeHTML 后，tests/app-shell-safety.test.js 仍断言旧 escapeHTML 模板导致 npm test 与 agy-evals 失败",
+  "cmd": "node --test tests/app-shell-safety.test.js tests/batch3-p2-hygiene.test.js",
+  "expect_exit": 0,
+  "timeout": 60
+}

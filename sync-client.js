@@ -9,6 +9,7 @@
 
   const CONFIG_STORAGE_KEY = 'zhongriSyncConfig_v1';
   const LOCAL_BACKUP_KEY = 'zhongriSyncLocalBackup_v1';
+  const BASE_SNAPSHOT_KEY = 'zhongriSyncBaseSnapshot_v1';
   const DEFAULT_ENDPOINT = 'https://zhongri-sync.moyu54433.workers.dev';
   const AUTO_PUSH_DEBOUNCE_MS = 30000;
   const CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
@@ -31,7 +32,7 @@
     'N1'
   ]);
   const ARRAY_FIELDS = new Set(['userWords', 'folders', 'stars', 'records', 'fsrsReviewLogs']);
-  const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards']);
+  const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards', 'wrongBook']);
   const SYNC_FIELDS = [
     'userWords',
     'wordOverrides',
@@ -42,7 +43,8 @@
     'mtGroupClears',
     'mtWordClears',
     'fsrsCards',
-    'fsrsReviewLogs'
+    'fsrsReviewLogs',
+    'wrongBook'
   ];
 
   function isPlainObject(value) {
@@ -158,6 +160,12 @@
       return { ok: false, error: '云端数据格式异常，已保留本地数据' };
     }
     for (const field of SYNC_FIELDS) {
+      if (field === 'wrongBook') {
+        if (data.wrongBook !== undefined && !isPlainObject(data.wrongBook)) {
+          return { ok: false, error: '云端数据字段 wrongBook 格式异常，已保留本地数据' };
+        }
+        continue;
+      }
       if (ARRAY_FIELDS.has(field)) {
         if (!Array.isArray(data[field])) {
           return { ok: false, error: `云端数据字段 ${field} 格式异常，已保留本地数据` };
@@ -181,8 +189,431 @@
       (!isPlainObject(data.mtGroupClears) || Object.keys(data.mtGroupClears).length === 0) &&
       (!isPlainObject(data.mtWordClears) || Object.keys(data.mtWordClears).length === 0) &&
       (!isPlainObject(data.fsrsCards) || Object.keys(data.fsrsCards).length === 0) &&
-      (!Array.isArray(data.fsrsReviewLogs) || data.fsrsReviewLogs.length === 0)
+      (!Array.isArray(data.fsrsReviewLogs) || data.fsrsReviewLogs.length === 0) &&
+      (!isPlainObject(data.wrongBook) || Object.keys(data.wrongBook).length === 0)
     );
+  }
+
+  function parseTs(value) {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value) {
+      const parsed = Date.parse(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  }
+
+  function mergeThreeWaySet(localArr, remoteArr, baseArr) {
+    const seen = new Set();
+    const out = [];
+    const pushUnique = item => {
+      if (seen.has(item)) return;
+      seen.add(item);
+      out.push(item);
+    };
+
+    if (Array.isArray(baseArr)) {
+      const baseSet = new Set(baseArr);
+      const remoteSet = new Set(remoteArr);
+      for (const item of localArr) {
+        if (remoteSet.has(item) || !baseSet.has(item)) {
+          pushUnique(item);
+        }
+      }
+      for (const item of remoteArr) {
+        if (!baseSet.has(item)) {
+          pushUnique(item);
+        }
+      }
+      return out;
+    }
+
+    for (const item of localArr) pushUnique(item);
+    for (const item of remoteArr) pushUnique(item);
+    return out;
+  }
+
+  function userWordKey(word) {
+    if (word && typeof word._id === 'string' && word._id) return word._id;
+    const lang = word?.lang || 'ja';
+    const text = word?.word || '';
+    const folder = word?.folder || '';
+    const kana = word?.kana || '';
+    const meaning = word?.meaning || '';
+    return `${lang}|${text}|${folder}|${kana}|${meaning}`;
+  }
+
+  function mergeCounter(localVal, remoteVal, baseVal, hasBase) {
+    const l = Number(localVal) || 0;
+    const r = Number(remoteVal) || 0;
+    if (hasBase) {
+      const b = Number(baseVal) || 0;
+      return Math.max(0, b + Math.max(0, l - b) + Math.max(0, r - b));
+    }
+    return Math.max(l, r);
+  }
+
+  function mergeWrongBookEntry(localRec, remoteRec, baseRec, preferRemoteOnTie) {
+    const hasBase = isPlainObject(baseRec);
+    const lWrongTs = parseTs(localRec.lastWrongAt);
+    const rWrongTs = parseTs(remoteRec.lastWrongAt);
+    const lCorrectTs = parseTs(localRec.lastCorrectAt);
+    const rCorrectTs = parseTs(remoteRec.lastCorrectAt);
+    const lActivity = Math.max(lWrongTs, lCorrectTs);
+    const rActivity = Math.max(rWrongTs, rCorrectTs);
+    const useRemoteActive = rActivity > lActivity || (rActivity === lActivity && preferRemoteOnTie);
+    const activeSide = useRemoteActive ? remoteRec : localRec;
+
+    const mergedDims = {};
+    const dimKeys = new Set([
+      ...Object.keys(isPlainObject(localRec.dimensions) ? localRec.dimensions : {}),
+      ...Object.keys(isPlainObject(remoteRec.dimensions) ? remoteRec.dimensions : {}),
+      ...(hasBase && isPlainObject(baseRec.dimensions) ? Object.keys(baseRec.dimensions) : [])
+    ]);
+    for (const k of dimKeys) {
+      mergedDims[k] = mergeCounter(
+        localRec.dimensions?.[k],
+        remoteRec.dimensions?.[k],
+        hasBase ? baseRec.dimensions?.[k] : 0,
+        hasBase
+      );
+    }
+
+    const mergedSources = {};
+    const srcKeys = new Set([
+      ...Object.keys(isPlainObject(localRec.sourceCounts) ? localRec.sourceCounts : {}),
+      ...Object.keys(isPlainObject(remoteRec.sourceCounts) ? remoteRec.sourceCounts : {}),
+      ...(hasBase && isPlainObject(baseRec.sourceCounts) ? Object.keys(baseRec.sourceCounts) : [])
+    ]);
+    for (const k of srcKeys) {
+      mergedSources[k] = mergeCounter(
+        localRec.sourceCounts?.[k],
+        remoteRec.sourceCounts?.[k],
+        hasBase ? baseRec.sourceCounts?.[k] : 0,
+        hasBase
+      );
+    }
+
+    const answerSeen = new Set();
+    const mergedAnswers = [];
+    for (const ans of [
+      ...(Array.isArray(localRec.recentAnswers) ? localRec.recentAnswers : []),
+      ...(Array.isArray(remoteRec.recentAnswers) ? remoteRec.recentAnswers : [])
+    ]) {
+      if (!isPlainObject(ans)) continue;
+      const key = `${ans.at || ''}|${ans.dimension || ''}|${Boolean(ans.correct)}|${ans.userAnswer || ''}`;
+      if (answerSeen.has(key)) continue;
+      answerSeen.add(key);
+      mergedAnswers.push(cloneValue(ans));
+    }
+    mergedAnswers.sort((a, b) => parseTs(b.at) - parseTs(a.at));
+
+    const lastWrongAt = rWrongTs > lWrongTs || (rWrongTs === lWrongTs && preferRemoteOnTie && remoteRec.lastWrongAt)
+      ? (remoteRec.lastWrongAt || localRec.lastWrongAt || '')
+      : (localRec.lastWrongAt || remoteRec.lastWrongAt || '');
+    const lastCorrectAt = rCorrectTs > lCorrectTs || (rCorrectTs === lCorrectTs && preferRemoteOnTie && remoteRec.lastCorrectAt)
+      ? (remoteRec.lastCorrectAt || localRec.lastCorrectAt || '')
+      : (localRec.lastCorrectAt || remoteRec.lastCorrectAt || '');
+
+    return {
+      ...cloneValue(activeSide),
+      totalWrong: mergeCounter(localRec.totalWrong, remoteRec.totalWrong, hasBase ? baseRec.totalWrong : 0, hasBase),
+      totalCorrect: mergeCounter(localRec.totalCorrect, remoteRec.totalCorrect, hasBase ? baseRec.totalCorrect : 0, hasBase),
+      dimensions: mergedDims,
+      sourceCounts: mergedSources,
+      recentAnswers: mergedAnswers.slice(0, 20),
+      lastWrongAt,
+      lastCorrectAt
+    };
+  }
+
+  function mergeSyncData(local, remote, { base = null, localUpdatedAt = 0, remoteUpdatedAt = 0 } = {}) {
+    const loc = collectLocalData(local);
+    const rem = collectLocalData(remote);
+    const hasBase = isPlainObject(base);
+    const baseNorm = hasBase ? collectLocalData(base) : null;
+    const preferRemoteOnTie = remoteUpdatedAt > localUpdatedAt;
+
+    const stars = mergeThreeWaySet(
+      loc.stars,
+      rem.stars,
+      hasBase && Array.isArray(base.stars) ? baseNorm.stars : null
+    );
+
+    const localWordsMap = new Map();
+    for (const w of loc.userWords) {
+      if (isPlainObject(w)) localWordsMap.set(userWordKey(w), w);
+    }
+    const remoteWordsMap = new Map();
+    for (const w of rem.userWords) {
+      if (isPlainObject(w)) remoteWordsMap.set(userWordKey(w), w);
+    }
+    const baseWordsMap = new Map();
+    if (hasBase && Array.isArray(base.userWords)) {
+      for (const w of baseNorm.userWords) {
+        if (isPlainObject(w)) baseWordsMap.set(userWordKey(w), w);
+      }
+    }
+
+    const userWords = [];
+    const wordKeys = new Set([...localWordsMap.keys(), ...remoteWordsMap.keys()]);
+    for (const k of wordKeys) {
+      const l = localWordsMap.get(k);
+      const r = remoteWordsMap.get(k);
+      const b = baseWordsMap.get(k);
+      let chosen = null;
+      if (l && r) {
+        if (b) {
+          const lChanged = stableStringify(l) !== stableStringify(b);
+          const rChanged = stableStringify(r) !== stableStringify(b);
+          if (lChanged && !rChanged) chosen = l;
+          else if (rChanged && !lChanged) chosen = r;
+          else if (!lChanged && !rChanged) chosen = l;
+          else {
+            const lTs = parseTs(l.updatedAt || l.importedAt);
+            const rTs = parseTs(r.updatedAt || r.importedAt);
+            chosen = rTs > lTs || (rTs === lTs && preferRemoteOnTie) ? r : l;
+          }
+        } else {
+          const lTs = parseTs(l.updatedAt || l.importedAt);
+          const rTs = parseTs(r.updatedAt || r.importedAt);
+          chosen = rTs > lTs || (rTs === lTs && preferRemoteOnTie) ? r : l;
+        }
+      } else if (l) {
+        if (b) {
+          if (stableStringify(l) !== stableStringify(b)) chosen = l;
+        } else {
+          chosen = l;
+        }
+      } else if (r) {
+        if (b) {
+          if (stableStringify(r) !== stableStringify(b)) chosen = r;
+        } else {
+          chosen = r;
+        }
+      }
+      if (chosen) userWords.push(cloneValue(chosen));
+    }
+
+    const wordOverrides = {};
+    const ovKeys = new Set([
+      ...Object.keys(loc.wordOverrides),
+      ...Object.keys(rem.wordOverrides)
+    ]);
+    for (const k of ovKeys) {
+      const l = loc.wordOverrides[k];
+      const r = rem.wordOverrides[k];
+      const b = hasBase && isPlainObject(base.wordOverrides) ? baseNorm.wordOverrides[k] : undefined;
+      let chosen = null;
+      if (l !== undefined && r !== undefined) {
+        if (b !== undefined) {
+          const lChanged = stableStringify(l) !== stableStringify(b);
+          const rChanged = stableStringify(r) !== stableStringify(b);
+          if (lChanged && !rChanged) chosen = l;
+          else if (rChanged && !lChanged) chosen = r;
+          else if (!lChanged && !rChanged) chosen = l;
+          else {
+            const lTs = parseTs(l?.updatedAt);
+            const rTs = parseTs(r?.updatedAt);
+            chosen = rTs > lTs || (rTs === lTs && preferRemoteOnTie) ? r : l;
+          }
+        } else {
+          const lTs = parseTs(l?.updatedAt);
+          const rTs = parseTs(r?.updatedAt);
+          chosen = rTs > lTs || (rTs === lTs && preferRemoteOnTie) ? r : l;
+        }
+      } else if (l !== undefined) {
+        if (b !== undefined) {
+          if (stableStringify(l) !== stableStringify(b)) chosen = l;
+        } else {
+          chosen = l;
+        }
+      } else if (r !== undefined) {
+        if (b !== undefined) {
+          if (stableStringify(r) !== stableStringify(b)) chosen = r;
+        } else {
+          chosen = r;
+        }
+      }
+      if (chosen !== null && chosen !== undefined) {
+        wordOverrides[k] = cloneValue(chosen);
+      }
+    }
+
+    const folders = mergeThreeWaySet(
+      loc.folders,
+      rem.folders,
+      hasBase && Array.isArray(base.folders) ? baseNorm.folders : null
+    );
+    const folderSet = new Set(folders);
+    for (const w of userWords) {
+      if (typeof w.folder === 'string' && w.folder && !folderSet.has(w.folder)) {
+        folderSet.add(w.folder);
+        folders.push(w.folder);
+      }
+    }
+    for (const ov of Object.values(wordOverrides)) {
+      if (isPlainObject(ov) && typeof ov.folder === 'string' && ov.folder && !folderSet.has(ov.folder)) {
+        folderSet.add(ov.folder);
+        folders.push(ov.folder);
+      }
+    }
+
+    const folderLangs = {};
+    for (const f of folders) {
+      const lLang = loc.folderLangs[f];
+      const rLang = rem.folderLangs[f];
+      if (lLang && rLang) {
+        folderLangs[f] = lLang === rLang ? lLang : (preferRemoteOnTie ? rLang : lLang);
+      } else {
+        folderLangs[f] = lLang || rLang || 'ja';
+      }
+    }
+
+    const records = [];
+    const recSeen = new Set();
+    for (const rec of [...loc.records, ...rem.records]) {
+      const key = isPlainObject(rec) && rec.type === 'daily_punch' && rec.date
+        ? `daily_punch:${rec.date}`
+        : stableStringify(rec);
+      if (recSeen.has(key)) continue;
+      recSeen.add(key);
+      records.push(cloneValue(rec));
+    }
+
+    const mtGroupClears = {};
+    for (const k of new Set([...Object.keys(loc.mtGroupClears), ...Object.keys(rem.mtGroupClears)])) {
+      const hasL = k in loc.mtGroupClears;
+      const hasR = k in rem.mtGroupClears;
+      if (hasL && hasR) {
+        const l = loc.mtGroupClears[k];
+        const r = rem.mtGroupClears[k];
+        if (typeof l === 'boolean' && typeof r === 'boolean') {
+          mtGroupClears[k] = l || r;
+        } else if (typeof l === 'number' && typeof r === 'number') {
+          mtGroupClears[k] = Math.max(l, r);
+        } else {
+          mtGroupClears[k] = cloneValue(preferRemoteOnTie ? r : l);
+        }
+      } else {
+        mtGroupClears[k] = cloneValue(hasL ? loc.mtGroupClears[k] : rem.mtGroupClears[k]);
+      }
+    }
+
+    const mtWordClears = {};
+    for (const k of new Set([...Object.keys(loc.mtWordClears), ...Object.keys(rem.mtWordClears)])) {
+      const hasL = k in loc.mtWordClears;
+      const hasR = k in rem.mtWordClears;
+      if (hasL && hasR) {
+        const a = isPlainObject(loc.mtWordClears[k]) ? loc.mtWordClears[k] : {};
+        const b = isPlainObject(rem.mtWordClears[k]) ? rem.mtWordClears[k] : {};
+        const baseEntry = baseNorm?.mtWordClears?.[k];
+        const mergedEntry = {
+          kanji: Boolean(a.kanji ?? a.word) || Boolean(b.kanji ?? b.word),
+          kana: Boolean(a.kana) || Boolean(b.kana),
+          meaning: Boolean(a.meaning) || Boolean(b.meaning)
+        };
+        if ('needsReview' in a || 'needsReview' in b) {
+          if (isPlainObject(baseEntry) && 'needsReview' in baseEntry) {
+            const aChanged = a.needsReview !== baseEntry.needsReview;
+            const bChanged = b.needsReview !== baseEntry.needsReview;
+            if (aChanged && !bChanged) mergedEntry.needsReview = a.needsReview;
+            else if (bChanged && !aChanged) mergedEntry.needsReview = b.needsReview;
+            else mergedEntry.needsReview = preferRemoteOnTie ? b.needsReview : a.needsReview;
+          } else if ('needsReview' in a && 'needsReview' in b) {
+            mergedEntry.needsReview = preferRemoteOnTie ? b.needsReview : a.needsReview;
+          } else {
+            mergedEntry.needsReview = 'needsReview' in a ? a.needsReview : b.needsReview;
+          }
+        }
+        mtWordClears[k] = mergedEntry;
+      } else {
+        mtWordClears[k] = cloneValue(hasL ? loc.mtWordClears[k] : rem.mtWordClears[k]);
+      }
+    }
+
+    const fsrsCards = {};
+    for (const k of new Set([...Object.keys(loc.fsrsCards), ...Object.keys(rem.fsrsCards)])) {
+      const l = loc.fsrsCards[k];
+      const r = rem.fsrsCards[k];
+      if (l !== undefined && r !== undefined) {
+        const lRev = parseTs(l?.last_review);
+        const rRev = parseTs(r?.last_review);
+        let pickRemote = false;
+        if (rRev !== lRev) {
+          pickRemote = rRev > lRev;
+        } else {
+          const lReps = Number(l?.reps || 0);
+          const rReps = Number(r?.reps || 0);
+          if (rReps !== lReps) {
+            pickRemote = rReps > lReps;
+          } else {
+            const lLapses = Number(l?.lapses || 0);
+            const rLapses = Number(r?.lapses || 0);
+            if (rLapses !== lLapses) {
+              pickRemote = rLapses > lLapses;
+            } else {
+              const lDue = parseTs(l?.due);
+              const rDue = parseTs(r?.due);
+              if (rDue !== lDue) {
+                pickRemote = rDue > lDue;
+              } else {
+                pickRemote = preferRemoteOnTie;
+              }
+            }
+          }
+        }
+        fsrsCards[k] = cloneValue(pickRemote ? r : l);
+      } else {
+        fsrsCards[k] = cloneValue(l !== undefined ? l : r);
+      }
+    }
+
+    const logSeen = new Set();
+    const fsrsReviewLogs = [];
+    for (const log of [...loc.fsrsReviewLogs, ...rem.fsrsReviewLogs]) {
+      let key = '';
+      if (isPlainObject(log)) {
+        const idPart = log.key || log.cardId || log.wordId || '';
+        const revPart = log.review || '';
+        const ratPart = log.rating ?? '';
+        key = (idPart || revPart || ratPart !== '')
+          ? `${idPart}|${revPart}|${ratPart}`
+          : stableStringify(log);
+      } else {
+        key = stableStringify(log);
+      }
+      if (logSeen.has(key)) continue;
+      logSeen.add(key);
+      fsrsReviewLogs.push(cloneValue(log));
+    }
+    fsrsReviewLogs.sort((a, b) => parseTs(a?.review) - parseTs(b?.review));
+
+    const wrongBook = {};
+    for (const k of new Set([...Object.keys(loc.wrongBook), ...Object.keys(rem.wrongBook)])) {
+      const l = loc.wrongBook[k];
+      const r = rem.wrongBook[k];
+      if (isPlainObject(l) && isPlainObject(r)) {
+        const baseRec = baseNorm?.wrongBook?.[k];
+        wrongBook[k] = mergeWrongBookEntry(l, r, baseRec, preferRemoteOnTie);
+      } else {
+        wrongBook[k] = cloneValue(isPlainObject(l) ? l : r);
+      }
+    }
+
+    return {
+      userWords,
+      wordOverrides,
+      folders,
+      folderLangs,
+      stars,
+      records,
+      mtGroupClears,
+      mtWordClears,
+      fsrsCards,
+      fsrsReviewLogs: fsrsReviewLogs.slice(-500),
+      wrongBook
+    };
   }
 
   function decideSyncAction({
@@ -192,8 +623,7 @@
     localEmpty = false,
     localHash = '',
     remoteHash = '',
-    lastSyncedHash = '',
-    now = 0
+    lastSyncedHash = ''
   }) {
     if (!hasRemote) return 'upload';
     if (remoteHash && localHash && remoteHash === localHash) return 'noop';
@@ -206,12 +636,15 @@
       return remoteUpdatedAt > 0 ? 'download' : 'upload';
     }
 
-    let effectiveLocalUpdatedAt = localUpdatedAt || 0;
-    if (lastSyncedHash && localHash !== lastSyncedHash) {
-      effectiveLocalUpdatedAt = Math.max(effectiveLocalUpdatedAt, now || 0);
+    if (lastSyncedHash && localHash !== lastSyncedHash && remoteHash && remoteHash !== lastSyncedHash) {
+      return 'merge';
     }
 
-    return remoteUpdatedAt > effectiveLocalUpdatedAt ? 'download' : 'upload';
+    if (lastSyncedHash && localHash !== lastSyncedHash) {
+      return 'upload';
+    }
+
+    return remoteUpdatedAt > (localUpdatedAt || 0) ? 'download' : 'upload';
   }
 
   function mapHttpError(status, payload) {
@@ -251,7 +684,7 @@
   }
 
   function createSyncClient(options = {}) {
-    const getStorage = () => options.localStorage || globalThis.localStorage;
+    const getStorage = () => options.localStorage || options.storage || globalThis.localStorage;
     const getFetch = () => options.fetch || globalThis.fetch;
     const getWin = () => options.window || (typeof window !== 'undefined' ? window : globalThis);
     const getDoc = () => options.document || (typeof document !== 'undefined' ? document : null);
@@ -265,15 +698,20 @@
     let debounceTimer = null;
     let lastError = '';
     let lifecycleInstalled = false;
+    let syncEpoch = 0;
 
     function getConfig() {
       const storage = getStorage();
       let parsed = {};
+      let hadStoredConfig = false;
       try {
         const raw = storage?.getItem?.(CONFIG_STORAGE_KEY);
         if (raw) {
           const obj = JSON.parse(raw);
-          if (isPlainObject(obj)) parsed = obj;
+          if (isPlainObject(obj)) {
+            parsed = obj;
+            hadStoredConfig = true;
+          }
         }
       } catch (_) {}
 
@@ -297,7 +735,7 @@
         lastSyncedHash: typeof parsed.lastSyncedHash === 'string' ? parsed.lastSyncedHash : ''
       };
 
-      if (!parsed.deviceId && storage?.setItem) {
+      if (hadStoredConfig && !parsed.deviceId && storage?.setItem) {
         try {
           storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
         } catch (_) {}
@@ -319,6 +757,7 @@
         next.lastSyncAt = null;
         next.lastDirection = '';
         next.localUpdatedAt = 0;
+        clearBaseSnapshot();
       }
       if (!next.deviceId) next.deviceId = generateDeviceId();
       try {
@@ -326,6 +765,57 @@
       } catch (_) {}
       renderStatus();
       return next;
+    }
+
+    function readBaseSnapshot() {
+      try {
+        const raw = getStorage()?.getItem?.(BASE_SNAPSHOT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return isPlainObject(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeBaseSnapshot(data) {
+      try {
+        getStorage()?.setItem?.(BASE_SNAPSHOT_KEY, JSON.stringify(collectLocalData(data)));
+      } catch (_) {}
+    }
+
+    function clearBaseSnapshot() {
+      try {
+        getStorage()?.removeItem?.(BASE_SNAPSHOT_KEY);
+      } catch (_) {}
+    }
+
+    function markLocalDirty() {
+      return saveConfig({ localUpdatedAt: Math.max(getConfig().localUpdatedAt || 0, getNow()) });
+    }
+
+    function disconnectAndClear() {
+      syncEpoch += 1;
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      pendingResync = false;
+      lastError = '';
+      try {
+        const storage = getStorage();
+        storage?.removeItem?.(CONFIG_STORAGE_KEY);
+        storage?.removeItem?.(LOCAL_BACKUP_KEY);
+        storage?.removeItem?.(BASE_SNAPSHOT_KEY);
+      } catch (_) {}
+      const doc = getDoc();
+      if (doc && typeof doc.getElementById === 'function') {
+        const enabledEl = doc.getElementById('setting-cloud-sync-enabled');
+        const codeEl = doc.getElementById('setting-cloud-sync-code');
+        if (enabledEl) enabledEl.checked = false;
+        if (codeEl) codeEl.value = '';
+      }
+      renderStatus();
     }
 
     function isOnline() {
@@ -369,7 +859,9 @@
           ? '上传'
           : cfg.lastDirection === 'download'
             ? '下载'
-            : '已是最新';
+            : cfg.lastDirection === 'merge'
+              ? '已合并'
+              : '已是最新';
         statusEl.textContent = `上次同步：${formatTimestamp(cfg.lastSyncAt)} · ${dirText}`;
         statusEl.dataset.state = 'ok';
         return;
@@ -399,7 +891,15 @@
       }
     }
 
-    async function applyRemoteState(remote, localData, config, now, conflictResolved = false) {
+    async function applyRemoteState(remote, localData, config, now, optsOrConflict = false) {
+      const applyOpts = isPlainObject(optsOrConflict)
+        ? optsOrConflict
+        : { direction: 'download', conflictResolved: Boolean(optsOrConflict), saveBase: true, persistConfig: true };
+      const direction = applyOpts.direction || 'download';
+      const conflictResolved = Boolean(applyOpts.conflictResolved);
+      const saveBase = applyOpts.saveBase !== false;
+      const persistConfig = applyOpts.persistConfig !== false;
+
       const validation = validateRemoteData(remote?.data);
       if (!validation.ok) {
         return { ok: false, error: validation.error };
@@ -412,7 +912,7 @@
 
       await backupLocalState(localData, config.deviceId, now);
 
-      const remoteData = remote.data;
+      const remoteData = collectLocalData(remote.data);
       isApplyingRemote = true;
       try {
         for (const field of SYNC_FIELDS) {
@@ -428,7 +928,8 @@
         if (typeof model.saveAllUserData === 'function') {
           await model.saveAllUserData();
         }
-        // Keep guard across a microtask so async zhongri-study-data-changed emits do not echo-push.
+        // Keep guard across microtasks so async zhongri-study-data-changed emits do not echo-push.
+        await Promise.resolve();
         await Promise.resolve();
       } catch (_) {
         for (const field of SYNC_FIELDS) {
@@ -445,6 +946,7 @@
         if (typeof model.saveAllUserData === 'function') {
           try {
             await model.saveAllUserData();
+            await Promise.resolve();
             await Promise.resolve();
           } catch (_) {
             rollbackSaved = false;
@@ -466,27 +968,40 @@
       try { view?.resetWordbankRenderer?.(); } catch (_) {}
       try { view?.renderBookSelector?.(); } catch (_) {}
 
-      const appliedHash = computeHash(collectLocalData(model));
+      const appliedData = collectLocalData(model);
+      const appliedHash = computeHash(appliedData);
       const remoteUpdatedAt = typeof remote.updatedAt === 'number' ? remote.updatedAt : now;
       const conflictMessage = '检测到另一台设备更新的数据，将以云端为准，本地已备份';
       lastError = '';
-      saveConfig({
-        lastSyncAt: now,
-        lastDirection: 'download',
-        localUpdatedAt: remoteUpdatedAt,
-        lastSyncedHash: appliedHash
-      });
+      if (saveBase) {
+        writeBaseSnapshot(appliedData);
+      }
+      if (persistConfig) {
+        saveConfig({
+          lastSyncAt: now,
+          lastDirection: direction,
+          localUpdatedAt: remoteUpdatedAt,
+          lastSyncedHash: appliedHash
+        });
+      }
       if (conflictResolved) {
         try { getWin()?.showToast?.(conflictMessage); } catch (_) {}
       }
 
       return {
         ok: true,
-        direction: 'download',
+        direction,
         updatedAt: remoteUpdatedAt,
         ...(conflictResolved ? { conflictResolved: true, conflictMessage } : {})
       };
     }
+
+    const parseVersionHeader = res => {
+      const raw = res?.headers?.get?.('X-Sync-Version');
+      if (raw == null) return null;
+      const n = Number(raw);
+      return Number.isInteger(n) && n >= 0 ? n : null;
+    };
 
     async function requestJson(url, init) {
       const fetchFn = getFetch();
@@ -539,6 +1054,10 @@
         return { ok: false, skipped: true, reason: 'model_not_ready' };
       }
 
+      const myEpoch = syncEpoch;
+      const isAborted = () => myEpoch !== syncEpoch;
+      const abortedResult = () => ({ ok: false, skipped: true, reason: 'disconnected' });
+
       isSyncing = true;
       lastError = '';
       renderStatus('syncing');
@@ -555,6 +1074,7 @@
           method: 'GET',
           headers: authHeaders
         });
+        if (isAborted()) return abortedResult();
         if (getResult.networkError) {
           lastError = getResult.networkError;
           return { ok: false, error: lastError };
@@ -563,16 +1083,156 @@
         const { res: getRes, body: getBody } = getResult;
         let hasRemote = false;
         let remoteState = null;
+        let remoteVersion = null;
 
         if (getRes.status === 404) {
           hasRemote = false;
         } else if (getRes.ok && isPlainObject(getBody)) {
           hasRemote = true;
           remoteState = getBody;
+          remoteVersion = parseVersionHeader(getRes);
         } else {
           lastError = mapHttpError(getRes.status, getBody);
           return { ok: false, error: lastError };
         }
+
+        const performMergeAndPush = async ({
+          currentLocal,
+          curRemote,
+          curRemoteHash,
+          curRemoteVersion
+        }) => {
+          const baseSnapshot = readBaseSnapshot();
+          let activeRemote = curRemote;
+          let activeRemoteHash = curRemoteHash;
+          let activeRemoteVersion = curRemoteVersion;
+
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const merged = mergeSyncData(currentLocal, collectLocalData(activeRemote.data), {
+              base: baseSnapshot,
+              localUpdatedAt: config.localUpdatedAt || 0,
+              remoteUpdatedAt: typeof activeRemote.updatedAt === 'number' ? activeRemote.updatedAt : 0
+            });
+            const mergedHash = computeHash(merged);
+            let finalTs = Math.max(config.localUpdatedAt || 0, activeRemote.updatedAt || 0, now);
+
+            if (mergedHash !== activeRemoteHash) {
+              const buildMergePut = ts => ({
+                method: 'PUT',
+                headers: {
+                  ...authHeaders,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  data: merged,
+                  updatedAt: ts,
+                  deviceId: config.deviceId,
+                  ...(activeRemoteVersion !== null ? { baseVersion: activeRemoteVersion } : {})
+                })
+              });
+
+              let putTs = Math.max(now, config.localUpdatedAt || 0, (activeRemote.updatedAt || 0) + 1);
+              let putResObj = await requestJson(stateUrl, buildMergePut(putTs));
+              if (isAborted()) return abortedResult();
+              if (putResObj.networkError) {
+                lastError = putResObj.networkError;
+                return { ok: false, error: lastError };
+              }
+              if (
+                putResObj.res.status === 400 &&
+                putResObj.body?.error === 'invalid_updated_at' &&
+                putTs > now
+              ) {
+                putTs = now;
+                putResObj = await requestJson(stateUrl, buildMergePut(putTs));
+                if (isAborted()) return abortedResult();
+                if (putResObj.networkError) {
+                  lastError = putResObj.networkError;
+                  return { ok: false, error: lastError };
+                }
+              }
+
+              const { res: mPutRes, body: mPutBody } = putResObj;
+              if (mPutRes.status === 409 && attempt < 2) {
+                let nextRemote = isPlainObject(mPutBody) && isPlainObject(mPutBody.data) ? mPutBody : null;
+                let nextVersion = parseVersionHeader(mPutRes);
+                if (!nextRemote) {
+                  const retryGet = await requestJson(stateUrl, { method: 'GET', headers: authHeaders });
+                  if (isAborted()) return abortedResult();
+                  if (retryGet.networkError) {
+                    lastError = retryGet.networkError;
+                    return { ok: false, error: lastError };
+                  }
+                  if (!retryGet.res.ok || !isPlainObject(retryGet.body)) {
+                    lastError = mapHttpError(retryGet.res.status, retryGet.body);
+                    return { ok: false, error: lastError };
+                  }
+                  nextRemote = retryGet.body;
+                  nextVersion = parseVersionHeader(retryGet.res);
+                }
+                const checkNext = validateRemoteData(nextRemote.data);
+                if (!checkNext.ok) {
+                  lastError = checkNext.error;
+                  return { ok: false, error: lastError };
+                }
+                activeRemote = nextRemote;
+                activeRemoteHash = computeHash(collectLocalData(nextRemote.data));
+                activeRemoteVersion = nextVersion;
+                continue;
+              }
+
+              if (!mPutRes.ok) {
+                lastError = mapHttpError(mPutRes.status, mPutBody);
+                return { ok: false, error: lastError };
+              }
+              finalTs = putTs;
+            }
+
+            if (isAborted()) return abortedResult();
+
+            const latestLocal = collectLocalData(model);
+            const hadMidFlightEdit = computeHash(latestLocal) !== localHash;
+            const dataToApply = hadMidFlightEdit
+              ? mergeSyncData(latestLocal, merged, {
+                  base: currentLocal,
+                  localUpdatedAt: getConfig().localUpdatedAt || getNow(),
+                  remoteUpdatedAt: finalTs
+                })
+              : merged;
+            const backupSource = hadMidFlightEdit ? latestLocal : currentLocal;
+
+            const applied = await applyRemoteState(
+              { data: dataToApply, updatedAt: finalTs },
+              backupSource,
+              config,
+              now,
+              { direction: 'merge', conflictResolved: false, saveBase: false, persistConfig: false }
+            );
+            if (isAborted()) return abortedResult();
+            if (!applied.ok) {
+              lastError = applied.error;
+              return applied;
+            }
+
+            const latestCfg = getConfig();
+            lastError = '';
+            writeBaseSnapshot(merged);
+            saveConfig({
+              lastSyncAt: now,
+              lastDirection: 'merge',
+              localUpdatedAt: Math.max(latestCfg.localUpdatedAt || 0, finalTs),
+              lastSyncedHash: mergedHash
+            });
+            if (hadMidFlightEdit || computeHash(collectLocalData(model)) !== mergedHash) {
+              pendingResync = true;
+            }
+            try { getWin()?.showToast?.('已合并多设备学习进度'); } catch (_) {}
+            return { ok: true, direction: 'merge', merged: true, updatedAt: finalTs };
+          }
+
+          lastError = mapHttpError(409, null);
+          return { ok: false, error: lastError };
+        };
 
         let remoteHash = '';
         if (hasRemote) {
@@ -619,6 +1279,9 @@
           const remoteTs = hasRemote && typeof remoteState.updatedAt === 'number' ? remoteState.updatedAt : now;
           const latestCfg = getConfig();
           lastError = '';
+          if (hasRemote) {
+            writeBaseSnapshot(localData);
+          }
           saveConfig({
             lastSyncAt: now,
             lastDirection: config.lastDirection || 'noop',
@@ -639,6 +1302,20 @@
           return applied;
         }
 
+        if (action === 'merge') {
+          if (computeHash(collectLocalData(model)) !== localHash) {
+            pendingResync = true;
+            saveConfig({ localUpdatedAt: Math.max(getConfig().localUpdatedAt || 0, getNow()) });
+            return { ok: false, skipped: true, reason: 'local_changed_during_sync' };
+          }
+          return await performMergeAndPush({
+            currentLocal: localData,
+            curRemote: remoteState,
+            curRemoteHash: remoteHash,
+            curRemoteVersion: remoteVersion
+          });
+        }
+
         const buildPutRequest = (ts) => ({
           method: 'PUT',
           headers: {
@@ -648,12 +1325,14 @@
           body: JSON.stringify({
             data: localData,
             updatedAt: ts,
-            deviceId: config.deviceId
+            deviceId: config.deviceId,
+            ...(remoteVersion !== null ? { baseVersion: remoteVersion } : {})
           })
         });
 
         let putUpdatedAt = Math.max(now, config.localUpdatedAt || 0);
         let putResult = await requestJson(stateUrl, buildPutRequest(putUpdatedAt));
+        if (isAborted()) return abortedResult();
         if (putResult.networkError) {
           lastError = putResult.networkError;
           return { ok: false, error: lastError };
@@ -667,6 +1346,7 @@
           saveConfig({ localUpdatedAt: now });
           putUpdatedAt = now;
           putResult = await requestJson(stateUrl, buildPutRequest(putUpdatedAt));
+          if (isAborted()) return abortedResult();
           if (putResult.networkError) {
             lastError = putResult.networkError;
             return { ok: false, error: lastError };
@@ -678,6 +1358,7 @@
           const latestCfg = getConfig();
           const mergedLocalUpdatedAt = Math.max(latestCfg.localUpdatedAt || 0, putUpdatedAt);
           lastError = '';
+          writeBaseSnapshot(localData);
           saveConfig({
             lastSyncAt: now,
             lastDirection: 'upload',
@@ -692,11 +1373,13 @@
 
         if (putRes.status === 409) {
           let conflictRemote = isPlainObject(putBody) && isPlainObject(putBody.data) ? putBody : null;
+          let conflictVersion = parseVersionHeader(putRes);
           if (!conflictRemote) {
             const retryGet = await requestJson(stateUrl, {
               method: 'GET',
               headers: authHeaders
             });
+            if (isAborted()) return abortedResult();
             if (retryGet.networkError) {
               lastError = retryGet.networkError;
               return { ok: false, error: lastError };
@@ -706,11 +1389,25 @@
               return { ok: false, error: lastError };
             }
             conflictRemote = retryGet.body;
+            conflictVersion = parseVersionHeader(retryGet.res);
           }
           if (computeHash(collectLocalData(model)) !== localHash) {
             pendingResync = true;
             saveConfig({ localUpdatedAt: Math.max(getConfig().localUpdatedAt || 0, getNow()) });
             return { ok: false, skipped: true, reason: 'local_changed_during_sync' };
+          }
+          if (config.lastSyncedHash) {
+            const checkConflict = validateRemoteData(conflictRemote.data);
+            if (!checkConflict.ok) {
+              lastError = checkConflict.error;
+              return { ok: false, error: lastError };
+            }
+            return await performMergeAndPush({
+              currentLocal: localData,
+              curRemote: conflictRemote,
+              curRemoteHash: computeHash(collectLocalData(conflictRemote.data)),
+              curRemoteVersion: conflictVersion
+            });
           }
           const applied = await applyRemoteState(conflictRemote, localData, config, now, true);
           if (!applied.ok) lastError = applied.error;
@@ -725,7 +1422,7 @@
       } finally {
         isSyncing = false;
         renderStatus();
-        if (pendingResync) {
+        if (pendingResync && !isAborted()) {
           pendingResync = false;
           if (debounceTimer) {
             clearTimeout(debounceTimer);
@@ -967,6 +1664,7 @@
       DEFAULT_ENDPOINT,
       CONFIG_STORAGE_KEY,
       LOCAL_BACKUP_KEY,
+      BASE_SNAPSHOT_KEY,
       SYNC_FIELDS,
       generateSyncCode,
       isValidSyncCode,
@@ -976,9 +1674,12 @@
       isLocalDataEmpty,
       collectLocalData,
       validateRemoteData,
+      mergeSyncData,
       decideSyncAction,
       getConfig,
       saveConfig,
+      markLocalDirty,
+      disconnectAndClear,
       syncNow,
       bindUI,
       installLifecycle

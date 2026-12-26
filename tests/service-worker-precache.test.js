@@ -132,20 +132,26 @@ test('P1-1/P1-2: install 预缓存壳层资源与全部 wordbanks/ 清单分片�
     assert.ok(precacheBuckets.length >= 1);
     const cachedUrls = precacheBuckets.flatMap(bucket => [...bucket.keys()]);
 
-    const { WORD_BANK_ASSETS } = require('../wordbanks/assets.js');
+    const { WORD_BANK_ASSETS, WORD_BANK_LANG_ASSETS } = require('../wordbanks/assets.js');
+    assert.ok(WORD_BANK_LANG_ASSETS.ja.length > 0, '日语分片列表不应为空');
+    assert.ok(WORD_BANK_LANG_ASSETS.en.length > 0, '英语分片列表不应为空');
     const requiredWordbanks = [
         './wordbanks/assets.js',
         './wordbanks/finalize.js',
         './wordbanks/ja-001.js',
-        './wordbanks/ja-007.js',
         './wordbanks/en-001.js',
-        './wordbanks/en-008.js',
         './wordbanks/word-sets.js',
         ...WORD_BANK_ASSETS
     ];
     for (const resource of new Set(requiredWordbanks)) {
         const expectedUrl = new URL(resource, 'https://example.test/app/').href;
         assert.ok(cachedUrls.includes(expectedUrl), `预缓存应包含词库资源 ${resource}`);
+    }
+    for (const absUrl of cachedUrls) {
+        if (!absUrl.startsWith('https://example.test/app/')) continue;
+        const relPath = absUrl.slice('https://example.test/app/'.length).split('?')[0];
+        if (!relPath) continue;
+        assert.equal(fs.existsSync(relPath), true, `预缓存资源必须在磁盘上真实存在: ${relPath}`);
     }
 
     const html = fs.readFileSync('index.html', 'utf8');

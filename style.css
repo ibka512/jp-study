@@ -10365,3 +10365,51 @@ body[data-theme="dark"] .wb-c-editorial-wm {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Dark Mode WCAG AA Contrast & Surface Hierarchy Calibration
+   Uses existing semantic tokens / color-mix only (no hardcoded hex values).
+   ========================================================================== */
+body[data-theme="dark"] .home-range-prefix,
+body[data-theme="dark"] .home-mode-card:not(.home-mode-featured) .home-mode-copy small,
+body[data-theme="dark"] #quick-sprint-sub,
+body[data-theme="dark"] .daily-goal-pill:not(.active),
+body[data-theme="dark"] .checkin-stamp-cell:not(.is-stamped):not(.is-today):not(.is-future),
+body[data-theme="dark"] .rail-cmd-btn,
+body[data-theme="dark"] .sh-today-pill:not(.is-goal-done) {
+  color: var(--on-surface-variant);
+}
+
+body[data-theme="dark"] .checkin-stamp-cell.is-future {
+  opacity: 1;
+  color: var(--text-muted);
+  border-color: var(--outline-strong);
+}
+
+body[data-theme="dark"] .seal-item:not(.is-unlocked) {
+  opacity: 1;
+}
+
+body[data-theme="dark"] .seal-item:not(.is-unlocked) .seal-stamp {
+  color: var(--on-surface-variant);
+  border-color: var(--outline-strong);
+}
+
+body[data-theme="dark"] .seal-item:not(.is-unlocked) .seal-name {
+  color: var(--text-muted);
+}
+
+body[data-theme="dark"] #prog-txt-kanji span,
+body[data-theme="dark"] #prog-txt-kana span,
+body[data-theme="dark"] #prog-txt-meaning span {
+  opacity: 1 !important;
+  color: var(--text-muted);
+}
+
+body[data-theme="dark"] #study-area .btn-action:disabled {
+  opacity: 0.56;
+}
+
+body[data-theme="dark"] .vt-seg-rule {
+  background-color: color-mix(in srgb, var(--vt-seg-color, var(--primary)) 54%, transparent);
+}

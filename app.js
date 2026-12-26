@@ -1467,7 +1467,9 @@ window.toggleModal = (id, show) => {
 
         // 3. 焦点归还：当所有弹窗都关闭时，将焦点还给触发弹窗的原元素
         if (document.querySelectorAll('.modal-overlay.active').length === 0 && previousFocusElement) {
-            previousFocusElement.focus();
+            if (previousFocusElement.isConnected && typeof previousFocusElement.focus === 'function') {
+                previousFocusElement.focus({ preventScroll: true });
+            }
             previousFocusElement = null;
         }
     }
@@ -2024,8 +2026,33 @@ const EditorialWorkspace = {
             });
         }
         if (input) {
-            input.addEventListener('input', () => {
+            let cmdComposing = false;
+            let cmdDebounceTimer = null;
+            const flushCmdSearch = () => {
+                if (cmdDebounceTimer) {
+                    clearTimeout(cmdDebounceTimer);
+                    cmdDebounceTimer = null;
+                }
                 this.renderCommandPalette(input.value);
+            };
+            input.addEventListener('compositionstart', () => {
+                cmdComposing = true;
+                if (cmdDebounceTimer) {
+                    clearTimeout(cmdDebounceTimer);
+                    cmdDebounceTimer = null;
+                }
+            });
+            input.addEventListener('compositionend', () => {
+                cmdComposing = false;
+                flushCmdSearch();
+            });
+            input.addEventListener('input', (e) => {
+                if (cmdComposing || e?.isComposing) return;
+                if (cmdDebounceTimer) clearTimeout(cmdDebounceTimer);
+                cmdDebounceTimer = setTimeout(() => {
+                    cmdDebounceTimer = null;
+                    this.renderCommandPalette(input.value);
+                }, 140);
             });
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'ArrowDown') {
@@ -9051,7 +9078,7 @@ void card.offsetWidth;
       this._wordbankLayoutDirty = true;
   },
 
-  resetWordbankRenderer() {
+  resetWordbankRenderer({ preserveScroll = false } = {}) {
       this.invalidateWordbankLayout();
       let searchInputEl = this.getEl('wb-search-input');
       let searchQuery = searchInputEl ? searchInputEl.value.trim().toLowerCase() : '';
@@ -9069,10 +9096,12 @@ void card.offsetWidth;
                   : '轻触卡片查看详情')
               : '没有符合条件的词条';
       }
-      window.scrollTo({
-          top: 0,
-          behavior: 'auto'
-      });
+      if (!preserveScroll) {
+          window.scrollTo({
+              top: 0,
+              behavior: 'auto'
+          });
+      }
 
       Model.state.renderedStartIndex = -1;
       Model.state.renderedEndIndex = -1;
@@ -9156,7 +9185,36 @@ void card.offsetWidth;
         grid.innerHTML = `<div class="wordbank-empty">
             <strong>没有匹配的词条</strong>
             <span>试试其他关键词，或调整上方筛选。</span>
+            <button type="button" id="btn-wb-empty-reset" class="btn-outline wordbank-empty-reset-btn">清空搜索与筛选</button>
         </div>`;
+        const resetBtn = grid.querySelector('#btn-wb-empty-reset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                Hardware.playSound('click');
+                Hardware.vibrate(10);
+                const searchInputEl = this.getEl('wb-search-input');
+                const clearBtn = this.getEl('wb-search-clear');
+                if (searchInputEl) searchInputEl.value = '';
+                if (clearBtn) clearBtn.hidden = true;
+                const folderSel = this.getEl('wb-folder-filter');
+                if (folderSel && folderSel.value !== 'all') {
+                    folderSel.value = 'all';
+                    folderSel.dispatchEvent(new Event('facade-update'));
+                }
+                const lang = Model.state.currentLangMode === 'en' ? 'en' : 'ja';
+                ['level', 'difficulty'].forEach((kind) => {
+                    const sel = this.getEl(kind === 'level' ? 'wb-level-filter' : 'wb-difficulty-filter');
+                    if (sel && sel.value !== '') {
+                        sel.value = '';
+                        if (typeof SETTINGS_STORE !== 'undefined') {
+                            SETTINGS_STORE.set(`wordbank_${kind}_${lang}`, '');
+                        }
+                        sel.dispatchEvent(new Event('facade-update'));
+                    }
+                });
+                this.resetWordbankRenderer();
+            });
+        }
         Model.state.renderedStartIndex = -1;
         Model.state.renderedEndIndex = -1;
         grid.style.paddingTop = '0px'; grid.style.paddingBottom = '0px';
@@ -9793,7 +9851,7 @@ setupVirtualScroll() {
           Hardware.vibrate(10);
           window.toggleModal('detail-overlay', false);
           if (document.getElementById('tab-wordbank').classList.contains('active')) {
-              View.resetWordbankRenderer();
+              View.resetWordbankRenderer({ preserveScroll: true });
           }
       }
   },
@@ -9804,7 +9862,7 @@ setupVirtualScroll() {
             if(e.target === ov) {
                 Hardware.vibrate(10);
                 window.toggleModal(ov.id, false);
-                if (ov.id === 'detail-overlay' && document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer(); }
+                if (ov.id === 'detail-overlay' && document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer({ preserveScroll: true }); }
             }
         });
     });
@@ -10515,12 +10573,39 @@ if (testVibrateBtn) {
             searchClearBtn.hidden = !searchInput.value.trim();
         }
     };
+    let wbSearchTimer = null;
     if (searchInput) {
-        syncSearchClear();
-        searchInput.addEventListener('input', () => {
-            syncSearchClear();
+        let wbSearchComposing = false;
+        const flushWordbankSearch = () => {
+            if (wbSearchTimer) {
+                clearTimeout(wbSearchTimer);
+                wbSearchTimer = null;
+            }
             if (Model.state.batchMode) Controller.toggleBatchMode();
             View.resetWordbankRenderer();
+        };
+        syncSearchClear();
+        searchInput.addEventListener('compositionstart', () => {
+            wbSearchComposing = true;
+            if (wbSearchTimer) {
+                clearTimeout(wbSearchTimer);
+                wbSearchTimer = null;
+            }
+        });
+        searchInput.addEventListener('compositionend', () => {
+            wbSearchComposing = false;
+            syncSearchClear();
+            flushWordbankSearch();
+        });
+        searchInput.addEventListener('input', (e) => {
+            syncSearchClear();
+            if (wbSearchComposing || e?.isComposing) return;
+            if (wbSearchTimer) clearTimeout(wbSearchTimer);
+            wbSearchTimer = setTimeout(() => {
+                wbSearchTimer = null;
+                if (Model.state.batchMode) Controller.toggleBatchMode();
+                View.resetWordbankRenderer();
+            }, 140);
         });
         searchInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -10532,9 +10617,14 @@ if (testVibrateBtn) {
         searchClearBtn.addEventListener('click', () => {
             Hardware.playSound('click');
             Hardware.vibrate(10);
+            if (wbSearchTimer) {
+                clearTimeout(wbSearchTimer);
+                wbSearchTimer = null;
+            }
             searchInput.value = '';
             syncSearchClear();
-            searchInput.dispatchEvent(new Event('input'));
+            if (Model.state.batchMode) Controller.toggleBatchMode();
+            View.resetWordbankRenderer();
             searchInput.focus();
         });
     }
@@ -11081,7 +11171,7 @@ if (testVibrateBtn) {
             { confirmLabel: '完全重置', danger: true, allowHTML: true }
         );
     });
-    View.getEl('detail-close').addEventListener('click', () => { Hardware.haptic('sheetClose'); window.toggleModal('detail-overlay', false); if (document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer(); } });
+    View.getEl('detail-close').addEventListener('click', () => { Hardware.haptic('sheetClose'); window.toggleModal('detail-overlay', false); if (document.getElementById('tab-wordbank').classList.contains('active')) { View.resetWordbankRenderer({ preserveScroll: true }); } });
     View.getEl('detail-edit')?.addEventListener('click', () => {
         Hardware.playSound('click', { haptic: 'sheetOpen' });
         const realIdx = Model.state.detailArray[Model.state.activeDetailIdx];
@@ -15280,7 +15370,9 @@ if (testVibrateBtn) {
       View.getEl('dt-kana').lang = dtWordEl.lang;
 
       if (isEnDetail) {
-          if (dtLen >= 14) dtWordEl.style.fontSize = '1.8rem';
+          if (dtLen >= 24) dtWordEl.style.fontSize = 'clamp(1.2rem, 4.6vw, 1.8rem)';
+          else if (dtLen >= 15) dtWordEl.style.fontSize = 'clamp(1.35rem, 5vw, 1.95rem)';
+          else if (dtLen >= 14) dtWordEl.style.fontSize = '1.8rem';
           else if (dtLen >= 11) dtWordEl.style.fontSize = '2.2rem';
           else if (dtLen >= 8) dtWordEl.style.fontSize = '2.8rem';
           else if (dtLen >= 5) dtWordEl.style.fontSize = '3.5rem';

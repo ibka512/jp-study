@@ -53,7 +53,7 @@
 
   --on-surface: #1b1917;
   --on-surface-variant: #4f4a43;
-  --text-muted: #6f685e;
+  --text-muted: #5d564d;
   --text-faint: #989084;
 
   --outline: rgba(27, 25, 23, 0.10);
@@ -75,15 +75,11 @@
   --accent-green-soft: #e5f2ea;
   --on-accent-green: #ffffff;
   --accent-orange: #b5731a;
-  --accent-orange-lip: #8e5810;
   --accent-orange-soft: #f9eed9;
-  --on-accent-orange: #ffffff;
   --accent-red: #c43c2e;
   --accent-red-lip: #992a20;
   --accent-red-soft: #fae7e4;
   --on-accent-red: #ffffff;
-  --accent-blue: #266099;
-  --accent-blue-soft: #e6eff8;
   --accent-gold: #c2831d;
 
   /* Part-of-Speech Mineral Paper Palette (Day — Distinct & High-Contrast Readable) */
@@ -104,16 +100,6 @@
   --pos-other-bg: #f1ede6;
   --pos-other-accent: #73685a;
 
-  /* Backward-compatible POS aliases */
-  --bg-noun: var(--pos-noun-bg);
-  --bg-verb: var(--pos-verb-bg);
-  --bg-adj: var(--pos-adj-bg);
-  --bg-adj-na: var(--pos-adj-na-bg);
-  --bg-adv: var(--pos-adv-bg);
-  --bg-pronoun: var(--pos-pronoun-bg);
-  --bg-func: var(--pos-func-bg);
-  --bg-other: var(--pos-other-bg);
-
   /* Differentiated Radii by Role (Compact chips -> Index cards -> Hero leaf) */
   --radius-xs: 6px;
   --radius-sm: 8px;
@@ -121,13 +107,6 @@
   --radius-lg: 14px;
   --radius-xl: 18px;
   --radius-full: 9999px;
-
-  /* Spacing Scale */
-  --space-xs: 6px;
-  --space-sm: 10px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
 
   /* Restrained Ring-First Paper Elevation (Claude Editorial Depth) */
   --shadow-xs: 0 1px 2px rgba(27, 25, 23, 0.035);
@@ -149,7 +128,6 @@
   --dur-fast: 120ms;
   --dur-press: 140ms;
   --dur-med: 180ms;
-  --dur-slow: 250ms;
   --dur-sheet: 360ms;
   --dur-toast: 340ms;
 
@@ -214,7 +192,7 @@ body[data-theme="dark"] {
 
   --on-surface: #f0ede4;
   --on-surface-variant: #b8b4a8;
-  --text-muted: #8f8b80;
+  --text-muted: #a8a397;
   --text-faint: #6b685f;
 
   --outline: rgba(240, 237, 228, 0.10);
@@ -234,15 +212,11 @@ body[data-theme="dark"] {
   --accent-green-soft: rgba(92, 196, 139, 0.15);
   --on-accent-green: #091d13;
   --accent-orange: #e5b55c;
-  --accent-orange-lip: #b58228;
   --accent-orange-soft: rgba(229, 181, 92, 0.15);
-  --on-accent-orange: #241705;
   --accent-red: #eb746a;
   --accent-red-lip: #b84238;
   --accent-red-soft: rgba(235, 116, 106, 0.15);
   --on-accent-red: #240907;
-  --accent-blue: #72b0ee;
-  --accent-blue-soft: rgba(114, 176, 238, 0.15);
   --accent-gold: #e5b55c;
 
   --pos-noun-bg: #192634;
@@ -261,15 +235,6 @@ body[data-theme="dark"] {
   --pos-func-accent: #5ec5c9;
   --pos-other-bg: #25221e;
   --pos-other-accent: #afa394;
-
-  --bg-noun: var(--pos-noun-bg);
-  --bg-verb: var(--pos-verb-bg);
-  --bg-adj: var(--pos-adj-bg);
-  --bg-adj-na: var(--pos-adj-na-bg);
-  --bg-adv: var(--pos-adv-bg);
-  --bg-pronoun: var(--pos-pronoun-bg);
-  --bg-func: var(--pos-func-bg);
-  --bg-other: var(--pos-other-bg);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
@@ -330,7 +295,7 @@ body[data-palette="terracotta"] {
 
   --on-surface: #201713;
   --on-surface-variant: #57473e;
-  --text-muted: #78665b;
+  --text-muted: #635349;
   --text-faint: #a19084;
 
   --outline: rgba(32, 23, 19, 0.11);
@@ -384,7 +349,7 @@ body[data-palette="terracotta"][data-theme="dark"] {
 
   --on-surface: #f2ebe3;
   --on-surface-variant: #b7a89c;
-  --text-muted: #928277;
+  --text-muted: #ab9b8f;
   --text-faint: #6c5f56;
 
   --outline: rgba(242, 235, 227, 0.11);
@@ -445,7 +410,7 @@ body[data-palette="swiss"] {
 
   --on-surface: #121212;
   --on-surface-variant: #444440;
-  --text-muted: #66655f;
+  --text-muted: #565550;
   --text-faint: #8f8d85;
 
   --outline: rgba(18, 18, 18, 0.13);
@@ -499,7 +464,7 @@ body[data-palette="swiss"][data-theme="dark"] {
 
   --on-surface: #f2f2ef;
   --on-surface-variant: #a8a8a3;
-  --text-muted: #84847e;
+  --text-muted: #a0a099;
   --text-faint: #61615c;
 
   --outline: rgba(242, 242, 239, 0.12);

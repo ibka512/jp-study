@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/版本-V9.2-a63e26?style=flat-square" alt="版本 V9.2" />
     <img src="https://img.shields.io/badge/词库规模-12,036_词_(日_5,906_·_英_6,130)-1b4d3e?style=flat-square" alt="词库规模 12036 词" />
     <img src="https://img.shields.io/badge/Android-Capacitor_8-2e6699?style=flat-square" alt="Android Capacitor 8" />
-    <img src="https://img.shields.io/badge/自动化测试-264_Node_+_72_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
+    <img src="https://img.shields.io/badge/自动化测试-267_Node_+_72_Python_+_Smoke-277c54?style=flat-square" alt="自动化测试" />
   </p>
 
   <p>
@@ -225,7 +225,7 @@ jp-study/
 ├── scripts/                    # 资产同步、字体/图标子集、Chromium 冒烟测试、Android 打包脚本
 ├── sync-worker/                # 云同步后端（Cloudflare Worker + Durable Object + 令牌桶限流）
 ├── tools/                      # Python 词库编译器、例句补全、词根与语义桥生成、审校工具
-├── tests/                      # 264 项 Node.js 单元测试 + 72 项 Python 单元测试
+├── tests/                      # 267 项 Node.js 单元测试 + 72 项 Python 单元测试
 ├── evals/                      # 回归验收用例集与通过率记录
 └── docs/                       # 工程文档与实机界面截图（screenshots/）
 ```
@@ -256,7 +256,7 @@ python3 -m http.server 8080
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `npm test` | 运行全部 **264 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归、词根语义桥、横屏工作台与动力系统等） |
+| `npm test` | 运行全部 **267 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归、词根语义桥、横屏工作台与动力系统等） |
 | `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **72 项** Python 词库编译与数据工具单元测试（含语义桥生成校验） |
 | `npm run test:smoke` | 启动本地服务并运行真机 Chromium 端到端冒烟测试（首页、12,036 词审计、语速、结算小票、桌面端布局） |
 | `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 51 项） |
@@ -272,7 +272,7 @@ python3 -m http.server 8080
 
 1. **缓存版本同步**：修改 `index.html` 中任何本地 CSS / JS 查询版本号后，务必递增 `sw.js` 中的 `CACHE_NAME` 并运行 `npm run sync:assets && npm run check:assets`。
 2. **离线字体同步**：在界面中新增此前未出现过的汉字时，运行 `npm run fonts:zh:build` 并更新 `vendor/zh-ming.css` 版本号；新增 Material Symbols 图标时运行 `npm run icons:build`。
-3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（264 项，262 过 + 2 跳过）、Python 单测（72 项，含 2 项跳过）与 `npm run test:smoke` 全绿。
+3. **零回归底线**：提交前保持 `npm run check:assets`、`npm test`（267 项，265 过 + 2 跳过）、Python 单测（72 项，含 2 项跳过）与 `npm run test:smoke` 全绿。
 
 ---
 

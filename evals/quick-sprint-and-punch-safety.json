@@ -1,0 +1,7 @@
+{
+  "name": "速刷状态隔离、长按打卡安全与学习日统计回归防护",
+  "why": "2026-12-26 Carbon 终验发现 4 个缺陷：(1) Commit 32b66da 误把 isQuickSprint 块注入 #btn-long-press 的 punchTimer 导致 ReferenceError；(2) btn-exit-study 未重置 isQuickSprint；(3) startQuickSprint 未过滤 resolved/零错错题本记录；(4) getStudiedDateSet 未纳入 motivationState.dailyCounts 导致筛选/错题/弱词练习天丢失连击与印谱",
+  "cmd": "node --test tests/motivation-store.test.js",
+  "expect_exit": 0,
+  "timeout": 60
+}

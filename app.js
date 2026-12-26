@@ -4375,6 +4375,14 @@ const Model = {
           const parsed = this.parseLocalDate(log.review);
           if (parsed) dates.add(this.formatLocalDateKey(parsed));
       });
+      const dailyCounts = this.getMotivationState?.()?.dailyCounts;
+      if (dailyCounts && typeof dailyCounts === 'object') {
+          Object.entries(dailyCounts).forEach(([dateKey, count]) => {
+              if (!(Number(count) > 0)) return;
+              const parsed = this.parseLocalDate(dateKey);
+              if (parsed) dates.add(this.formatLocalDateKey(parsed));
+          });
+      }
       return dates;
   },
 
@@ -9791,6 +9799,7 @@ setupVirtualScroll() {
         Model.state.studySessionId = (Model.state.studySessionId || 0) + 1;
         Model.state.isAnimating = false;
         Model.state.isWrongBookPractice = false;
+        Model.state.isQuickSprint = false;
         Model.state.lastTypingSuggestedRating = null;
         Model.state.mode = 'none';
         if (typeof VisibleTypingUI?.detach === 'function') {
@@ -10592,28 +10601,7 @@ if (testVibrateBtn) {
                 clearPunch();
                 Hardware.playDingDong();
                 Hardware.haptic('celebration');
-                if (Model.state.isQuickSprint) {
-        const sprintIndices = [...new Set(Model.state.studyQueue)];
-        const sprintLabel = groupLabel || '3 分钟速刷';
-        const todayStr = new Date().toLocaleDateString('zh-CN');
-        Model.state.isQuickSprint = false;
-        const exist = Model.records.findIndex(x => x.date === todayStr && x.group === sprintLabel && x.type === 'pendulum');
-        if (exist === -1) {
-            Model.records.unshift({ date: todayStr, group: sprintLabel, type: 'pendulum' });
-            Model.saveRecords();
-        }
-        View.getEl('btn-exit-study')?.click();
-        this.showStudySummary({
-            mode: finishedMode,
-            title: '速刷完成',
-            subtitle: sprintLabel,
-            totalWords: sprintIndices.length,
-            allowNextGroup: false
-        });
-        return;
-    }
-
-    let t = new Date().toLocaleDateString('zh-CN');
+                let t = new Date().toLocaleDateString('zh-CN');
                 Model.records.push({ date: t, type: 'daily_punch' });
                 Model.saveRecords();
                 View.renderDashboard();
@@ -12786,6 +12774,8 @@ if (testVibrateBtn) {
         if (picked.length < targetCount && Model.wrongBook && typeof Model.wrongBook === 'object') {
             for (const wordId of Object.keys(Model.wrongBook)) {
                 if (picked.length >= targetCount) break;
+                const rec = Model.wrongBook[wordId];
+                if (!rec || !(Number(rec.totalWrong) > 0) || rec.status === 'resolved') continue;
                 const w = Model.getWordById ? Model.getWordById(wordId) : null;
                 if (w) addIdx(Model.db.indexOf(w));
             }

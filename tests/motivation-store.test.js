@@ -224,3 +224,70 @@ test('motivation-store: saveMotivationState 触发 study:data-changed 通知云�
     Model.incrementTodayProgress(1);
     assert.equal(emitted, 1);
 });
+
+test('motivation-store: 提前退出速刷重置 isQuickSprint，且长按打卡 punchTimer 不含 isQuickSprint 崩溃分支', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const appSrc = fs.readFileSync(path.resolve(__dirname, '../app.js'), 'utf8');
+
+    // 1. punchTimer 回调内绝不能混入 finishPendulum 的 isQuickSprint 代码块（避免 ReferenceError: groupLabel is not defined）
+    const punchMatch = appSrc.match(/punchTimer\s*=\s*setTimeout\(\(\)\s*=>\s*\{([\s\S]*?)\},\s*1500\);/);
+    assert.ok(punchMatch, '未找到 punchTimer 回调');
+    assert.doesNotMatch(punchMatch[1], /isQuickSprint|groupLabel|finishedMode/, 'punchTimer 不得包含 isQuickSprint / 未声明变量');
+
+    // 2. btn-exit-study 回调必须重置 Model.state.isQuickSprint = false
+    const exitMatch = appSrc.match(/View\.getEl\('btn-exit-study'\)\.addEventListener\('click',\s*\(\)\s*=>\s*\{([\s\S]*?)\}\);/);
+    assert.ok(exitMatch, '未找到 btn-exit-study 监听');
+    assert.match(exitMatch[1], /Model\.state\.isQuickSprint\s*=\s*false\s*;/, 'btn-exit-study 必须重置 isQuickSprint');
+});
+
+test('motivation-store: startQuickSprint 跳过 status === resolved 或 totalWrong <= 0 的错题本条目', () => {
+    const { loadApp } = require('./helpers/app-runtime');
+    const { Model, Controller, View } = loadApp();
+    Model.db = [
+        { _id: 'ja-1', lang: 'ja', word: '已解决', kana: 'かいけつ', meaning: '已解决词', folder: '默认词库' },
+        { _id: 'ja-2', lang: 'ja', word: '零错词', kana: 'ぜろ', meaning: '零错词', folder: '默认词库' },
+        { _id: 'ja-3', lang: 'ja', word: '活跃错', kana: 'かつやく', meaning: '活跃错词', folder: '默认词库' },
+        { _id: 'ja-4', lang: 'ja', word: '普通词', kana: 'ふつう', meaning: '普通词', folder: '默认词库' }
+    ];
+    Model.rebuildCombinedDB = () => {};
+    Model._wordByIdMap = new Map(Model.db.map(w => [w._id, w]));
+    Model.state.currentLangMode = 'ja';
+    Model.getDueFsrsCards = () => [];
+    Model.wrongBook = {
+        'ja-1': { totalWrong: 3, status: 'resolved' },
+        'ja-2': { totalWrong: 0, status: 'active' },
+        'ja-3': { totalWrong: 2, status: 'active' }
+    };
+    Controller.getStudyGroup = () => ({ sourceWords: [] });
+    View.showPage = () => {};
+    View.renderStudyCard = () => {};
+    View.updateComboBadge = () => {};
+
+    Controller.startQuickSprint(1);
+    assert.equal(Model.state.studyQueue.length, 1);
+    assert.equal(Model.db[Model.state.studyQueue[0]]._id, 'ja-3');
+});
+
+test('motivation-store: getStudiedDateSet 与 calculateStats 纳入 motivationState.dailyCounts 学习日', () => {
+    const { loadApp } = require('./helpers/app-runtime');
+    const { Model } = loadApp();
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    const todayKey = store.formatDateKey(today);
+    const yesterdayKey = store.formatDateKey(yesterday);
+
+    Model.records = [];
+    Model.fsrsReviewLogs = [];
+    Model.motivationState = store.normalizeState({
+        dailyCounts: { [yesterdayKey]: 10, [todayKey]: 5 }
+    }, today);
+
+    const studied = Model.getStudiedDateSet();
+    assert.ok(studied.has(yesterdayKey), '应包含昨日 dailyCounts 学习日');
+    assert.ok(studied.has(todayKey), '应包含今日 dailyCounts 学习日');
+
+    const stats = Model.calculateStats();
+    assert.equal(stats.totalDays, 2);
+    assert.equal(stats.streak, 2);
+});

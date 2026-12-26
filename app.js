@@ -5820,12 +5820,28 @@ const View = {
       let globalHeader = this.getEl('global-header');
 
       if (pageId === 'study-area') {
+          const wasHidden = studyArea.classList.contains('hidden');
           studyArea.classList.remove('hidden');
+          if (wasHidden) {
+              const reduceMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              studyArea.classList.remove('study-view-enter');
+              if (!reduceMotion) {
+                  void studyArea.offsetWidth;
+                  studyArea.classList.add('study-view-enter');
+                  clearTimeout(this._studyEnterTimer);
+                  this._studyEnterTimer = setTimeout(() => {
+                      studyArea.classList.remove('study-view-enter');
+                  }, 340);
+              }
+          }
           if(bottomNav) bottomNav.style.transform = 'translateY(150%)';
           if(globalHeader) globalHeader.style.transform = 'translateY(-150%)';
       } else {
           VisibleTypingUI.detach();
           VisibleTypingUI.setTemporaryPeek(false);
+          clearTimeout(this._studyEnterTimer);
+          studyArea.classList.remove('study-view-enter');
           studyArea.classList.add('hidden');
           if(bottomNav) bottomNav.style.transform = 'translateY(0)';
           if(globalHeader) globalHeader.style.transform = 'translateY(0)';
@@ -7315,8 +7331,10 @@ const View = {
     const dueCountEl = this.getEl('fsrs-due-count');
     const dueDetailEl = this.getEl('fsrs-due-detail');
     const streakTextEl = this.getEl('fsrs-streak-text');
+    const streakBadgeEl = this.getEl('fsrs-streak-badge');
     if (dueCountEl) dueCountEl.innerText = dueItems.length;
     if (streakTextEl) streakTextEl.innerText = `连续 ${stats.streak || 0} 天`;
+    if (streakBadgeEl) streakBadgeEl.hidden = !(stats.streak > 0);
     if (dueDetailEl) {
         const groups = dueItems.reduce((map, item) => {
             map[item.dimension] = (map[item.dimension] || 0) + 1;
@@ -7324,15 +7342,17 @@ const View = {
         }, {});
         const labels = { kanji: '拼写', spelling: '拼写', reading: '读音', listening: '听力', meaning: '释义' };
         const summary = Object.entries(groups).map(([dimension, count]) => `<span class="fsrs-due-chip">${escapeHTML(labels[dimension] || dimension)}<strong>${count}</strong></span>`).join('');
-        dueDetailEl.innerHTML = summary || '<span class="fsrs-empty-copy"><span class="material-symbols-rounded">task_alt</span>今天没有到期项目，继续保持节奏</span>';
+        dueDetailEl.innerHTML = summary || '<span class="fsrs-empty-copy">今日无到期复习</span>';
     }
     const fsrsStartButton = this.getEl('btn-start-fsrs-review');
-    this.getEl('stats-panel')?.classList.toggle('has-due', dueItems.length > 0);
+    const statsPanel = this.getEl('stats-panel');
+    statsPanel?.classList.toggle('has-due', dueItems.length > 0);
+    statsPanel?.classList.toggle('is-empty', dueItems.length === 0);
     if (fsrsStartButton) {
         fsrsStartButton.disabled = dueItems.length === 0;
         fsrsStartButton.innerHTML = dueItems.length
             ? '<span>开始复习</span>'
-            : '<span>暂无到期复习</span>';
+            : '<span>今日无到期</span>';
     }
     this.renderBookSelector();
     this.renderStudyScope();

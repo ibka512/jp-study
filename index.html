@@ -76,7 +76,7 @@
 <link rel="stylesheet" href="vendor/material-symbols.css">
 <link rel="stylesheet" href="vendor/zh-ming.css?v=2">
 <link rel="stylesheet" href="ui-system.css?v=modern-v22">
-<link rel="stylesheet" href="style.css?v=modern-v42">
+<link rel="stylesheet" href="style.css?v=modern-v44">
 </head>
 <body>
 <script>
@@ -242,29 +242,6 @@
 
       <aside class="home-left-col" aria-label="复习与学习进度">
         <div class="home-ledger">
-          <div class="card-panel fsrs-home-card" id="stats-panel">
-            <div class="fsrs-home-topline">
-              <div class="fsrs-home-heading">
-                <h3>今日复习</h3>
-              </div>
-              <div class="fsrs-streak-badge">
-                <span aria-hidden="true" class="material-symbols-rounded">local_fire_department</span>
-                <span id="fsrs-streak-text">连续 0 天</span>
-              </div>
-            </div>
-            <div class="fsrs-home-main">
-              <div class="fsrs-home-count">
-                <strong id="fsrs-due-count">0</strong>
-                <span>项待复习</span>
-              </div>
-              <button id="btn-start-fsrs-review" class="fsrs-start-button" type="button">
-                <span>开始复习</span>
-              </button>
-            </div>
-            <div class="fsrs-home-divider"></div>
-            <div class="fsrs-home-detail" id="fsrs-due-detail">完成一次复习后，会自动安排下次复习时间</div>
-          </div>
-
           <div id="total-words" style="display:none;"></div>
 
           <section class="card-panel home-daily-goal-card" id="home-daily-goal-card" aria-label="每日微目标">
@@ -273,10 +250,16 @@
                 <h3>今日目标</h3>
                 <span id="daily-goal-stamp" class="daily-goal-stamp" hidden>已达标</span>
               </div>
-              <span id="freeze-token-badge" class="freeze-token-badge" hidden title="连续学习 5 天可攒 1 枚护签印，漏签 1 天自动保留连击">
-                <span aria-hidden="true" class="material-symbols-rounded">shield</span>
-                <span id="freeze-token-text">护签 ×0</span>
-              </span>
+              <div class="daily-goal-badges">
+                <div class="fsrs-streak-badge" id="fsrs-streak-badge" hidden>
+                  <span aria-hidden="true" class="material-symbols-rounded">local_fire_department</span>
+                  <span id="fsrs-streak-text">连续 0 天</span>
+                </div>
+                <span id="freeze-token-badge" class="freeze-token-badge" hidden title="连续学习 5 天可攒 1 枚护签印，漏签 1 天自动保留连击">
+                  <span aria-hidden="true" class="material-symbols-rounded">shield</span>
+                  <span id="freeze-token-text">护签 ×0</span>
+                </span>
+              </div>
             </div>
             <div class="daily-goal-progress-meta">
               <strong id="daily-goal-progress-text">0 <small>/ 20 词</small></strong>
@@ -291,29 +274,68 @@
               <button type="button" class="daily-goal-pill" data-goal="30">30 词</button>
               <button type="button" class="daily-goal-pill" data-goal="50">50 词</button>
             </div>
+            <div class="fsrs-home-card home-review-inline is-empty" id="stats-panel">
+              <div class="fsrs-home-main">
+                <div class="fsrs-home-count">
+                  <strong id="fsrs-due-count">0</strong>
+                  <span>项待复习</span>
+                </div>
+                <button id="btn-start-fsrs-review" class="fsrs-start-button" type="button">
+                  <span>开始复习</span>
+                </button>
+              </div>
+              <div class="fsrs-home-detail" id="fsrs-due-detail">今日无到期复习</div>
+            </div>
+          </section>
+
+          <section class="card-panel home-checkin-panel" aria-label="每日打卡">
+            <div class="home-checkin-area">
+              <button id="btn-long-press" class="btn-long-press" type="button">
+                <span class="lp-bg"></span>
+                <span class="lp-text">
+                  <span aria-hidden="true" class="material-symbols-rounded">fingerprint</span>
+                  长按打卡
+                </span>
+              </button>
+              <small>按住 1.5 秒记录今日打卡</small>
+            </div>
+            <details class="checkin-ledger-details checkin-archive-details" id="checkin-ledger-details">
+              <summary>
+                <span class="checkin-ledger-title">
+                  <span>打卡印谱与印章册</span>
+                  <small id="checkin-ledger-summary">近 28 天 0 印</small>
+                  <small class="checkin-archive-sep" aria-hidden="true">·</small>
+                  <small id="seal-shelf-summary">已解锁 0 / 10 印</small>
+                </span>
+                <span aria-hidden="true" class="material-symbols-rounded">expand_more</span>
+              </summary>
+              <div class="checkin-ledger-body">
+                <div class="checkin-weekdays" aria-hidden="true">
+                  <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div id="checkin-stamp-grid" class="checkin-stamp-grid" role="list" aria-label="近 28 天打卡印谱"></div>
+                <div class="seal-shelf-body" id="seal-shelf-details">
+                  <div class="seal-shelf-subheading">里程碑印章</div>
+                  <div id="seal-shelf-grid" class="seal-shelf-grid" role="list" aria-label="里程碑印章册"></div>
+                </div>
+              </div>
+            </details>
           </section>
 
           <section class="card-panel home-progress-panel" aria-label="学习进度">
-            <div class="home-progress-heading">
-              <h3>掌握进度</h3>
-              <div class="home-mastery-number" aria-label="总体掌握进度">
-                <strong id="mastery-percent">(0%)</strong>
-              </div>
-            </div>
-            <div class="mastery-progress-container home-mastery-progress">
-              <div class="home-mastery-meta">
-                <span>已完全掌握</span>
-                <strong><span id="mastery-count">0</span><small> / <span id="mastery-total">0</span> 词</small></strong>
-              </div>
-              <div class="mastery-track">
-                <div id="mastery-bar" class="mastery-fill" style="width: 0%;"></div>
-              </div>
-
-              <details class="home-progress-details">
-                <summary>
-                  <span>按维度查看进度</span>
+            <details class="home-progress-details home-progress-collapse">
+              <summary class="home-progress-summary">
+                <h3>掌握进度</h3>
+                <span class="home-progress-inline-meta">
+                  <span id="mastery-count">0</span><small> / <span id="mastery-total">0</span> 词</small>
+                  <strong id="mastery-percent">(0%)</strong>
                   <span aria-hidden="true" class="material-symbols-rounded">expand_more</span>
-                </summary>
+                </span>
+              </summary>
+              <div class="mastery-progress-container home-mastery-progress">
+                <div class="mastery-track">
+                  <div id="mastery-bar" class="mastery-fill" style="width: 0%;"></div>
+                </div>
                 <div class="home-sub-progress-group">
                   <div class="home-sub-progress-row">
                     <div class="home-sub-progress-label"><i class="is-word"></i><span>单词</span></div>
@@ -331,40 +353,6 @@
                     <div class="home-sub-progress-value" id="prog-txt-meaning">0 (0%)</div>
                   </div>
                 </div>
-              </details>
-            </div>
-          </section>
-
-          <section class="card-panel home-checkin-panel" aria-label="每日打卡">
-            <div class="home-checkin-area">
-              <button id="btn-long-press" class="btn-long-press" type="button">
-                <span class="lp-bg"></span>
-                <span class="lp-text">
-                  <span aria-hidden="true" class="material-symbols-rounded">fingerprint</span>
-                  长按打卡
-                </span>
-              </button>
-              <small>按住 1.5 秒记录今日学习<span class="desktop-only-copy">，桌面端可长按空格</span></small>
-            </div>
-            <details class="checkin-ledger-details" id="checkin-ledger-details">
-              <summary>
-                <span class="checkin-ledger-title">打卡印谱 <small id="checkin-ledger-summary">近 28 天 0 印</small></span>
-                <span aria-hidden="true" class="material-symbols-rounded">expand_more</span>
-              </summary>
-              <div class="checkin-ledger-body">
-                <div class="checkin-weekdays" aria-hidden="true">
-                  <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-                </div>
-                <div id="checkin-stamp-grid" class="checkin-stamp-grid" role="list" aria-label="近 28 天打卡印谱"></div>
-              </div>
-            </details>
-            <details class="seal-shelf-details" id="seal-shelf-details">
-              <summary>
-                <span class="checkin-ledger-title">印章册 <small id="seal-shelf-summary">已解锁 0 / 10 印</small></span>
-                <span aria-hidden="true" class="material-symbols-rounded">expand_more</span>
-              </summary>
-              <div class="seal-shelf-body">
-                <div id="seal-shelf-grid" class="seal-shelf-grid" role="list" aria-label="里程碑印章册"></div>
               </div>
             </details>
           </section>
@@ -1737,7 +1725,7 @@
 </div>
 
 <script src="sync-client.js?v=sync-v5"></script>
-<script src="app.js?v=modern-v44"></script>
+<script src="app.js?v=modern-v45"></script>
 <script src="ui-motion.js"></script>
 <script src="wrongbook-trash.js"></script>
 <script src="native-app.js?v=smart-reminder-v1"></script>

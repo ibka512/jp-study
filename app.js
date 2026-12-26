@@ -20,6 +20,7 @@ const CORE_UTILS = globalThis.ZhongriCoreUtils;
 const HAPTICS = globalThis.ZhongriHaptics;
 const WORD_BANK_LOADER = globalThis.ZhongriWordbankLoader;
 const SETTINGS_STORE = globalThis.ZhongriSettingsStore;
+const MOTIVATION_STORE = globalThis.ZhongriMotivationStore || null;
 const STUDY_CARD_VM = globalThis.ZhongriStudyCardViewModel;
 const VISIBLE_TYPING = globalThis.ZhongriVisibleTypingCore || null;
 const RELEASE_INFO = globalThis.ZhongriReleaseInfo || Object.freeze({
@@ -2433,6 +2434,94 @@ const Model = {
       return this.mtWordClears[wordId];
   },
 
+  _rootSiblingIndex: null,
+  _rootSiblingDbRef: null,
+  _rootSiblingDbLen: -1,
+
+  _getRootStemKeys(rootsStr) {
+      if (!rootsStr) return [];
+      const COMMON_SHORT_AFFIXES = new Set([
+          'un', 'in', 'im', 'ir', 'il', 're', 'de', 'ex', 'en', 'em',
+          'co', 'ad', 'ab', 'ob', 'be', 'by', 'to', 'on', 'up', 'no',
+          'of', 'at', 'as', 'or', 'an', 'is', 'it'
+      ]);
+      const extracted = (typeof Controller !== 'undefined' && Controller?.rootFamily?.extractRootKeys)
+          ? Controller.rootFamily.extractRootKeys(rootsStr)
+          : String(rootsStr).split('-').flatMap(part => {
+              const m = part.match(/(.+?)\((.+?)\)/);
+              return String(m ? m[1] : part)
+                  .split('/')
+                  .map(s => s.replace(/[^a-zA-Z]/g, '').toLowerCase())
+                  .filter(s => s.length >= 2);
+          });
+      const stems = extracted.filter(k => k.length >= 3 && !COMMON_SHORT_AFFIXES.has(k));
+      return stems.length > 0 ? stems : extracted.filter(k => !COMMON_SHORT_AFFIXES.has(k));
+  },
+
+  _ensureRootSiblingIndex() {
+      if (
+          this._rootSiblingIndex &&
+          this._rootSiblingDbRef === this.db &&
+          this._rootSiblingDbLen === this.db.length
+      ) {
+          return this._rootSiblingIndex;
+      }
+      const index = new Map();
+      (this.db || []).forEach((word, dbIdx) => {
+          if (!word || word.lang !== 'en' || !word.roots) return;
+          const stems = this._getRootStemKeys(word.roots);
+          stems.forEach(stem => {
+              let bucket = index.get(stem);
+              if (!bucket) {
+                  bucket = [];
+                  index.set(stem, bucket);
+              }
+              bucket.push({ dbIdx, word });
+          });
+      });
+      this._rootSiblingIndex = index;
+      this._rootSiblingDbRef = this.db;
+      this._rootSiblingDbLen = this.db.length;
+      return index;
+  },
+
+  getRootSiblings(w, limit = 5) {
+      if (!w || w.lang !== 'en' || !w.roots || limit <= 0) return [];
+      const selfId = this.getWordId(w);
+      const index = this._ensureRootSiblingIndex();
+      const baseKeys = this._getRootStemKeys(w.roots);
+      if (baseKeys.length === 0) return [];
+
+      const expandedKeys = [...baseKeys];
+      if (typeof Controller !== 'undefined' && typeof Controller?.rootFamily?.getFamilyNote === 'function') {
+          baseKeys.forEach(k => {
+              const meta = Controller.rootFamily.getFamilyNote(k);
+              if (meta && Array.isArray(meta.rootKeys)) {
+                  meta.rootKeys.forEach(alt => {
+                      const clean = String(alt || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
+                      if (clean && !expandedKeys.includes(clean)) expandedKeys.push(clean);
+                  });
+              }
+          });
+      }
+
+      const seen = new Set();
+      if (selfId) seen.add(selfId);
+      const results = [];
+      for (const key of expandedKeys) {
+          const bucket = index.get(key);
+          if (!bucket) continue;
+          for (const entry of bucket) {
+              const id = this.getWordId(entry.word);
+              if (id && seen.has(id)) continue;
+              if (id) seen.add(id);
+              results.push(entry.word);
+              if (results.length >= limit) return results;
+          }
+      }
+      return results;
+  },
+
   getDefaultBuiltInWords() {
       const words = [];
       const readRaw = lang => (
@@ -3040,7 +3129,47 @@ const Model = {
           this.saveClears(),
           this.saveFsrs()
       ]);
+      this.saveMotivationState?.();
       await ZhongriHooks.emitAsync('model:user-data-saved', { model: this });
+  },
+
+  getMotivationState() {
+      if (!MOTIVATION_STORE) return null;
+      if (!this.motivationState || typeof this.motivationState !== 'object') {
+          this.motivationState = MOTIVATION_STORE.load(localStorage);
+      }
+      return this.motivationState;
+  },
+
+  saveMotivationState() {
+      if (!MOTIVATION_STORE) return null;
+      this.motivationState = MOTIVATION_STORE.save(this.getMotivationState(), localStorage);
+      return this.motivationState;
+  },
+
+  getDailyGoal() {
+      if (!MOTIVATION_STORE) return 20;
+      return MOTIVATION_STORE.normalizeGoal(SETTINGS_STORE.get('dailyGoalWords'));
+  },
+
+  setDailyGoal(goal) {
+      const normalized = MOTIVATION_STORE ? MOTIVATION_STORE.normalizeGoal(goal) : 20;
+      SETTINGS_STORE.set('dailyGoalWords', String(normalized));
+      return normalized;
+  },
+
+  getTodayStudiedCount() {
+      if (!MOTIVATION_STORE) return 0;
+      const state = this.getMotivationState();
+      const key = MOTIVATION_STORE.formatDateKey(new Date());
+      return Number(state?.dailyCounts?.[key] || 0);
+  },
+
+  incrementTodayProgress(delta = 1) {
+      if (!MOTIVATION_STORE || !delta) return 0;
+      this.motivationState = MOTIVATION_STORE.recordWordProgress(this.getMotivationState(), delta, new Date());
+      this.saveMotivationState();
+      return this.getTodayStudiedCount();
   },
 
   async restoreMigrationSnapshot(snapshot) {
@@ -3581,6 +3710,9 @@ const Model = {
       this.fsrsReviewLogs = Array.isArray(storedFsrsReviewLogs)
           ? cloneDataValue(storedFsrsReviewLogs).slice(-500)
           : [];
+      this.motivationState = MOTIVATION_STORE
+          ? MOTIVATION_STORE.load(localStorage)
+          : null;
 
       this.builtInWords.forEach(word => {
           const folder = word.folder || (
@@ -4250,6 +4382,21 @@ const Model = {
           .filter(Boolean)
           .sort((a, b) => b.getTime() - a.getTime());
       const totalDays = uniqueDates.length;
+      if (MOTIVATION_STORE) {
+          const mState = this.getMotivationState();
+          const res = MOTIVATION_STORE.calculateEffectiveStreak(
+              studiedKeys,
+              mState?.freezeUsedDates || [],
+              mState?.freezeTokens || 0,
+              new Date(),
+              { consumeFreeze: false }
+          );
+          return {
+              totalDays,
+              streak: res.streak,
+              freezeTokens: res.freezeTokens
+          };
+      }
       let streak = 0;
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -4264,7 +4411,7 @@ const Model = {
           }
           streak++;
       }
-      return { totalDays, streak };
+      return { totalDays, streak, freezeTokens: 0 };
   }
 };
 
@@ -5905,28 +6052,239 @@ const View = {
       this.getEl('star-btn').classList.toggle('active', isStarred);
       this.getEl('star-btn').setAttribute('aria-pressed', String(isStarred));
       this.getEl('star-btn').style.display = vm.showStar ? 'inline-flex' : 'none';
+      this.renderStudyContextDock(w, vm);
+  },
+
+  bindStudyContextDock(dock) {
+      if (!dock || dock.dataset?.dockBound) return;
+      if (dock.dataset) dock.dataset.dockBound = 'true';
+      if (typeof dock.addEventListener !== 'function') return;
+      dock.addEventListener('click', e => {
+          const chip = e.target?.closest?.('.study-dock-chip');
+          if (!chip) return;
+          const dbIdx = Number(chip.dataset?.dockWordIdx);
+          const sib = Number.isInteger(dbIdx) ? Model.db[dbIdx] : null;
+          if (!sib) return;
+          dock.querySelectorAll('.study-dock-chip.is-active').forEach(el => el.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          const preview = dock.querySelector('.study-dock-chip-preview');
+          if (preview) {
+              const meaning = String(sib.meaning || '').trim();
+              preview.textContent = meaning ? `${sib.word} — ${meaning}` : String(sib.word || '');
+              preview.hidden = false;
+          }
+          if (typeof Hardware !== 'undefined' && typeof Hardware.speakWord === 'function') {
+              Hardware.speakWord(sib);
+          }
+      });
+  },
+
+  renderStudyContextDock(w, vm = null) {
+      const dock = this.getEl('study-context-dock');
+      if (!dock) return;
+      this.bindStudyContextDock(dock);
+
+      const pulseEl = this.getEl('study-dock-pulse');
+      const memoryEl = this.getEl('study-dock-memory');
+      const contextEl = this.getEl('study-dock-context');
+      const dockExampleEl = this.getEl('study-dock-example');
+      const studyArea = this.getEl('study-area');
+
+      const wordObj = w || Model.db[Model.state.studyQueue?.[Model.state.currentIndex]] || null;
+
+      // 1. Live session pulse pills (preserve Step 4 #study-dock-today-pill if populated)
+      if (pulseEl) {
+          const existingToday = pulseEl.querySelector?.('#study-dock-today-pill') || this.getEl('study-dock-today-pill');
+          const todayText = existingToday ? (existingToday.textContent || '') : '';
+          const todayHidden = existingToday ? Boolean(existingToday.hidden) : true;
+          const metrics = Model.state.sessionMetrics || null;
+          const attempts = Number(metrics?.attempts) || 0;
+          const correct = Number(metrics?.correctCount) || 0;
+          const accText = attempts > 0 ? `${Math.round((correct / attempts) * 100)}%` : '--';
+          const combo = Number(Model.state.comboCount) || 0;
+          const maxCombo = Math.max(Number(metrics?.maxCombo) || 0, combo);
+          pulseEl.innerHTML =
+              `<span class="study-dock-pill">正确率 ${escapeHTML(accText)}</span>` +
+              `<span class="study-dock-pill${combo >= 3 ? ' is-accent' : ''}">连击 ${combo} / 最高 ${maxCombo}</span>` +
+              `<span id="study-dock-today-pill" class="study-dock-pill"${todayHidden ? ' hidden' : ''}>${escapeHTML(todayText)}</span>`;
+      }
+
+      // Anti-spoiler check against live DOM + view model
+      const wWord = this.getEl('w-word');
+      const wMean = this.getEl('w-meaning');
+      const wordText = wWord ? (wWord.innerText || wWord.textContent || '') : '';
+      const meanText = wMean ? (wMean.innerText || wMean.textContent || '') : '';
+      const isWordMasked = Boolean(
+          (vm && vm.isMaskedWord) ||
+          !wWord ||
+          wWord.style?.display === 'none' ||
+          wWord.dataset?.masked === 'true' ||
+          wWord.classList?.contains?.('blur-text') ||
+          wWord.classList?.contains?.('is-masked') ||
+          wordText.includes('■')
+      );
+      const isMeanMasked = Boolean(
+          (vm && vm.isMaskedMeaning) ||
+          !wMean ||
+          wMean.style?.display === 'none' ||
+          wMean.dataset?.masked === 'true' ||
+          wMean.classList?.contains?.('blur-text') ||
+          wMean.classList?.contains?.('is-masked') ||
+          meanText.includes('■')
+      );
+      const isMasked = isWordMasked || isMeanMasked;
+
+      // 2. Memory state (mastery dots, FSRS status, folder/level, wrong count)
+      if (memoryEl && wordObj) {
+          const isEn = wordObj.lang === 'en';
+          const clear = typeof Model.getClearState === 'function' ? Model.getClearState(wordObj) : {};
+          const dotDefs = isEn
+              ? [['kanji', '拼写'], ['kana', '听力'], ['meaning', '释义']]
+              : [['kanji', '汉字'], ['kana', '读音'], ['meaning', '释义']];
+          const dotsHtml = dotDefs.map(([key, label]) =>
+              `<span class="study-dock-dot-item"><span class="study-dock-dot${clear[key] ? ' is-cleared' : ''}" aria-hidden="true"></span>${escapeHTML(label)}</span>`
+          ).join('');
+
+          const wordId = Model.getWordId(wordObj);
+          const langPrefix = `${isEn ? 'en' : 'ja'}:${wordId}:`;
+          let fsrsLabel = '新词';
+          let fsrsIsDue = false;
+          if (wordId && Model.fsrsCards && typeof Model.fsrsCards === 'object') {
+              const nowMs = Date.now();
+              let earliestDue = Infinity;
+              let hasReviewed = false;
+              Object.entries(Model.fsrsCards).forEach(([k, card]) => {
+                  if (!k.startsWith(langPrefix) || !card || typeof card !== 'object') return;
+                  if ((Number(card.reps) || 0) > 0 || (Number(card.state) || 0) > 0) {
+                      hasReviewed = true;
+                  }
+                  const dueMs = card.due ? new Date(card.due).getTime() : NaN;
+                  if (Number.isFinite(dueMs) && dueMs < earliestDue) earliestDue = dueMs;
+              });
+              if (hasReviewed && Number.isFinite(earliestDue)) {
+                  if (earliestDue <= nowMs) {
+                      fsrsLabel = '待复习';
+                      fsrsIsDue = true;
+                  } else {
+                      const days = Math.max(1, Math.ceil((earliestDue - nowMs) / 86400000));
+                      fsrsLabel = `复习中 · 下次 ${days} 天后`;
+                  }
+              }
+          }
+
+          const metaTags = [`<span class="study-dock-meta-tag${fsrsIsDue ? ' is-due' : ''}">${escapeHTML(fsrsLabel)}</span>`];
+          const levelOrFolder = String(wordObj.level || wordObj.folder || '').trim();
+          if (levelOrFolder) {
+              metaTags.push(`<span class="study-dock-meta-tag">${escapeHTML(levelOrFolder)}</span>`);
+          }
+          const wrongRecord = typeof Model.getWrongRecord === 'function'
+              ? Model.getWrongRecord(wordObj, false)
+              : (wordId && Model.wrongBook ? Model.wrongBook[wordId] : null);
+          const wrongCount = Number(wrongRecord?.totalWrong) || 0;
+          if (wrongCount > 0) {
+              metaTags.push(`<span class="study-dock-meta-tag is-wrong">错 ${wrongCount}</span>`);
+          }
+
+          memoryEl.innerHTML =
+              `<div class="study-dock-dots">${dotsHtml}</div>` +
+              `<div class="study-dock-meta">${metaTags.join('')}</div>`;
+      } else if (memoryEl) {
+          memoryEl.innerHTML = '';
+      }
+
+      // 3. Context (anti-spoiler gated)
+      if (contextEl) {
+          if (isMasked) {
+              contextEl.innerHTML = '<div class="study-dock-masked">揭晓答案后展开同根词与语境</div>';
+          } else if (wordObj && wordObj.lang === 'en' && wordObj.roots) {
+              const rootKeys = (typeof Controller !== 'undefined' && Controller?.rootFamily?.extractRootKeys)
+                  ? Controller.rootFamily.extractRootKeys(wordObj.roots)
+                  : [];
+              let noteText = String(wordObj.rootFamilyNote || '').trim();
+              if (!noteText && typeof Controller !== 'undefined' && typeof Controller?.rootFamily?.getFamilyNote === 'function') {
+                  for (const key of rootKeys) {
+                      const meta = Controller.rootFamily.getFamilyNote(key);
+                      if (meta && meta.note) {
+                          noteText = String(meta.note).trim();
+                          break;
+                      }
+                  }
+              }
+              const siblings = typeof Model.getRootSiblings === 'function' ? Model.getRootSiblings(wordObj, 5) : [];
+              const parts = ['<div class="study-dock-section-label">同根词与词族</div>'];
+              if (noteText) {
+                  parts.push(`<p class="study-dock-note">${escapeHTML(noteText)}</p>`);
+              }
+              if (siblings.length > 0) {
+                  const chipsHtml = siblings.map(sib => {
+                      const dbIdx = Model.db.indexOf(sib);
+                      return `<button type="button" class="study-dock-chip" data-dock-word-idx="${dbIdx}">${escapeHTML(sib.word || '')}</button>`;
+                  }).join('');
+                  parts.push(`<div class="study-dock-siblings">${chipsHtml}</div>`);
+                  parts.push('<div class="study-dock-chip-preview" hidden></div>');
+              } else if (!noteText) {
+                  const fallbackInfo = [wordObj.type, wordObj.folder].filter(Boolean).join(' · ');
+                  parts.push(`<p class="study-dock-note">${escapeHTML(fallbackInfo || '暂无更多同根词条')}</p>`);
+              }
+              contextEl.innerHTML = parts.join('');
+          } else if (wordObj) {
+              const parts = ['<div class="study-dock-section-label">词条语境</div>'];
+              const reading = String(wordObj.lang === 'en' ? (wordObj.phonetic || '') : (wordObj.kana || '')).trim();
+              const info = [wordObj.type, reading && reading !== wordObj.word ? reading : ''].filter(Boolean).join(' · ');
+              if (info) {
+                  parts.push(`<p class="study-dock-note">${escapeHTML(info)}</p>`);
+              }
+              const tags = Array.isArray(wordObj.tags) ? wordObj.tags.filter(Boolean).slice(0, 4) : [];
+              if (tags.length > 0) {
+                  parts.push(`<div class="study-dock-meta">${tags.map(t => `<span class="study-dock-meta-tag">${escapeHTML(String(t))}</span>`).join('')}</div>`);
+              } else if (!info) {
+                  parts.push('<p class="study-dock-note">结合例句与发音巩固记忆</p>');
+              }
+              contextEl.innerHTML = parts.join('');
+          } else {
+              contextEl.innerHTML = '';
+          }
+      }
+
+      // 4. Low-height landscape example mirror (anti-spoiler gated)
+      const exampleEl = this.getEl('w-example-box');
+      const exHidden = !exampleEl ||
+          exampleEl.style?.display === 'none' ||
+          exampleEl.classList?.contains?.('blur-text') ||
+          exampleEl.getAttribute?.('aria-hidden') === 'true';
+      const exHtml = (!exHidden && exampleEl) ? String(exampleEl.innerHTML || '').trim() : '';
+      const showDockExample = Boolean(exHtml && !isMasked);
+      if (dockExampleEl) {
+          dockExampleEl.innerHTML = showDockExample ? exHtml : '';
+          dockExampleEl.hidden = !showDockExample;
+      }
+      if (studyArea && studyArea.classList && typeof studyArea.classList.toggle === 'function') {
+          studyArea.classList.toggle('has-dock-example', showDockExample);
+      }
   },
 
   syncRootsDisplay() {
       this.syncMaskedVisuals();
       let rootsEl = this.getEl('w-roots');
-      if (!rootsEl || rootsEl.style.display === 'none') return;
+      if (rootsEl && rootsEl.style.display !== 'none') {
+          let wWord = this.getEl('w-word');
+          let wMean = this.getEl('w-meaning');
 
-      let wWord = this.getEl('w-word');
-      let wMean = this.getEl('w-meaning');
+          let wordVis = wWord && wWord.style.display !== 'none' && !wWord.innerText.includes('■');
+          let meanVis = wMean && wMean.style.display !== 'none' && !wMean.innerText.includes('■');
 
-      let wordVis = wWord && wWord.style.display !== 'none' && !wWord.innerText.includes('■');
-      let meanVis = wMean && wMean.style.display !== 'none' && !wMean.innerText.includes('■');
-
-      rootsEl.querySelectorAll('.r-text').forEach(n => {
-          n.textContent = wordVis ? (n.dataset.real || '■■■') : '■■■';
-      });
-      rootsEl.querySelectorAll('.r-mean').forEach(n => {
-          n.textContent = meanVis ? (n.dataset.real || '■■■') : '■■■';
-      });
-      rootsEl.querySelectorAll('.root-bridge').forEach(n => {
-          n.hidden = !(wordVis && meanVis);
-      });
+          rootsEl.querySelectorAll('.r-text').forEach(n => {
+              n.textContent = wordVis ? (n.dataset.real || '■■■') : '■■■';
+          });
+          rootsEl.querySelectorAll('.r-mean').forEach(n => {
+              n.textContent = meanVis ? (n.dataset.real || '■■■') : '■■■';
+          });
+          rootsEl.querySelectorAll('.root-bridge').forEach(n => {
+              n.hidden = !(wordVis && meanVis);
+          });
+      }
+      const currentWord = Model.db[Model.state.studyQueue?.[Model.state.currentIndex]] || null;
+      this.renderStudyContextDock(currentWord);
   },
 
 
@@ -6104,6 +6462,9 @@ const View = {
       }
 
       let count = Model.state.comboCount;
+      if (Model.state.sessionMetrics && count > (Model.state.sessionMetrics.maxCombo || 0)) {
+          Model.state.sessionMetrics.maxCombo = count;
+      }
       if (count > 0) {
           badge.innerText = `Combo x${count}`;
           badge.className = 'combo-badge active';
@@ -6112,24 +6473,71 @@ const View = {
 
           if (count >= 10) badge.classList.add('tier-3');
           else if (count >= 5) badge.classList.add('tier-2');
+
+          const m = Model.state.sessionMetrics;
+          if (count >= 5 && count % 5 === 0 && m && m.lastComboToast !== count) {
+              m.lastComboToast = count;
+              badge.classList.add('combo-milestone');
+              if (typeof showToast === 'function') {
+                  const labels = { 5: '五连无错', 10: '十连无错！', 15: '十五连击！', 20: '二十连破！' };
+                  showToast(labels[count] || `${count} 连击！`);
+              }
+          }
       } else {
           badge.className = 'combo-badge';
+      }
+      this.syncTodayProgressPills?.();
+  },
+
+  syncTodayProgressPills() {
+      if (!MOTIVATION_STORE) return;
+      const count = Model.getTodayStudiedCount?.() || 0;
+      const goal = Model.getDailyGoal?.() || 20;
+      const label = `今日 ${count}/${goal}`;
+      const isDone = count >= goal;
+      for (const id of ['study-dock-today-pill', 'study-top-today-pill']) {
+          const el = this.getEl(id);
+          if (!el) continue;
+          el.textContent = label;
+          el.hidden = false;
+          el.classList.toggle('is-goal-done', isDone);
+      }
+  },
+
+  updateStudyProgressBar(current, total) {
+      const safeTotal = Math.max(0, Number(total) || 0);
+      const safeCurrent = Math.max(0, Math.min(safeTotal, Number(current) || 0));
+      const pct = safeTotal > 0 ? Math.round((safeCurrent / safeTotal) * 1000) / 10 : 0;
+      const fill = this.getEl('study-progress-fill');
+      if (fill && fill.style) {
+          fill.style.width = `${pct}%`;
+      }
+      const matrix = this.getEl('pixel-matrix');
+      if (matrix && matrix.classList && typeof matrix.classList.toggle === 'function') {
+          matrix.classList.toggle('is-dense', safeTotal > 24);
       }
   },
 
   updatePixelMatrix() {
     let c = this.getEl('pixel-matrix');
+    if (!c) return;
     let mode = Model.state.mode;
 
     let totalPixels = 10;
     let displayCurrent = 0;
+    let rawTotal = 0;
+    let rawCurrent = 0;
 
     if (mode === 'memory-test') {
         let total = Model.state.mtBaseQueue.length;
         totalPixels = total;
         displayCurrent = total - Model.state.studyQueue.length;
+        rawTotal = total;
+        rawCurrent = displayCurrent;
     } else if (mode === 'filter-test') {
         let totalWords = Model.state.studyQueue.length;
+        rawTotal = totalWords;
+        rawCurrent = Model.state.currentIndex;
         if (totalWords <= 100) {
             totalPixels = totalWords;
             displayCurrent = Model.state.currentIndex;
@@ -6139,6 +6547,8 @@ const View = {
         }
     } else if (mode === 'rote-learning') {
         totalPixels = 10;
+        rawTotal = Model.state.initialQueueLength || 0;
+        rawCurrent = Model.state.currentIndex || 0;
         let ratio = Model.state.initialQueueLength ? (Model.state.currentIndex / Model.state.initialQueueLength) : 0;
         let currentProgress = Math.floor(ratio * 10);
 
@@ -6149,8 +6559,12 @@ const View = {
     } else if (mode === 'pendulum' || mode === 'dual-track') {
         totalPixels = Model.state.studyQueue.length;
         displayCurrent = Model.state.currentIndex;
+        rawTotal = totalPixels;
+        rawCurrent = displayCurrent;
     } else if (mode === 'fsrs-review') {
         const total = Model.state.fsrsReviewItems?.length || Model.state.studyQueue.length || 0;
+        rawTotal = total;
+        rawCurrent = Model.state.currentIndex;
         if (total <= 10) {
             totalPixels = total;
             displayCurrent = Model.state.currentIndex;
@@ -6161,6 +6575,7 @@ const View = {
     }
 
     if (displayCurrent > totalPixels) displayCurrent = totalPixels;
+    this.updateStudyProgressBar(rawCurrent, rawTotal);
 
     let baseCount = Model.state.studyQueue.length;
     if (mode === 'memory-test') {
@@ -7027,6 +7442,82 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         }
     }
     this.renderCheckinLedger();
+    this.renderDailyGoalCard();
+    this.renderSealShelf();
+    this.syncTodayProgressPills();
+  },
+
+  renderDailyGoalCard() {
+    if (!MOTIVATION_STORE) return;
+    const goal = Model.getDailyGoal();
+    const count = Model.getTodayStudiedCount();
+    const remaining = Math.max(0, goal - count);
+    const pct = goal > 0 ? Math.min(100, Math.round((count / goal) * 100)) : 0;
+    const isDone = count >= goal;
+
+    const progressText = this.getEl('daily-goal-progress-text');
+    const remainEl = this.getEl('daily-goal-remaining-text');
+    const stampEl = this.getEl('daily-goal-stamp');
+    const fillEl = this.getEl('daily-goal-fill');
+    const barEl = this.getEl('daily-goal-progressbar');
+    const freezeBadge = this.getEl('freeze-token-badge');
+    const freezeText = this.getEl('freeze-token-text');
+
+    if (progressText) progressText.innerHTML = `${count} <small>/ ${goal} 词</small>`;
+    if (remainEl) remainEl.textContent = isDone ? '今日微目标已达成' : `再学 ${remaining} 词达标`;
+    if (stampEl) stampEl.hidden = !isDone;
+    if (fillEl && fillEl.style) {
+        fillEl.style.width = `${pct}%`;
+        fillEl.classList.toggle('is-done', isDone);
+    }
+    if (barEl && typeof barEl.setAttribute === 'function') {
+        barEl.setAttribute('aria-valuemax', String(goal));
+        barEl.setAttribute('aria-valuenow', String(Math.min(count, goal)));
+    }
+    const freezeTokens = Number(Model.getMotivationState()?.freezeTokens || 0);
+    if (freezeBadge && freezeText) {
+        freezeBadge.hidden = freezeTokens <= 0;
+        freezeText.textContent = `护签 ×${freezeTokens}`;
+    }
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+        document.querySelectorAll('.daily-goal-pill[data-goal]').forEach(btn => {
+            const active = Number(btn.dataset.goal) === goal;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+    const sprintTitle = this.getEl('quick-sprint-title');
+    const sprintSub = this.getEl('quick-sprint-sub');
+    if (sprintTitle && sprintSub) {
+        if (remaining > 0 && remaining <= 10) {
+            sprintTitle.textContent = `冲刺剩余 ${remaining} 词`;
+            sprintSub.textContent = '一口气达成今日目标 · 优先复习与薄弱词';
+        } else {
+            sprintTitle.textContent = '3 分钟速刷';
+            sprintSub.textContent = '精选 10 词 · 优先复习与薄弱词';
+        }
+    }
+  },
+
+  renderSealShelf() {
+    if (!MOTIVATION_STORE) return;
+    const grid = this.getEl('seal-shelf-grid');
+    const summaryEl = this.getEl('seal-shelf-summary');
+    if (!grid) return;
+    const seals = Model.getMotivationState()?.seals || {};
+    let unlockedCount = 0;
+    const html = MOTIVATION_STORE.SEALS.map(seal => {
+        const unlockedDate = seals[seal.id];
+        const unlocked = Boolean(unlockedDate);
+        if (unlocked) unlockedCount += 1;
+        const tip = unlocked ? `${seal.name} · ${seal.desc}（${unlockedDate} 解锁）` : `${seal.name} · ${seal.desc}`;
+        return `<div class="seal-item${unlocked ? ' is-unlocked' : ''}" role="listitem" title="${escapeHTML(tip)}" aria-label="${escapeHTML(tip)}">
+            <span class="seal-stamp" aria-hidden="true">${escapeHTML(seal.short)}</span>
+            <span class="seal-name">${escapeHTML(seal.name)}</span>
+        </div>`;
+    }).join('');
+    grid.innerHTML = html;
+    if (summaryEl) summaryEl.textContent = `已解锁 ${unlockedCount} / ${MOTIVATION_STORE.SEALS.length} 印`;
   },
 
   renderCheckinLedger() {
@@ -7181,8 +7672,10 @@ Object.entries(Model.mtWordClears).forEach(([wordKey, st]) => {
         let remain = Model.state.studyQueue.length;
         let total = Model.state.mtBaseQueue.length;
         this.getEl('progress-text').innerText = `Round ${Model.state.mtRound} : ${total - remain + 1} / ${total}`;
+        this.updateStudyProgressBar(total - remain, total);
     } else {
         this.getEl('progress-text').innerText = `${Model.state.currentIndex + 1} / ${Model.state.studyQueue.length}`;
+        this.updateStudyProgressBar(Model.state.currentIndex, Model.state.studyQueue.length);
     }
 
     if (Model.state.mode === 'pendulum' || Model.state.mode === 'dual-track' || isMemTest || isRote || isFilterTest) {
@@ -9432,6 +9925,19 @@ setupVirtualScroll() {
 
     View.getEl('btn-start-filter-test').addEventListener('click', () => { Hardware.unlockSpeech(); this.startFilterTest(); });
     View.getEl('btn-start-fsrs-review')?.addEventListener('click', () => { Hardware.unlockSpeech(); this.startFsrsReview(); });
+    View.getEl('btn-quick-sprint')?.addEventListener('click', () => { Hardware.unlockSpeech(); this.startQuickSprint(); });
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+        document.querySelectorAll('.daily-goal-pill[data-goal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const goal = Number(btn.dataset.goal);
+                Model.setDailyGoal(goal);
+                Hardware.playSound('click', { haptic: 'tap' });
+                View.renderDailyGoalCard();
+                View.syncTodayProgressPills();
+                showToast(`每日目标已设为 ${Model.getDailyGoal()} 词`);
+            });
+        });
+    }
     View.getEl('fsrs-reveal-answer')?.addEventListener('click', () => this.revealFsrsAnswer());
     for (const id of ['test-range-select', 'test-display-select']) {
         View.getEl(id)?.addEventListener('change', () => View.renderStudyScope());
@@ -10571,6 +11077,12 @@ if (testVibrateBtn) {
             this.startWeakWordsPractice(indices);
         }
     });
+    View.getEl('btn-summary-finish-goal')?.addEventListener('click', () => {
+        const rem = Math.max(1, Math.min(15, Number(this._lastSummaryAction?.remainingToGoal || 10)));
+        window.toggleModal('study-summary-overlay', false);
+        Hardware.unlockSpeech();
+        this.startQuickSprint(rem);
+    });
     View.getEl('btn-summary-next-group')?.addEventListener('click', () => {
         const next = this._lastSummaryAction?.nextGroup;
         window.toggleModal('study-summary-overlay', false);
@@ -11199,6 +11711,7 @@ if (testVibrateBtn) {
               ),
               fsrsCards: cloneValue(Model.fsrsCards),
               fsrsReviewLogs: cloneValue(Model.fsrsReviewLogs),
+              motivationState: MOTIVATION_STORE ? cloneValue(Model.getMotivationState()) : null,
               rootFamilyNotes: (() => {
                   try { return JSON.parse(localStorage.getItem('rootFamilyNotes_v1') || '{}'); } catch (_) { return {}; }
               })()
@@ -11260,6 +11773,12 @@ if (testVibrateBtn) {
                   fsrsReviewLogs:
                       Array.isArray(rawData.data.fsrsReviewLogs)
                           ? rawData.data.fsrsReviewLogs
+                          : null,
+                  motivationState:
+                      rawData.data.motivationState &&
+                      typeof rawData.data.motivationState === 'object' &&
+                      !Array.isArray(rawData.data.motivationState)
+                          ? rawData.data.motivationState
                           : null,
                   rootFamilyNotes:
                       rawData.data.rootFamilyNotes &&
@@ -11741,6 +12260,13 @@ if (testVibrateBtn) {
           ? JSON.parse(JSON.stringify(data.fsrsReviewLogs)).slice(-500)
           : [];
 
+      if (MOTIVATION_STORE) {
+          Model.motivationState = data.motivationState && typeof data.motivationState === 'object'
+              ? MOTIVATION_STORE.normalizeState(data.motivationState)
+              : MOTIVATION_STORE.createEmptyState();
+          Model.saveMotivationState();
+      }
+
       if (data.rootFamilyNotes && typeof data.rootFamilyNotes === 'object' && !Array.isArray(data.rootFamilyNotes)) {
           localStorage.setItem('rootFamilyNotes_v1', JSON.stringify(data.rootFamilyNotes));
       }
@@ -12181,8 +12707,12 @@ if (testVibrateBtn) {
             totalWords,
             attempts: 0,
             correctCount: 0,
+            maxCombo: 0,
+            lastComboToast: 0,
+            liveCounted: 0,
             weakWordIndices: new Set()
         };
+        View.syncTodayProgressPills?.();
     },
 
     trackSessionOutcome(wordOrIdx, isCorrect) {
@@ -12191,12 +12721,102 @@ if (testVibrateBtn) {
         m.attempts++;
         if (isCorrect) {
             m.correctCount++;
+            m.liveCounted = (m.liveCounted || 0) + 1;
+            if (MOTIVATION_STORE) {
+                Model.incrementTodayProgress(1);
+                View.syncTodayProgressPills?.();
+            }
         } else {
             const idx = typeof wordOrIdx === 'number'
                 ? wordOrIdx
                 : Model.db.indexOf(wordOrIdx);
             if (idx >= 0) m.weakWordIndices.add(idx);
         }
+    },
+
+    startQuickSprint(requestedCount = 0) {
+        const lang = Model.getCurrentLang();
+        const remaining = Math.max(0, Model.getDailyGoal() - Model.getTodayStudiedCount());
+        const targetCount = requestedCount > 0
+            ? Math.min(15, requestedCount)
+            : (remaining > 0 && remaining <= 10 ? remaining : 10);
+
+        const picked = [];
+        const pickedSet = new Set();
+        const addIdx = idx => {
+            if (!Number.isInteger(idx) || idx < 0 || !Model.db[idx] || pickedSet.has(idx)) return;
+            if ((Model.db[idx].lang || 'ja') !== lang) return;
+            pickedSet.add(idx);
+            picked.push(idx);
+        };
+
+        // 1. Due FSRS review words first
+        const dueItems = Model.getDueFsrsCards ? Model.getDueFsrsCards(new Date(), lang) : [];
+        for (const item of dueItems) {
+            if (picked.length >= targetCount) break;
+            addIdx(Model.db.indexOf(item.word));
+        }
+
+        // 2. Wrong-book words next
+        if (picked.length < targetCount && Model.wrongBook && typeof Model.wrongBook === 'object') {
+            for (const wordId of Object.keys(Model.wrongBook)) {
+                if (picked.length >= targetCount) break;
+                const w = Model.getWordById ? Model.getWordById(wordId) : null;
+                if (w) addIdx(Model.db.indexOf(w));
+            }
+        }
+
+        // 3. Unmastered words in current scope / language
+        if (picked.length < targetCount) {
+            const scope = this.getStudyGroup();
+            const candidates = (scope?.sourceWords?.length ? scope.sourceWords : Model.db.filter(w => (w.lang || 'ja') === lang));
+            for (const w of candidates) {
+                if (picked.length >= targetCount) break;
+                const wid = Model.getWordId(w);
+                const c = Model.mtWordClears[wid];
+                if (!(c && c.kanji && c.kana && c.meaning)) {
+                    addIdx(Model.db.indexOf(w));
+                }
+            }
+            for (const w of candidates) {
+                if (picked.length >= targetCount) break;
+                addIdx(Model.db.indexOf(w));
+            }
+        }
+
+        if (!picked.length) {
+            showToast('当前词书暂无可刷词条');
+            return;
+        }
+
+        Model.state.studySessionId = (Model.state.studySessionId || 0) + 1;
+        Model.state.isAnimating = false;
+        Model.state.mode = 'dual-track';
+        Model.state.isWrongBookPractice = false;
+        Model.state.currentIndex = 0;
+        Model.state.dtWordAppearanceMap = {};
+        Model.state.currentWordFailed = false;
+        Model.state.comboCount = 0;
+        Model.state.maxProgressSeen = 0;
+        Model.state.uniqueWordCount = picked.length;
+        Model.state.studyQueue = [];
+        picked.forEach(idx => {
+            Model.state.dtWordAppearanceMap[idx] = 1;
+            Model.state.studyQueue.push(idx);
+        });
+        Model.state.initialQueueLength = Model.state.studyQueue.length;
+        this.beginStudySession({
+            mode: 'dual-track',
+            label: `3 分钟速刷（${picked.length} 词）`,
+            totalWords: picked.length,
+            groupKey: ''
+        });
+        View.updateComboBadge();
+        View.showPage('study-area');
+        const matrix = View.getEl('pixel-matrix');
+        if (matrix) matrix.innerHTML = '';
+        View.renderStudyCard('none');
+        Hardware.vibrate(35);
     },
 
     getNextGroupInfo(groupKey, launchMode = 'pendulum') {
@@ -12269,11 +12889,50 @@ if (testVibrateBtn) {
             ? `${Math.round((m.correctCount / m.attempts) * 100)}%`
             : '已通关';
         const accuracyLabel = m.attempts > 0 ? '本轮正确率' : '本轮状态';
+        const maxCombo = Math.max(m.maxCombo || 0, Model.state.comboCount || 0);
         const weakIndices = [...(m.weakWordIndices || [])].filter(i => Model.db[i]);
+
+        // Evaluate daily goal + milestone seals + streak freeze
+        let reward = null;
+        if (MOTIVATION_STORE) {
+            let totalMastered = 0;
+            Object.values(Model.mtWordClears || {}).forEach(st => {
+                if (st && typeof st === 'object' && st.kanji && st.kana && st.meaning) totalMastered++;
+            });
+            const alreadyCountedLive = (m.liveCounted || 0) > 0;
+            reward = MOTIVATION_STORE.evaluateSessionRewards(
+                Model.getMotivationState(),
+                {
+                    wordsCount: count,
+                    attempts: m.attempts || 0,
+                    correctCount: m.correctCount || 0,
+                    maxCombo,
+                    alreadyCountedLive
+                },
+                {
+                    today: new Date(),
+                    dailyGoal: Model.getDailyGoal(),
+                    totalMastered,
+                    studiedDates: Model.getStudiedDateSet()
+                }
+            );
+            Model.motivationState = reward.state;
+            Model.saveMotivationState();
+            View.renderDailyGoalCard?.();
+            View.renderSealShelf?.();
+            View.syncTodayProgressPills?.();
+        }
 
         const titleEl = View.getEl('study-summary-title');
         const subtitleEl = View.getEl('study-summary-subtitle');
         const metricsEl = View.getEl('study-summary-metrics');
+        const goalBarEl = View.getEl('study-summary-goal-bar');
+        const goalTextEl = View.getEl('study-summary-goal-text');
+        const goalBadgeEl = View.getEl('study-summary-goal-badge');
+        const goalFillEl = View.getEl('study-summary-goal-fill');
+        const sealsWrapEl = View.getEl('study-summary-seals');
+        const sealsListEl = View.getEl('study-summary-seals-list');
+        const finishGoalBtn = View.getEl('btn-summary-finish-goal');
         const weakWrap = View.getEl('study-summary-weak-wrap');
         const weakList = View.getEl('study-summary-weak-list');
         const weakBtn = View.getEl('btn-summary-practice-weak');
@@ -12292,10 +12951,41 @@ if (testVibrateBtn) {
                     <span class="study-summary-metric-label">${accuracyLabel}</span>
                 </div>
                 <div class="study-summary-metric">
+                    <span class="study-summary-metric-val">${maxCombo}</span>
+                    <span class="study-summary-metric-label">最高连击</span>
+                </div>
+                <div class="study-summary-metric">
                     <span class="study-summary-metric-val">${durationText}</span>
                     <span class="study-summary-metric-label">学习用时</span>
                 </div>
             `;
+        }
+
+        if (goalBarEl && reward) {
+            goalBarEl.hidden = false;
+            const pct = reward.dailyGoal > 0 ? Math.min(100, Math.round((reward.todayCount / reward.dailyGoal) * 100)) : 0;
+            const done = reward.todayCount >= reward.dailyGoal;
+            if (goalTextEl) goalTextEl.textContent = `今日目标 ${reward.todayCount} / ${reward.dailyGoal} 词`;
+            if (goalBadgeEl) {
+                goalBadgeEl.textContent = done ? '今日达标！' : `还差 ${reward.remainingToGoal} 词`;
+                goalBadgeEl.classList.toggle('is-done', done);
+            }
+            if (goalFillEl && goalFillEl.style) {
+                goalFillEl.style.width = `${pct}%`;
+                goalFillEl.classList.toggle('is-done', done);
+            }
+        }
+
+        if (sealsWrapEl && sealsListEl && reward) {
+            if (reward.newlyUnlockedSeals.length > 0) {
+                sealsWrapEl.hidden = false;
+                sealsListEl.innerHTML = reward.newlyUnlockedSeals.map(seal =>
+                    `<span class="study-summary-seal-chip"><i aria-hidden="true">${escapeHTML(seal.short)}</i><strong>${escapeHTML(seal.name)}</strong></span>`
+                ).join('');
+            } else {
+                sealsWrapEl.hidden = true;
+                sealsListEl.innerHTML = '';
+            }
         }
 
         if (weakWrap && weakList) {
@@ -12313,8 +13003,17 @@ if (testVibrateBtn) {
         }
 
         const nextGroup = allowNextGroup ? this.getNextGroupInfo(groupKey || m.groupKey, mode || m.mode) : null;
-        this._lastSummaryAction = { weakIndices, nextGroup };
+        const remainingToGoal = reward ? reward.remainingToGoal : 0;
+        this._lastSummaryAction = { weakIndices, nextGroup, remainingToGoal };
 
+        if (finishGoalBtn) {
+            const showFinishGoal = Boolean(reward && remainingToGoal > 0 && remainingToGoal <= 15);
+            finishGoalBtn.hidden = !showFinishGoal;
+            if (showFinishGoal) {
+                const span = finishGoalBtn.querySelector('span:last-child');
+                if (span) span.textContent = `再刷 ${remainingToGoal} 词达标`;
+            }
+        }
         if (weakBtn) {
             weakBtn.hidden = weakIndices.length === 0;
             const span = weakBtn.querySelector('span:last-child');
@@ -12322,8 +13021,8 @@ if (testVibrateBtn) {
         }
         if (nextBtn) {
             nextBtn.hidden = !nextGroup;
-            nextBtn.classList.toggle('ui-primary-action', weakIndices.length === 0);
-            nextBtn.classList.toggle('btn-outline', weakIndices.length > 0);
+            nextBtn.classList.toggle('ui-primary-action', weakIndices.length === 0 && !(reward && remainingToGoal > 0 && remainingToGoal <= 15));
+            nextBtn.classList.toggle('btn-outline', weakIndices.length > 0 || Boolean(reward && remainingToGoal > 0 && remainingToGoal <= 15));
         }
 
         window.toggleModal('study-summary-overlay', true);
@@ -14277,6 +14976,9 @@ if (testVibrateBtn) {
           Model.fsrsReviewLogs = [];
           Model.wrongBook = {};
           Model.recycleBin = [];
+          if (MOTIVATION_STORE) {
+              Model.motivationState = MOTIVATION_STORE.createEmptyState();
+          }
 
           if (typeof window !== 'undefined' && window.ZhongriSync && typeof window.ZhongriSync.disconnectAndClear === 'function') {
               window.ZhongriSync.disconnectAndClear();
@@ -14295,6 +14997,8 @@ if (testVibrateBtn) {
               'nativeStudyReminderEnabled',
               'nativeStudyReminderTime',
               'rootFamilyNotes_v1',
+              'motivationState_v1',
+              'dailyGoalWords',
               'confusablesUserGroups_v1',
               'confusablesMistakes_v1',
               'railCollapsed',

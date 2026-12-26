@@ -55,7 +55,8 @@
         wordbank_level_ja: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
         wordbank_level_en: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
         wordbank_difficulty_ja: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
-        wordbank_difficulty_en: Object.freeze({ defaultValue: '', backup: true, type: 'string' })
+        wordbank_difficulty_en: Object.freeze({ defaultValue: '', backup: true, type: 'string' }),
+        dailyGoalWords: Object.freeze({ defaultValue: '20', backup: true, type: 'string' })
     });
 
     const BACKUP_KEYS = Object.freeze(

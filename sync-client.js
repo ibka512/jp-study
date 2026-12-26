@@ -32,7 +32,7 @@
     'N1'
   ]);
   const ARRAY_FIELDS = new Set(['userWords', 'folders', 'stars', 'records', 'fsrsReviewLogs']);
-  const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards', 'wrongBook']);
+  const OBJECT_FIELDS = new Set(['wordOverrides', 'folderLangs', 'mtGroupClears', 'mtWordClears', 'fsrsCards', 'wrongBook', 'motivationState']);
   const SYNC_FIELDS = [
     'userWords',
     'wordOverrides',
@@ -44,7 +44,8 @@
     'mtWordClears',
     'fsrsCards',
     'fsrsReviewLogs',
-    'wrongBook'
+    'wrongBook',
+    'motivationState'
   ];
 
   function isPlainObject(value) {
@@ -160,9 +161,9 @@
       return { ok: false, error: '云端数据格式异常，已保留本地数据' };
     }
     for (const field of SYNC_FIELDS) {
-      if (field === 'wrongBook') {
-        if (data.wrongBook !== undefined && !isPlainObject(data.wrongBook)) {
-          return { ok: false, error: '云端数据字段 wrongBook 格式异常，已保留本地数据' };
+      if (field === 'wrongBook' || field === 'motivationState') {
+        if (data[field] !== undefined && !isPlainObject(data[field])) {
+          return { ok: false, error: `云端数据字段 ${field} 格式异常，已保留本地数据` };
         }
         continue;
       }
@@ -190,7 +191,8 @@
       (!isPlainObject(data.mtWordClears) || Object.keys(data.mtWordClears).length === 0) &&
       (!isPlainObject(data.fsrsCards) || Object.keys(data.fsrsCards).length === 0) &&
       (!Array.isArray(data.fsrsReviewLogs) || data.fsrsReviewLogs.length === 0) &&
-      (!isPlainObject(data.wrongBook) || Object.keys(data.wrongBook).length === 0)
+      (!isPlainObject(data.wrongBook) || Object.keys(data.wrongBook).length === 0) &&
+      (!isPlainObject(data.motivationState) || Object.keys(data.motivationState).length === 0)
     );
   }
 
@@ -601,6 +603,41 @@
       }
     }
 
+    const motivationState = (() => {
+      const l = isPlainObject(loc.motivationState) ? loc.motivationState : {};
+      const r = isPlainObject(rem.motivationState) ? rem.motivationState : {};
+      if (globalThis.ZhongriMotivationStore && typeof globalThis.ZhongriMotivationStore.mergeStates === 'function') {
+        return globalThis.ZhongriMotivationStore.mergeStates(l, r);
+      }
+      const dailyCounts = {};
+      const lDays = isPlainObject(l.dailyCounts) ? l.dailyCounts : {};
+      const rDays = isPlainObject(r.dailyCounts) ? r.dailyCounts : {};
+      for (const dk of new Set([...Object.keys(lDays), ...Object.keys(rDays)])) {
+        dailyCounts[dk] = Math.max(Number(lDays[dk]) || 0, Number(rDays[dk]) || 0);
+      }
+      const seals = {};
+      const lSeals = isPlainObject(l.seals) ? l.seals : {};
+      const rSeals = isPlainObject(r.seals) ? r.seals : {};
+      for (const sk of new Set([...Object.keys(lSeals), ...Object.keys(rSeals)])) {
+        const ld = lSeals[sk];
+        const rd = rSeals[sk];
+        seals[sk] = ld && rd ? (ld <= rd ? ld : rd) : (ld || rd);
+      }
+      const freezeUsedDates = [...new Set([
+        ...(Array.isArray(l.freezeUsedDates) ? l.freezeUsedDates : []),
+        ...(Array.isArray(r.freezeUsedDates) ? r.freezeUsedDates : [])
+      ])].sort().slice(-60);
+      return {
+        dailyCounts,
+        bestCombo: Math.max(Number(l.bestCombo) || 0, Number(r.bestCombo) || 0),
+        totalSessions: Math.max(Number(l.totalSessions) || 0, Number(r.totalSessions) || 0),
+        seals,
+        freezeTokens: Math.min(2, Math.max(Number(l.freezeTokens) || 0, Number(r.freezeTokens) || 0)),
+        freezeUsedDates,
+        lastFreezeMilestone: Math.max(Number(l.lastFreezeMilestone) || 0, Number(r.lastFreezeMilestone) || 0)
+      };
+    })();
+
     return {
       userWords,
       wordOverrides,
@@ -612,7 +649,8 @@
       mtWordClears,
       fsrsCards,
       fsrsReviewLogs: fsrsReviewLogs.slice(-500),
-      wrongBook
+      wrongBook,
+      motivationState
     };
   }
 

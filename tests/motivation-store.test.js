@@ -1,0 +1,160 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const store = require('../motivation-store.js');
+
+function createMemStorage() {
+    const map = new Map();
+    return {
+        getItem(k) { return map.has(k) ? map.get(k) : null; },
+        setItem(k, v) { map.set(k, String(v)); },
+        removeItem(k) { map.delete(k); }
+    };
+}
+
+test('motivation-store: 每日计数、目标达标与印章解锁', () => {
+    const today = new Date(2026, 11, 26); // 2026-12-26
+    const empty = store.createEmptyState();
+
+    const r1 = store.evaluateSessionRewards(
+        empty,
+        { wordsCount: 12, attempts: 12, correctCount: 12, maxCombo: 12 },
+        { today, dailyGoal: 20, totalMastered: 52, studiedDates: ['2026-12-24', '2026-12-25', '2026-12-26'] }
+    );
+    assert.equal(r1.todayCount, 12);
+    assert.equal(r1.remainingToGoal, 8);
+    assert.equal(r1.goalJustCompleted, false);
+    assert.equal(r1.effectiveStreak, 3);
+    const ids1 = r1.newlyUnlockedSeals.map(s => s.id);
+    assert.ok(ids1.includes('first_round'));
+    assert.ok(ids1.includes('combo_10'));
+    assert.ok(ids1.includes('streak_3'));
+    assert.ok(ids1.includes('mastery_50'));
+    assert.ok(ids1.includes('perfect_round'));
+    assert.ok(!ids1.includes('daily_goal_1'));
+
+    const r2 = store.evaluateSessionRewards(
+        r1.state,
+        { wordsCount: 10, attempts: 10, correctCount: 8, maxCombo: 5 },
+        { today, dailyGoal: 20, totalMastered: 55, studiedDates: ['2026-12-24', '2026-12-25', '2026-12-26'] }
+    );
+    assert.equal(r2.todayCount, 22);
+    assert.equal(r2.remainingToGoal, 0);
+    assert.equal(r2.goalJustCompleted, true);
+    assert.deepEqual(r2.newlyUnlockedSeals.map(s => s.id), ['daily_goal_1']);
+});
+
+test('motivation-store: 连续 5 天攒护签印，漏签 1 天自动消耗护签印保连击', () => {
+    const day5 = new Date(2026, 11, 20);
+    const earned = store.evaluateSessionRewards(
+        store.createEmptyState(),
+        { wordsCount: 5, attempts: 5, correctCount: 5, maxCombo: 5 },
+        {
+            today: day5,
+            dailyGoal: 10,
+            studiedDates: ['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']
+        }
+    );
+    assert.equal(earned.effectiveStreak, 5);
+    assert.equal(earned.freezeEarned, true);
+    assert.equal(earned.freezeTokens, 1);
+
+    // 2026-12-21 漏签，2026-12-22 回来学习 -> 自动消耗 1 枚护签印桥接 12-21
+    const resumed = store.calculateEffectiveStreak(
+        new Set(['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-22']),
+        earned.state.freezeUsedDates,
+        earned.freezeTokens,
+        new Date(2026, 11, 22),
+        { consumeFreeze: true }
+    );
+    assert.equal(resumed.consumedDate, '2026-12-21');
+    assert.equal(resumed.freezeTokens, 0);
+    assert.equal(resumed.streak, 6);
+});
+
+test('motivation-store: 本地持久化与多端 mergeStates 无冲突合并', () => {
+    const storage = createMemStorage();
+    const today = new Date(2026, 11, 26);
+
+    const local = store.normalizeState({
+        dailyCounts: { '2026-12-25': 10, '2026-12-26': 14 },
+        bestCombo: 9,
+        totalSessions: 3,
+        seals: { first_round: '2026-12-25', streak_3: '2026-12-26' },
+        freezeTokens: 1,
+        freezeUsedDates: ['2026-12-20']
+    }, today);
+    store.save(local, storage, today);
+    assert.deepEqual(store.load(storage, today), local);
+
+    const remote = {
+        dailyCounts: { '2026-12-25': 18, '2026-12-26': 6 },
+        bestCombo: 15,
+        totalSessions: 5,
+        seals: { first_round: '2026-12-24', combo_10: '2026-12-26' },
+        freezeTokens: 2,
+        freezeUsedDates: ['2026-12-21']
+    };
+    const merged = store.mergeStates(local, remote, today);
+    assert.equal(merged.dailyCounts['2026-12-25'], 18);
+    assert.equal(merged.dailyCounts['2026-12-26'], 14);
+    assert.equal(merged.bestCombo, 15);
+    assert.equal(merged.totalSessions, 5);
+    assert.equal(merged.seals.first_round, '2026-12-24'); // 取最早解锁日期
+    assert.equal(merged.seals.streak_3, '2026-12-26');
+    assert.equal(merged.seals.combo_10, '2026-12-26');
+    assert.equal(merged.freezeTokens, 2);
+    assert.deepEqual(merged.freezeUsedDates, ['2026-12-20', '2026-12-21']);
+});
+
+test('motivation-store: 目标值归一化与脏数据容错', () => {
+    assert.equal(store.normalizeGoal(10), 10);
+    assert.equal(store.normalizeGoal('30'), 30);
+    assert.equal(store.normalizeGoal(999), 20);
+    const bad = store.normalizeState({ dailyCounts: { bad: 5, '2026-12-26': -3 }, seals: { fake: '2026-12-26' } }, new Date(2026, 11, 26));
+    assert.deepEqual(bad.dailyCounts, {});
+    assert.deepEqual(bad.seals, {});
+});
+
+test('motivation-store: app.js 备份/恢复与 sync-client.js mergeSyncData 向后兼容 motivationState', () => {
+    const syncClient = require('../sync-client.js');
+    const local = {
+        userWords: [], wordOverrides: {}, folders: ['默认词库'], folderLangs: { '默认词库': 'ja' },
+        stars: [], records: [], mtGroupClears: {}, mtWordClears: {}, fsrsCards: {}, fsrsReviewLogs: [],
+        motivationState: {
+            dailyCounts: { '2026-12-26': 12 },
+            bestCombo: 8,
+            totalSessions: 2,
+            seals: { first_round: '2026-12-25' },
+            freezeTokens: 1,
+            freezeUsedDates: ['2026-12-20']
+        }
+    };
+    const remote = {
+        userWords: [], wordOverrides: {}, folders: ['默认词库'], folderLangs: { '默认词库': 'ja' },
+        stars: [], records: [], mtGroupClears: {}, mtWordClears: {}, fsrsCards: {}, fsrsReviewLogs: [],
+        motivationState: {
+            dailyCounts: { '2026-12-26': 18, '2026-12-25': 5 },
+            bestCombo: 14,
+            totalSessions: 4,
+            seals: { first_round: '2026-12-24', combo_10: '2026-12-26' },
+            freezeTokens: 2,
+            freezeUsedDates: ['2026-12-21']
+        }
+    };
+    const merged = syncClient.mergeSyncData(local, remote);
+    assert.equal(merged.motivationState.dailyCounts['2026-12-26'], 18);
+    assert.equal(merged.motivationState.dailyCounts['2026-12-25'], 5);
+    assert.equal(merged.motivationState.bestCombo, 14);
+    assert.equal(merged.motivationState.totalSessions, 4);
+    assert.equal(merged.motivationState.seals.first_round, '2026-12-24');
+    assert.equal(merged.motivationState.seals.combo_10, '2026-12-26');
+    assert.equal(merged.motivationState.freezeTokens, 2);
+    assert.deepEqual(merged.motivationState.freezeUsedDates, ['2026-12-20', '2026-12-21']);
+
+    // 旧版云端快照缺少 motivationState 仍通过 validateRemoteData
+    const legacy = { ...local };
+    delete legacy.motivationState;
+    assert.equal(syncClient.validateRemoteData(legacy).ok, true);
+});

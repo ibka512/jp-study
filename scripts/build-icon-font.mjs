@@ -25,7 +25,7 @@ const USER_AGENT =
 
 const dryRun = process.argv.includes('--dry-run');
 
-export const SOURCE_FILES = ['index.html', 'app.js', 'ui-motion.js', 'wrongbook-trash.js', 'native-app.js', 'root-review.js'];
+export const SOURCE_FILES = ['index.html', 'motivation-store.js', 'app.js', 'ui-motion.js', 'wrongbook-trash.js', 'native-app.js', 'root-review.js'];
 
 const ICON_NAME_RE = /^[a-z][a-z0-9_]{1,30}$/;
 

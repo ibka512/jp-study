@@ -18,6 +18,7 @@ const runtimeEntries = [
   'release-info.js',
   'core-utils.js',
   'settings-store.js',
+  'motivation-store.js',
   'study-card-viewmodel.js',
   'visible-typing-core.js',
   'haptics.js',

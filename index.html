@@ -76,7 +76,7 @@
 <link rel="stylesheet" href="vendor/material-symbols.css">
 <link rel="stylesheet" href="vendor/zh-ming.css?v=2">
 <link rel="stylesheet" href="ui-system.css?v=modern-v22">
-<link rel="stylesheet" href="style.css?v=modern-v41">
+<link rel="stylesheet" href="style.css?v=modern-v42">
 </head>
 <body>
 <script>
@@ -167,6 +167,17 @@
             <option value="meaning">专攻释义默写 (点亮白杠)</option>
           </select>
 
+          <div class="home-study-section home-sprint-section">
+            <button id="btn-quick-sprint" class="home-sprint-btn" type="button">
+              <span aria-hidden="true" class="home-sprint-icon material-symbols-rounded">local_fire_department</span>
+              <span class="home-sprint-copy">
+                <strong id="quick-sprint-title">3 分钟速刷</strong>
+                <small id="quick-sprint-sub">精选 10 词 · 优先复习与薄弱词</small>
+              </span>
+              <span aria-hidden="true" class="home-sprint-arrow material-symbols-rounded">arrow_forward</span>
+            </button>
+          </div>
+
           <div class="home-study-section home-modes-section">
             <div class="home-mode-grid">
               <button id="btn-start-pendulum" class="home-mode-card home-mode-featured mode-btn-classic" type="button">
@@ -256,6 +267,32 @@
 
           <div id="total-words" style="display:none;"></div>
 
+          <section class="card-panel home-daily-goal-card" id="home-daily-goal-card" aria-label="每日微目标">
+            <div class="daily-goal-topline">
+              <div class="daily-goal-heading">
+                <h3>今日目标</h3>
+                <span id="daily-goal-stamp" class="daily-goal-stamp" hidden>已达标</span>
+              </div>
+              <span id="freeze-token-badge" class="freeze-token-badge" hidden title="连续学习 5 天可攒 1 枚护签印，漏签 1 天自动保留连击">
+                <span aria-hidden="true" class="material-symbols-rounded">shield</span>
+                <span id="freeze-token-text">护签 ×0</span>
+              </span>
+            </div>
+            <div class="daily-goal-progress-meta">
+              <strong id="daily-goal-progress-text">0 <small>/ 20 词</small></strong>
+              <span id="daily-goal-remaining-text" class="daily-goal-remaining">再学 20 词达标</span>
+            </div>
+            <div class="daily-goal-track" role="progressbar" aria-label="今日学习目标进度" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="daily-goal-progressbar">
+              <div id="daily-goal-fill" class="daily-goal-fill" style="width: 0%;"></div>
+            </div>
+            <div class="daily-goal-pills" role="group" aria-label="选择每日目标词数">
+              <button type="button" class="daily-goal-pill" data-goal="10">10 词</button>
+              <button type="button" class="daily-goal-pill active" data-goal="20">20 词</button>
+              <button type="button" class="daily-goal-pill" data-goal="30">30 词</button>
+              <button type="button" class="daily-goal-pill" data-goal="50">50 词</button>
+            </div>
+          </section>
+
           <section class="card-panel home-progress-panel" aria-label="学习进度">
             <div class="home-progress-heading">
               <h3>掌握进度</h3>
@@ -319,6 +356,15 @@
                   <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
                 </div>
                 <div id="checkin-stamp-grid" class="checkin-stamp-grid" role="list" aria-label="近 28 天打卡印谱"></div>
+              </div>
+            </details>
+            <details class="seal-shelf-details" id="seal-shelf-details">
+              <summary>
+                <span class="checkin-ledger-title">印章册 <small id="seal-shelf-summary">已解锁 0 / 10 印</small></span>
+                <span aria-hidden="true" class="material-symbols-rounded">expand_more</span>
+              </summary>
+              <div class="seal-shelf-body">
+                <div id="seal-shelf-grid" class="seal-shelf-grid" role="list" aria-label="里程碑印章册"></div>
               </div>
             </details>
           </section>
@@ -1152,6 +1198,7 @@
     </div>
     <div class="sh-center">
       <span id="progress-text" class="sh-progress">0 / 0</span>
+      <span id="study-top-today-pill" class="sh-today-pill" hidden>今日 0/20</span>
     </div>
     <div class="sh-right">
       <select id="next-display-mode" class="no-bs" style="display:none;">
@@ -1173,6 +1220,7 @@
         <span class="material-symbols-rounded theme-icon" aria-hidden="true">dark_mode</span>
       </button>
     </div>
+    <div id="study-progress-track" class="study-progress-track" aria-hidden="true"><div id="study-progress-fill" class="study-progress-fill"></div></div>
   </div>
 
   <div class="study-layout-container">
@@ -1259,6 +1307,12 @@
         </button>
         <div id="fsrs-rating-buttons" class="fsrs-rating-grid hidden" aria-hidden="true"></div>
       </div>
+      <aside id="study-context-dock" class="study-context-dock" aria-label="学习辅助信息">
+        <div id="study-dock-pulse" class="study-dock-pulse"></div>
+        <div id="study-dock-memory" class="study-dock-memory"></div>
+        <div id="study-dock-context" class="study-dock-context"></div>
+        <div id="study-dock-example" class="study-dock-example" hidden></div>
+      </aside>
     </div>
   </div>
 
@@ -1417,11 +1471,28 @@
     <h3 id="study-summary-title" class="dialog-center-title">本轮学习完成</h3>
     <p id="study-summary-subtitle" class="study-summary-subtitle">已记录今日学习进度</p>
     <div id="study-summary-metrics" class="study-summary-metrics"></div>
+    <div id="study-summary-goal-bar" class="study-summary-goal-bar" hidden>
+      <div class="study-summary-goal-head">
+        <span id="study-summary-goal-text">今日目标 0 / 20 词</span>
+        <span id="study-summary-goal-badge" class="study-summary-goal-badge">继续加油</span>
+      </div>
+      <div class="daily-goal-track">
+        <div id="study-summary-goal-fill" class="daily-goal-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+    <div id="study-summary-seals" class="study-summary-seals" hidden>
+      <div class="study-summary-seals-head">新解锁印章</div>
+      <div id="study-summary-seals-list" class="study-summary-seals-list"></div>
+    </div>
     <div id="study-summary-weak-wrap" class="study-summary-weak-wrap" hidden>
       <div class="study-summary-weak-head">本轮薄弱词</div>
       <div id="study-summary-weak-list" class="study-summary-weak-list"></div>
     </div>
     <div class="study-summary-actions">
+      <button type="button" id="btn-summary-finish-goal" class="ui-primary-action icon-text-gap" hidden>
+        <span class="material-symbols-rounded">local_fire_department</span>
+        <span>再刷达标</span>
+      </button>
       <button type="button" id="btn-summary-practice-weak" class="ui-primary-action icon-text-gap" hidden>
         <span class="material-symbols-rounded">error_med</span>
         <span>只练薄弱词</span>
@@ -1636,7 +1707,8 @@
 </script>
 <script src="release-info.js"></script>
 <script src="core-utils.js?v=sse-buffer-v1"></script>
-<script src="settings-store.js?v=tw-v4"></script>
+<script src="settings-store.js?v=tw-v5"></script>
+<script src="motivation-store.js?v=m1"></script>
 <script src="study-card-viewmodel.js?v=tw-v1"></script>
 <script src="visible-typing-core.js?v=tw-v6"></script>
 <script src="haptics.js?v=native-haptics-v4"></script>
@@ -1664,8 +1736,8 @@
   </div>
 </div>
 
-<script src="sync-client.js?v=sync-v4"></script>
-<script src="app.js?v=modern-v41"></script>
+<script src="sync-client.js?v=sync-v5"></script>
+<script src="app.js?v=modern-v42"></script>
 <script src="ui-motion.js"></script>
 <script src="wrongbook-trash.js"></script>
 <script src="native-app.js?v=smart-reminder-v1"></script>

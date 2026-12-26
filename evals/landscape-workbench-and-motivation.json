@@ -1,0 +1,7 @@
+{
+  "name": "横屏双栏学习工作台与学习动力系统回归防护",
+  "why": "2026-12-26 新增横屏全模式双栏学习工作台（#study-context-dock + #study-progress-track + 防剧透）及学习动力系统（motivation-store.js 每日目标、3 分钟速刷、护签印、印章册、结算页闭环与 sync-client.js motivationState 合并）",
+  "cmd": "node --test tests/landscape-workbench.test.js tests/motivation-store.test.js tests/wordcard-order.test.js tests/hover-media-query.test.js",
+  "expect_exit": 0,
+  "timeout": 60
+}

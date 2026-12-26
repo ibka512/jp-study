@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v22';
+const CACHE_NAME = 'zhongri-wordbank-tw-v23';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
@@ -12,7 +12,7 @@ const LOCAL_ASSETS = [
   './vendor/zh-ming.css?v=2',
   './vendor/zh-ming-subset.woff2?v=2',
   './ui-system.css?v=modern-v22',
-  './style.css?v=modern-v41',
+  './style.css?v=modern-v42',
   './vendor/idb-keyval.umd.js',
   './data.js',
   './english-data.js',
@@ -20,7 +20,8 @@ const LOCAL_ASSETS = [
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v4',
+  './settings-store.js?v=tw-v5',
+  './motivation-store.js?v=m1',
   './study-card-viewmodel.js?v=tw-v1',
   './visible-typing-core.js?v=tw-v6',
   './haptics.js?v=native-haptics-v4',
@@ -30,8 +31,8 @@ const LOCAL_ASSETS = [
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v4',
-  './app.js?v=modern-v41',
+  './sync-client.js?v=sync-v5',
+  './app.js?v=modern-v42',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',
@@ -71,12 +72,13 @@ const NETWORK_FIRST_ASSETS = new Set([
   './vendor/material-symbols.css',
   './vendor/zh-ming.css?v=2',
   './ui-system.css?v=modern-v22',
-  './style.css?v=modern-v41',
+  './style.css?v=modern-v42',
   './vendor/idb-keyval.umd.js',
   './wordbank-loader.js',
   './release-info.js',
   './core-utils.js?v=sse-buffer-v1',
-  './settings-store.js?v=tw-v4',
+  './settings-store.js?v=tw-v5',
+  './motivation-store.js?v=m1',
   './study-card-viewmodel.js?v=tw-v1',
   './visible-typing-core.js?v=tw-v6',
   './haptics.js?v=native-haptics-v4',
@@ -86,8 +88,8 @@ const NETWORK_FIRST_ASSETS = new Set([
   './notification-planner.js?v=smart-reminder-v1',
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
-  './sync-client.js?v=sync-v4',
-  './app.js?v=modern-v41',
+  './sync-client.js?v=sync-v5',
+  './app.js?v=modern-v42',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',

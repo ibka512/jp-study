@@ -21,6 +21,7 @@ const OUT_WOFF2 = path.join(ROOT, 'vendor', 'zh-ming-subset.woff2');
 
 const scanFiles = [
   'index.html',
+  'motivation-store.js',
   'app.js',
   'ui-motion.js',
   'wrongbook-trash.js',

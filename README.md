@@ -259,7 +259,7 @@ python3 -m http.server 8080
 | `npm test` | 运行全部 **251 项** Node.js 自动化测试（持久化、外壳安全、词性拼色、触感引擎、FSRS、解耦模块、词库载荷、审查回归、词根语义桥等） |
 | `python3 -m unittest discover -s tests -p "test_*.py"` | 运行全部 **72 项** Python 词库编译与数据工具单元测试（含语义桥生成校验） |
 | `npm run test:smoke` | 启动本地服务并运行真机 Chromium 端到端冒烟测试（首页、12,036 词审计、语速、结算小票、桌面端布局） |
-| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 50 项） |
+| `npm run sync:assets` | 以 `index.html` 为唯一真相源，自动同步 `sw.js` 中的本地预缓存资产清单（共 51 项） |
 | `npm run check:assets` | 校验 `sw.js` 资产清单与 `index.html` 零漂移（CI 必检） |
 | `npm run fonts:zh:build` | 扫描源码汉字并通过 `pyftsubset` 重建离线明体子集 `vendor/zh-ming-subset.woff2` |
 | `npm run icons:build` | 按源码引用的 Material Symbols 图标重建精简图标字体 `vendor/material-symbols-rounded.woff2` |

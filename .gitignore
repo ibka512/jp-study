@@ -16,3 +16,6 @@ docs-src/
 # Wrangler 本地状态与真实凭证配置（绝不提交到仓库）
 .wrangler/
 wrangler.local.jsonc
+
+# 本地审查与中间报告产出（不提交到仓库）
+out/

@@ -3144,6 +3144,9 @@ const Model = {
   saveMotivationState() {
       if (!MOTIVATION_STORE) return null;
       this.motivationState = MOTIVATION_STORE.save(this.getMotivationState(), localStorage);
+      if (typeof ZhongriHooks !== 'undefined' && ZhongriHooks && typeof ZhongriHooks.emit === 'function') {
+          ZhongriHooks.emit('study:data-changed', { model: this, source: 'motivationState' });
+      }
       return this.motivationState;
   },
 
@@ -10589,7 +10592,28 @@ if (testVibrateBtn) {
                 clearPunch();
                 Hardware.playDingDong();
                 Hardware.haptic('celebration');
-                let t = new Date().toLocaleDateString('zh-CN');
+                if (Model.state.isQuickSprint) {
+        const sprintIndices = [...new Set(Model.state.studyQueue)];
+        const sprintLabel = groupLabel || '3 分钟速刷';
+        const todayStr = new Date().toLocaleDateString('zh-CN');
+        Model.state.isQuickSprint = false;
+        const exist = Model.records.findIndex(x => x.date === todayStr && x.group === sprintLabel && x.type === 'pendulum');
+        if (exist === -1) {
+            Model.records.unshift({ date: todayStr, group: sprintLabel, type: 'pendulum' });
+            Model.saveRecords();
+        }
+        View.getEl('btn-exit-study')?.click();
+        this.showStudySummary({
+            mode: finishedMode,
+            title: '速刷完成',
+            subtitle: sprintLabel,
+            totalWords: sprintIndices.length,
+            allowNextGroup: false
+        });
+        return;
+    }
+
+    let t = new Date().toLocaleDateString('zh-CN');
                 Model.records.push({ date: t, type: 'daily_punch' });
                 Model.saveRecords();
                 View.renderDashboard();
@@ -12698,7 +12722,8 @@ if (testVibrateBtn) {
     return { currentLang, groupKey, groupLabel, sourceWords };
     },
 
-    beginStudySession({ mode, label = '', totalWords = 0, groupKey = '' } = {}) {
+    beginStudySession({ mode, label = '', totalWords = 0, groupKey = '', isQuickSprint = false } = {}) {
+        Model.state.isQuickSprint = Boolean(isQuickSprint);
         Model.state.sessionMetrics = {
             mode,
             label,
@@ -12770,17 +12795,22 @@ if (testVibrateBtn) {
         if (picked.length < targetCount) {
             const scope = this.getStudyGroup();
             const candidates = (scope?.sourceWords?.length ? scope.sourceWords : Model.db.filter(w => (w.lang || 'ja') === lang));
-            for (const w of candidates) {
+            for (const entry of candidates) {
                 if (picked.length >= targetCount) break;
+                const w = entry && entry.w ? entry.w : entry;
+                const idx = Number.isInteger(entry?.i) ? entry.i : Model.db.indexOf(w);
+                if (!w || idx < 0) continue;
                 const wid = Model.getWordId(w);
                 const c = Model.mtWordClears[wid];
                 if (!(c && c.kanji && c.kana && c.meaning)) {
-                    addIdx(Model.db.indexOf(w));
+                    addIdx(idx);
                 }
             }
-            for (const w of candidates) {
+            for (const entry of candidates) {
                 if (picked.length >= targetCount) break;
-                addIdx(Model.db.indexOf(w));
+                const w = entry && entry.w ? entry.w : entry;
+                const idx = Number.isInteger(entry?.i) ? entry.i : Model.db.indexOf(w);
+                addIdx(idx);
             }
         }
 
@@ -12793,6 +12823,8 @@ if (testVibrateBtn) {
         Model.state.isAnimating = false;
         Model.state.mode = 'dual-track';
         Model.state.isWrongBookPractice = false;
+        Model.state.currentGroupKey = '';
+        Model.state.currentGroupLabel = `3 分钟速刷（${picked.length} 词）`;
         Model.state.currentIndex = 0;
         Model.state.dtWordAppearanceMap = {};
         Model.state.currentWordFailed = false;
@@ -12809,7 +12841,8 @@ if (testVibrateBtn) {
             mode: 'dual-track',
             label: `3 分钟速刷（${picked.length} 词）`,
             totalWords: picked.length,
-            groupKey: ''
+            groupKey: '',
+            isQuickSprint: true
         });
         View.updateComboBadge();
         View.showPage('study-area');
@@ -13872,6 +13905,27 @@ if (testVibrateBtn) {
         return;
     }
 
+    if (Model.state.isQuickSprint) {
+        const sprintIndices = [...new Set(Model.state.studyQueue)];
+        const sprintLabel = groupLabel || '3 分钟速刷';
+        const todayStr = new Date().toLocaleDateString('zh-CN');
+        Model.state.isQuickSprint = false;
+        const exist = Model.records.findIndex(x => x.date === todayStr && x.group === sprintLabel && x.type === 'pendulum');
+        if (exist === -1) {
+            Model.records.unshift({ date: todayStr, group: sprintLabel, type: 'pendulum' });
+            Model.saveRecords();
+        }
+        View.getEl('btn-exit-study')?.click();
+        this.showStudySummary({
+            mode: finishedMode,
+            title: '速刷完成',
+            subtitle: sprintLabel,
+            totalWords: sprintIndices.length,
+            allowNextGroup: false
+        });
+        return;
+    }
+
     let t = new Date().toLocaleDateString('zh-CN');
     if (groupKey) {
         Model.incrementGroupClear(groupKey);
@@ -14910,6 +14964,10 @@ if (testVibrateBtn) {
           Model.fsrsCards = {};
           Model.fsrsReviewLogs = [];
           Model.wrongBook = {};
+          if (MOTIVATION_STORE) {
+              Model.motivationState = MOTIVATION_STORE.createEmptyState();
+              Model.saveMotivationState();
+          }
           localStorage.removeItem('confusablesMistakes_v1');
           await Promise.all([
               Model.saveRecords(),

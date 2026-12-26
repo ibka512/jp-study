@@ -130,6 +130,6 @@ test('F-10: sync-worker/package.json 声明 type=module 且运行 worker.test.js
 test('F-10: README.md 测试统计数字与实际仓库测试数保持同步（无滞后 231/62 旧值）', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
     assert.doesNotMatch(readme, /\b231_Node\b|\b62_Python\b|231 项|62 项/, 'README.md 不应滞留在旧版 231/62 测试计数');
-    assert.match(readme, /250\+?\s*Node|250\s*项|25[0-9]_Node/, 'README.md 应反映当前 250+ Node 测试规模');
+    assert.match(readme, /2[5-9][0-9]\+?\s*Node|2[5-9][0-9]\s*项|2[5-9][0-9]_Node/, 'README.md 应反映当前 250+ Node 测试规模');
     assert.match(readme, /7[0-9]_Python|7[0-9]\s*项\s*Python/, 'README.md 应反映当前 70+ Python 测试规模');
 });

@@ -158,3 +158,69 @@ test('motivation-store: app.js 备份/恢复与 sync-client.js mergeSyncData 向
     delete legacy.motivationState;
     assert.equal(syncClient.validateRemoteData(legacy).ok, true);
 });
+
+test('motivation-store: startQuickSprint 清空旧分组且 finishPendulum 不误记分组通关或三杠掌握', () => {
+    const { loadApp } = require('./helpers/app-runtime');
+    const { Model, Controller, View } = loadApp();
+    Model.db = [
+        { _id: 'ja-1', lang: 'ja', word: '元気', kana: 'げんき', meaning: '精神', folder: '默认词库' },
+        { _id: 'ja-2', lang: 'ja', word: '学校', kana: 'がっこう', meaning: '学校', folder: '默认词库' }
+    ];
+    Model.state.currentLangMode = 'ja';
+    Model.state.currentGroupKey = 'group|all|all|0';
+    Model.state.currentGroupLabel = '默认词库（第 1–10 词）';
+    Model.mtGroupClears = {};
+    Model.mtWordClears = {};
+    View.showPage = () => {};
+    View.renderStudyCard = () => {};
+    View.updateComboBadge = () => {};
+    let summaryArgs = null;
+    Controller.showStudySummary = args => { summaryArgs = args; };
+
+    Controller.startQuickSprint(2);
+    assert.equal(Model.state.currentGroupKey, '');
+    assert.equal(Model.state.isQuickSprint, true);
+    assert.match(Model.state.currentGroupLabel, /3 分钟速刷/);
+
+    Controller.finishPendulum();
+    assert.equal(Model.state.isQuickSprint, false);
+    assert.equal(Object.keys(Model.mtGroupClears).length, 0);
+    assert.equal(Object.keys(Model.mtWordClears).length, 0);
+    assert.equal(summaryArgs.allowNextGroup, false);
+    assert.equal(summaryArgs.title, '速刷完成');
+});
+
+test('motivation-store: clearLearningProgress 重置 motivationState', async () => {
+    const { loadApp } = require('./helpers/app-runtime');
+    const { Model, Controller, context } = loadApp();
+    Model.motivationState = store.normalizeState({
+        dailyCounts: { [store.formatDateKey(new Date())]: 15 },
+        bestCombo: 12,
+        totalSessions: 4,
+        seals: { first_round: '2026-12-26', mastery_200: '2026-12-26' },
+        freezeTokens: 2,
+        freezeUsedDates: ['2026-12-20']
+    });
+    Model.saveMotivationState();
+    Controller.runSafeDataOperation = async (_tag, fn) => { await fn(); };
+
+    await Controller.clearLearningProgress();
+    assert.equal(Object.keys(Model.motivationState.dailyCounts).length, 0);
+    assert.equal(Object.keys(Model.motivationState.seals).length, 0);
+    assert.equal(Model.motivationState.bestCombo, 0);
+    assert.equal(Model.motivationState.totalSessions, 0);
+    assert.equal(Model.motivationState.freezeTokens, 0);
+    const saved = JSON.parse(context.localStorage.getItem('motivationState_v1'));
+    assert.deepEqual(saved.seals, {});
+});
+
+test('motivation-store: saveMotivationState 触发 study:data-changed 通知云同步', () => {
+    const { loadApp } = require('./helpers/app-runtime');
+    const { Model, context } = loadApp();
+    let emitted = 0;
+    context.ZhongriHooks.on('study:data-changed', payload => {
+        if (payload?.source === 'motivationState') emitted += 1;
+    });
+    Model.incrementTodayProgress(1);
+    assert.equal(emitted, 1);
+});

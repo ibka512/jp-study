@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'zhongri-';
-const CACHE_NAME = 'zhongri-wordbank-tw-v23';
+const CACHE_NAME = 'zhongri-wordbank-tw-v24';
 const WORDBANK_CACHE_NAME = 'zhongri-wordbanks-runtime-v1';
 const LOCAL_ASSETS = [
   // @sync-shell-assets:local:start
@@ -32,7 +32,7 @@ const LOCAL_ASSETS = [
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
   './sync-client.js?v=sync-v5',
-  './app.js?v=modern-v42',
+  './app.js?v=modern-v43',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',
@@ -89,7 +89,7 @@ const NETWORK_FIRST_ASSETS = new Set([
   './root-family-notes-data.js?v=rf-v1',
   './wordbanks/word-sets.js',
   './sync-client.js?v=sync-v5',
-  './app.js?v=modern-v42',
+  './app.js?v=modern-v43',
   './ui-motion.js',
   './wrongbook-trash.js',
   './native-app.js?v=smart-reminder-v1',

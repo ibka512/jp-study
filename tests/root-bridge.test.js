@@ -94,7 +94,7 @@ test('wordbanks/root-bridges.js 覆盖全部带 roots 的英语词条，且每�
         `缺少语义桥的词应极少（实际 ${missing.length}：${missing.slice(0, 3).map(w => w.word).join(', ')}）`
     );
     assert.ok(Object.keys(bridges).length >= withRoots.length - 2, '语义桥应覆盖几乎全部带 roots 的词');
-    assert.ok(withRoots.length > 2500, '英语带 roots 词条应覆盖四六级与专升本高频带根词');
+    assert.ok(withRoots.length > 3200, '英语带 roots 词条应覆盖四六级与专升本高频带根词（第二轮补全后 > 3200）');
 
     for (const [key, entry] of Object.entries(bridges)) {
         assert.ok(['derived', 'extended', 'opaque'].includes(entry.kind), `${key} kind 合法`);

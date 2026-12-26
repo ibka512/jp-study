@@ -1,0 +1,7 @@
+{
+  "name": "英语词根词缀补全与语义桥一致性校验",
+  "why": "2026-12-26 补全专升本与四六级长词词根及语义桥（经 Carbon 独立词源审核剔除 6 条错界/伪词源词条），防止后续导入破坏词素拼回校验、语义桥快照一致性或覆盖率回退",
+  "cmd": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test tests/root-bridge.test.js tests/wordbank-data.test.js tests/wordbank-payload.test.js",
+  "expect_exit": 0,
+  "timeout": 90
+}

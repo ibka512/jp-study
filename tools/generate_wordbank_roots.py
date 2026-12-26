@@ -76,6 +76,38 @@ SPELLING_JOIN_RULES = (
             else None
         ),
     ),
+    (
+        "c_to_ck",
+        lambda left, right: (
+            left + "k" + right
+            if len(left) >= 4 and left.endswith("ic") and right[:1] in (VOWELS | {"y"})
+            else None
+        ),
+    ),
+    (
+        "f_to_v",
+        lambda left, right: (
+            left[:-1] + "v" + right
+            if len(left) >= 3 and left.endswith("f") and right[:1] in (VOWELS | {"s"})
+            else None
+        ),
+    ),
+    (
+        "drop_le_e",
+        lambda left, right: (
+            left[:-1] + right
+            if len(left) >= 3 and left.endswith("le") and right in {"y", "ly"}
+            else None
+        ),
+    ),
+    (
+        "drop_t_before_ce",
+        lambda left, right: (
+            left[:-1] + right
+            if len(left) >= 4 and left.endswith("t") and right in {"ce", "cy", "sy"}
+            else None
+        ),
+    ),
 )
 
 

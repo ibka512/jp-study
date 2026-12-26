@@ -53,6 +53,22 @@ class GenerateWordbankRootsTests(unittest.TestCase):
                 {"text": "commit", "meaning": "承诺", "role": "root"},
                 {"text": "ed", "meaning": "过去分词", "role": "suffix"},
             ], "commit(承诺)-ed(过去分词)"),
+            ("panicked", [
+                {"text": "panic", "meaning": "恐慌", "role": "root"},
+                {"text": "ed", "meaning": "过去式", "role": "suffix"},
+            ], "panic(恐慌)-ed(过去式)"),
+            ("ably", [
+                {"text": "able", "meaning": "能", "role": "root"},
+                {"text": "y", "meaning": "副词后缀", "role": "suffix"},
+            ], "able(能)-y(副词后缀)"),
+            ("distance", [
+                {"text": "distant", "meaning": "遥远", "role": "root"},
+                {"text": "ce", "meaning": "名词后缀", "role": "suffix"},
+            ], "distant(遥远)-ce(名词后缀)"),
+            ("halves", [
+                {"text": "half", "meaning": "一半", "role": "root"},
+                {"text": "es", "meaning": "复数", "role": "suffix"},
+            ], "half(一半)-es(复数)"),
         ]
         for word, parts, expected in cases:
             with self.subTest(word=word):
